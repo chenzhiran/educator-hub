@@ -254,6 +254,7 @@
     <script type="module">
         import * as THREE from 'three';
         import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+        import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
         import { Octree } from 'three/addons/math/Octree.js';
         import { Capsule } from 'three/addons/math/Capsule.js';
 
@@ -623,41 +624,15 @@
 
         async function loadGameAssets() {
             const manager = new THREE.LoadingManager();
-            const sourceTextureFiles = new Map([
-                ['banners.jpg', './source/Banners.png'],
-                ['banners.png', './source/Banners.png'],
-                ['graffiti.png', './source/Graffiti.png'],
-                ['road_signs.png', './source/Road_Signs.png'],
-                ['roads.png', './source/Roads.png'],
-                ['scrolling text.png', './source/scrolling text.png'],
-                ['textures1.png', './source/Textures1.png'],
-                ['tiles_2.png', './source/Tiles_2.png'],
-                ['tiles_2_normal.png', './source/Tiles_2_Normal.png'],
-                ['tiles_2_roughness.png', './source/Tiles_2_Roughness.png']
-            ]);
-            manager.setURLModifier((url) => {
-                const fileName = url.replace(/\\/g, '/').split('/').pop();
-                const fixedName = fileName
-                    .replace(/\.png\.\d+\.png$/i, '.png')
-                    .replace(/\.png\.\d+$/i, '.png')
-                    .toLowerCase();
-                if (sourceTextureFiles.has(fixedName)) return sourceTextureFiles.get(fixedName);
-                if (url.includes('.png.')) {
-                    return './source/' + fileName.replace(/\.png\.\d+\.png$/i, '.png').replace(/\.png\.\d+$/i, '.png');
-                }
-                return url;
-            });
 
             const fbxLoader = new FBXLoader(manager);
+            const gltfLoader = new GLTFLoader(manager);
             const textureLoader = new THREE.TextureLoader(manager);
 
             try {
                 updateStatus("下载城市并修复贴图路径...");
-                fbxLoader.setResourcePath('./source/');
-                const cityFallbackMap = await textureLoader.loadAsync('./source/Textures1.png');
-                cityFallbackMap.colorSpace = THREE.SRGBColorSpace;
-                cityFallbackMap.flipY = false;
-                const cityFBX = await fbxLoader.loadAsync('./source/Cartoon_City_Free.fbx');
+                const cityGltf = await gltfLoader.loadAsync('./cartoon_city_free.glb');
+                const cityFBX = cityGltf.scene;
                 
                 cityFBX.scale.set(CITY_SCALE, CITY_SCALE, CITY_SCALE);
                 cityFBX.traverse(child => {
@@ -668,7 +643,6 @@
                             const materials = Array.isArray(child.material) ? child.material : [child.material];
                             materials.forEach((material) => {
                                 material.side = THREE.DoubleSide;
-                                if (!material.map) material.map = cityFallbackMap;
                                 if (material.map) {
                                     material.map.colorSpace = THREE.SRGBColorSpace;
                                     material.map.flipY = false;
