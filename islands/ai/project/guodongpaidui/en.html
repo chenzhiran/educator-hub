@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Jelly Devil Big Jumper - Fullscreen</title>
+    <style>
+        * { box-sizing: border-box; }
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #000;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100vw;
+            height: 100vh;
+        }
+        
+        #ui-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px;
+            pointer-events: none; 
+            display: flex;
+            justify-content: space-between;
+            font-family: "Microsoft YaHei", sans-serif;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+        }
+        .instruction-box {
+            background: rgba(22, 33, 62, 0.5);
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #e94560;
+            color: #fff;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .p1-color { color: #4eccaf; font-weight: bold; }
+        .p2-color { color: #e94560; font-weight: bold; }
+        kbd {
+            background: #333;
+            border: 1px solid #555;
+            padding: 1px 5px;
+            border-radius: 3px;
+            font-family: monospace;
+        }
+        #touch-controls { display: none; position: fixed; inset: auto 0 max(10px, env(safe-area-inset-bottom)); z-index: 20; justify-content: space-between; padding: 0 max(12px, env(safe-area-inset-left)); pointer-events: none; }
+        .touch-player { display: grid; grid-template-columns: repeat(3, 54px); gap: 8px; pointer-events: auto; }
+        .touch-key { height: 54px; border: 2px solid rgba(255,255,255,.7); border-radius: 16px; color: #fff; font: 900 20px/1 sans-serif; background: rgba(22,33,62,.7); touch-action: none; }
+        .touch-player.p2 .touch-key { background: rgba(150,35,70,.72); }
+        .touch-key.active { filter: brightness(1.5); transform: scale(.94); }
+        #touch-reset { position: fixed; top: max(10px, env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: auto; padding: 0 15px; font-size: 12px; pointer-events: auto; }
+        @media (hover: none), (pointer: coarse), (max-width: 900px) {
+            #touch-controls { display: flex; }
+            #ui-layer { padding: 8px; }
+            .instruction-box { padding: 7px 9px; font-size: 10px; }
+            .instruction-box br:not(:first-child) { display: none; }
+        }
+        @media (orientation: portrait) and (max-width: 600px) {
+            .touch-player { grid-template-columns: repeat(3, 46px); gap: 5px; }
+            .touch-key { height: 46px; }
+            #ui-layer { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="ui-layer">
+        <div class="instruction-box">
+            <span class="p1-color">🔵 Player 1 (WASD):</span><br>
+            Move: <kbd>A</kbd> <kbd>D</kbd> | Jump: <kbd>W</kbd> (double jump)
+        </div>
+        <div class="instruction-box" style="text-align: right; border-left: 0; border-right: 4px solid #e94560;">
+            <span class="p2-color">🔴 Player 2 (arrow keys):</span><br>
+            Move: <kbd>←</kbd> <kbd>→</kbd> | Jump: <kbd>↑</kbd> (double jump)<br>
+            <span style="font-size: 12px; opacity: 0.8;">Press <kbd>R</kbd> Reset level</span>
+        </div>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+    <div id="touch-controls">
+        <div class="touch-player p1">
+            <button class="touch-key" data-key="a">◀</button>
+            <button class="touch-key" data-key="w">Jump</button>
+            <button class="touch-key" data-key="d">▶</button>
+        </div>
+        <button id="touch-reset" class="touch-key">Reset</button>
+        <div class="touch-player p2">
+            <button class="touch-key" data-key="arrowleft">◀</button>
+            <button class="touch-key" data-key="arrowup">Jump</button>
+            <button class="touch-key" data-key="arrowright">▶</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        
+        const PLAYER_SIZE = 80;
+        const GRAVITY = 0.8;
+        const JUMP_STRENGTH = -14;
+        const MOVE_SPEED = 6;
+
+        
+        const images = {};
+        const imageFiles = {
+            p1L: 'al1.png', p1R: 'ar1.png',
+            p2L: 'al2.png', p2R: 'ar2.png',
+            bg: 'bg.png'
+        };
+
+        let bgPattern = null;
+        let imagesLoadedCount = 0;
+        for (let key in imageFiles) {
+            images[key] = new Image();
+            images[key].src = imageFiles[key];
+            images[key].onload = () => {
+                imagesLoadedCount++;
+                if (key === 'bg') {
+                    bgPattern = ctx.createPattern(images['bg'], 'repeat');
+                }
+            };
+        }
+
+        const keys = {};
+        window.onkeydown = (e) => {
+            keys[e.key.toLowerCase()] = true;
+            if (e.key === 'r' || e.key === 'R') resetGame();
+            if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," "].includes(e.key)) e.preventDefault();
+        };
+        window.onkeyup = (e) => keys[e.key.toLowerCase()] = false;
+
+        document.querySelectorAll('.touch-key[data-key]').forEach(btn => {
+            const key = btn.dataset.key;
+            const press = e => {
+                e.preventDefault();
+                keys[key] = true;
+                btn.classList.add('active');
+            };
+            const release = e => {
+                e.preventDefault();
+                keys[key] = false;
+                btn.classList.remove('active');
+            };
+            btn.addEventListener('pointerdown', press);
+            btn.addEventListener('pointerup', release);
+            btn.addEventListener('pointercancel', release);
+            btn.addEventListener('pointerleave', release);
+        });
+        document.getElementById('touch-reset').addEventListener('pointerdown', e => {
+            e.preventDefault();
+            resetGame();
+        });
+
+        class Player {
+            constructor(x, y, controls, color, imgs) {
+                this.startX = x;
+                this.startY = y;
+                this.x = x;
+                this.y = y;
+                this.w = PLAYER_SIZE;
+                this.h = PLAYER_SIZE;
+                this.vx = 0;
+                this.vy = 0;
+                this.jumps = 0;
+                this.maxJumps = 2;
+                this.controls = controls;
+                this.color = color;
+                this.imgs = imgs;
+                this.dir = 'R';
+                this.alive = true;
+                this.upPressed = false;
+            }
+
+            reset(x, y) {
+                this.x = x || this.startX;
+                this.y = y || this.startY;
+                this.vx = 0;
+                this.vy = 0;
+                this.alive = true;
+                this.jumps = 0;
+            }
+
+            update(platforms, traps, exits) {
+                if (!this.alive) return;
+
+                
+                this.vx = 0;
+                if (keys[this.controls.left]) { this.vx = -MOVE_SPEED; this.dir = 'L'; }
+                if (keys[this.controls.right]) { this.vx = MOVE_SPEED; this.dir = 'R'; }
+
+                
+                if (keys[this.controls.up] && !this.upPressed) {
+                    if (this.jumps < this.maxJumps) {
+                        this.vy = JUMP_STRENGTH;
+                        this.jumps++;
+                    }
+                    this.upPressed = true;
+                }
+                if (!keys[this.controls.up]) this.upPressed = false;
+
+                this.vy += GRAVITY;
+                this.x += this.vx;
+
+                
+                for (let p of platforms) {
+                    if (this.isColliding(p)) {
+                        if (this.vx > 0) this.x = p.x - this.w;
+                        if (this.vx < 0) this.x = p.x + p.w;
+                    }
+                }
+
+                this.y += this.vy;
+
+                
+                for (let p of platforms) {
+                    if (this.isColliding(p)) {
+                        if (this.vy > 0) {
+                            this.y = p.y - this.h;
+                            this.vy = 0;
+                            this.jumps = 0;
+                        } else if (this.vy < 0) {
+                            this.y = p.y + p.h;
+                            this.vy = 0;
+                        }
+                    }
+                }
+
+                
+                if (this.x < 0) this.x = 0;
+                if (this.x + this.w > canvas.width) this.x = canvas.width - this.w;
+                if (this.y < 0) { this.y = 0; this.vy = 0; }
+                if (this.y > canvas.height) this.alive = false; 
+
+                for (let t of traps) {
+                    if (this.isColliding(t)) this.alive = false;
+                }
+
+                for (let e of exits) {
+                    if (this.isColliding(e)) return "WIN";
+                }
+            }
+
+            isColliding(obj) {
+                return this.x < obj.x + obj.w && this.x + this.w > obj.x &&
+                       this.y < obj.y + obj.h && this.y + this.h > obj.y;
+            }
+
+            draw() {
+                if (!this.alive) return;
+                const img = this.dir === 'L' ? images[this.imgs.L] : images[this.imgs.R];
+                if (img && img.complete && img.naturalWidth !== 0) {
+                    ctx.drawImage(img, this.x, this.y, this.w, this.h);
+                } else {
+                    ctx.fillStyle = this.color;
+                    ctx.fillRect(this.x, this.y, this.w, this.h);
+                }
+            }
+        }
+
+        let currentLevel = 1;
+        const maxLevel = 3;
+        let platforms = [], traps = [], exits = [];
+        let p1, p2;
+        let gameState = "PLAY";
+
+        function initLevel(lv) {
+            platforms = []; traps = []; exits = [];
+            const W = canvas.width;
+            const H = canvas.height;
+
+            
+            platforms.push({x: 0, y: H - 40, w: W, h: 40});
+
+            
+            const centerX = W / 2;
+            
+            if (lv === 1) {
+                platforms.push({x: centerX - 300, y: H - 150, w: 200, h: 20});
+                platforms.push({x: centerX + 100, y: H - 250, w: 200, h: 20});
+                platforms.push({x: centerX - 150, y: H - 350, w: 200, h: 20});
+                traps.push({x: centerX, y: H - 80, w: 40, h: 40});
+                exits.push({x: W - 100, y: H - 400, w: 40, h: 40});
+            } else if (lv === 2) {
+                for(let i=0; i<5; i++) {
+                    platforms.push({x: 100 + i*150, y: H - 150 - i*50, w: 100, h: 20});
+                    traps.push({x: 200 + i*150, y: H - 80, w: 40, h: 40});
+                }
+                exits.push({x: W - 100, y: 150, w: 40, h: 40});
+            } else if (lv === 3) {
+                platforms.push({x: 50, y: H-100, w: 100, h: 20});
+                for(let i=0; i<6; i++) {
+                    platforms.push({x: 150 + i*100, y: H - 150 - i*60, w: 80, h: 20});
+                    traps.push({x: centerX, y: H - 200 - i*40, w: 40, h: 40});
+                }
+                exits.push({x: W - 100, y: 100, w: 40, h: 40});
+            }
+
+            if (!p1) {
+                p1 = new Player(50, H - 100, {up:'w', left:'a', right:'d'}, '#4eccaf', {L:'p1L', R:'p1R'});
+                p2 = new Player(120, H - 100, {up:'arrowup', left:'arrowleft', right:'arrowright'}, '#e94560', {L:'p2L', R:'p2R'});
+            } else {
+                p1.reset(50, H - 100);
+                p2.reset(120, H - 100);
+            }
+        }
+
+        function resetGame() {
+            currentLevel = 1;
+            gameState = "PLAY";
+            initLevel(currentLevel);
+        }
+
+        window.addEventListener('resize', () => {
+            if (p1 && p2) initLevel(currentLevel);
+        });
+
+        function update() {
+            if (gameState !== "PLAY") return;
+
+            const r1 = p1.update(platforms, traps, exits);
+            const r2 = p2.update(platforms, traps, exits);
+
+            if (!p1.alive || !p2.alive) gameState = "OVER";
+            if (r1 === "WIN" || r2 === "WIN") {
+                if (currentLevel < maxLevel) {
+                    currentLevel++;
+                    initLevel(currentLevel);
+                } else {
+                    gameState = "FINISH";
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            
+            if (bgPattern) {
+                ctx.fillStyle = bgPattern;
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            } else {
+                ctx.fillStyle = "#0f3460";
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+            }
+
+            
+            ctx.fillStyle = "#2ecc71"; 
+            platforms.forEach(p => ctx.fillRect(p.x, p.y, p.w, p.h));
+            ctx.fillStyle = "#e74c3c"; 
+            traps.forEach(t => ctx.fillRect(t.x, t.y, t.w, t.h));
+            ctx.fillStyle = "#f1c40f"; 
+            exits.forEach(e => ctx.fillRect(e.x, e.y, e.w, e.h));
+
+            
+            p1.draw();
+            p2.draw();
+
+            
+            ctx.fillStyle = "white";
+            ctx.font = "bold 24px Arial";
+            ctx.textAlign = "center";
+            if (gameState === "OVER") {
+                ctx.fillStyle = "#ff4d4d";
+                ctx.fillText("Game over! Press R to restart", canvas.width / 2, canvas.height / 2);
+            } else if (gameState === "FINISH") {
+                ctx.fillStyle = "#f1c40f";
+                ctx.fillText("Level cleared! You two are amazing!", canvas.width / 2, canvas.height / 2);
+            }
+            
+            
+            ctx.fillStyle = "white";
+            ctx.font = "20px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(`Level: ${currentLevel} / ${maxLevel}`, canvas.width / 2, 35);
+        }
+
+        function loop() {
+            update();
+            draw();
+            requestAnimationFrame(loop);
+        }
+
+        
+        initLevel(currentLevel);
+        loop();
+    </script>
+
+<style>
+#kd-brand-chip{position:fixed;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 9px;border-radius:999px;background:#0e1424;border:1px solid rgba(255,255,255,.34);box-shadow:0 8px 22px rgba(6,10,20,.4);text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+#kd-brand-chip:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(6,10,20,.5)}
+#kd-brand-chip img{display:block;height:18px;width:auto}
+#kd-brand-chip span{font:700 12px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#fff;letter-spacing:.4px;white-space:nowrap}
+@media (max-width:640px){#kd-brand-chip{left:auto!important;right:10px!important;top:auto!important;bottom:10px!important;height:27px!important;gap:6px!important;padding:0 9px 0 7px!important}#kd-brand-chip img{height:15px!important}#kd-brand-chip span{font-size:11px!important;letter-spacing:.2px!important}}
+</style>
+<a id="kd-brand-chip" href="../../en.html" target="_blank" rel="noopener" style="top:36px;left:356px">
+<img src="https://codecombat.cn/images/pages/base/logo.webp" alt="CodeCombat">
+<span>Student AI Work</span>
+</a>
+</body>
+</html>
