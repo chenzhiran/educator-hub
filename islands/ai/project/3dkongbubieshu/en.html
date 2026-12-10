@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>The Old House - 3D Horror Experience</title>
+    <style>
+        body { margin: 0; padding: 0; background-color: #000; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: "Microsoft YaHei", sans-serif; color: #fff; user-select: none; touch-action: none; }
+        
+        #game-container { position: relative; width: 100vw; height: 56.25vw; max-height: 100vh; max-width: 177.78vh; background-color: #000; overflow: hidden; }
+
+        .scene { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 10; }
+        .scene.active { display: flex; }
+
+        
+        #warning-text { text-align: center; line-height: 2; font-size: 1.2vw; color: #aaa; }
+        #press-any-key { margin-top: 2vw; font-size: 1.5vw; animation: blink 2s infinite; }
+
+        
+        #video-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
+        #title-img { width: 35%; opacity: 0; transition: opacity 3s; }
+        #start-btn { margin-top: 3vw; font-size: 2vw; color: #8b0000; cursor: pointer; opacity: 0; transition: opacity 4s; text-shadow: 0 0 10px #000; }
+
+        
+        #video-intro { width: 100%; height: 100%; object-fit: cover; }
+        #intro-subtitle { 
+            position: absolute; top: 50%; width: 100%; text-align: center; 
+            font-size: 1.8vw; color: #fff; text-shadow: 0 0 15px #000; 
+            display: none; pointer-events: none; 
+        }
+        #action-prompt { display: none; font-size: 2vw; cursor: pointer; animation: breathe 2s infinite alternate; }
+
+        
+        #canvas-container { width: 100%; height: 100%; display: none; }
+        #crosshair { 
+            position: absolute; top: 50%; left: 50%; width: 10px; height: 10px; 
+            border: 1px solid rgba(255,255,255,0.3); border-radius: 50%; 
+            transform: translate(-50%, -50%); pointer-events: none; display: none;
+        }
+        #mobile-controls { display: none; position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+        #mobile-look { position: absolute; inset: 0; pointer-events: auto; }
+        .mobile-pad { position: absolute; left: max(16px, env(safe-area-inset-left)); bottom: max(16px, env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 52px); grid-template-rows: repeat(2, 52px); gap: 7px; pointer-events: auto; }
+        .mobile-btn { border: 2px solid rgba(255,255,255,.42); border-radius: 16px; background: rgba(20,20,20,.62); color: #fff; font: 800 18px/1 sans-serif; backdrop-filter: blur(6px); touch-action: none; }
+        .mobile-btn.active { background: rgba(130,0,0,.85); }
+        .m-up { grid-column: 2; }.m-left { grid-column: 1; grid-row: 2; }.m-down { grid-column: 2; grid-row: 2; }.m-right { grid-column: 3; grid-row: 2; }
+        #mobile-jump { position: absolute; right: max(20px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); width: 70px; height: 70px; border-radius: 50%; pointer-events: auto; font-size: 13px; }
+        .mobile-tip { display: none; }
+
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+        @keyframes breathe { from { opacity: 0.5; } to { opacity: 1; } }
+        @media (hover: none), (pointer: coarse), (max-width: 900px) {
+            #game-container { width: 100vw; height: 100vh; max-width: none; max-height: none; }
+            #warning-text { padding: 18px; font-size: clamp(12px, 3.2vw, 17px); }
+            #press-any-key { font-size: clamp(15px, 4vw, 21px); }
+            #title-img { width: min(68%, 420px); }
+            #start-btn, #action-prompt { font-size: clamp(20px, 5vw, 30px); padding: 14px 24px; }
+            #intro-subtitle { font-size: clamp(16px, 4vw, 24px); padding: 0 20px; }
+            #mobile-controls { display: block; }
+            .mobile-tip { display: inline; }
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/PointerLockControls.js"></script>
+</head>
+<body>
+
+<div id="game-container">
+    <div id="scene-warning" class="scene active">
+        <div id="warning-text">
+            This work contains frightening visuals, sudden sound effects and psychological horror. Do not play if you have a heart condition, high blood pressure or a nervous disorder.<br>
+            Playing at night can make the horror feel more real; keep the lights on and take it in moderation.<br>
+            Some scenes include dark chases, eerie dolls and ghostly visions. If you are easily unsettled, please leave now.<br>
+            This work is entirely fictional. Do not carry its scenes or folk beliefs into real life.
+        </div>
+        <div id="press-any-key">Press any key or tap the screen to enter</div>
+    </div>
+
+    <div id="scene-title" class="scene">
+        <video id="video-bg" loop playsinline>
+            <source src="anim_opening.mp4" type="video/mp4">
+        </video>
+        <img id="title-img" src="title_main.png">
+        <div id="start-btn">Start</div>
+    </div>
+
+    <div id="scene-intro" class="scene">
+        <video id="video-intro" playsinline>
+            <source src="kaichang2.mp4" type="video/mp4">
+        </video>
+        <div id="intro-subtitle">This... feels like somewhere I came as a child. That girl called Xiaohe...</div>
+        <div id="action-prompt">Take shelter in the house</div>
+    </div>
+
+    <div id="scene-3d" class="scene">
+        <div id="canvas-container"></div>
+        <div id="crosshair"></div>
+        <div id="mobile-controls">
+            <div id="mobile-look"></div>
+            <div class="mobile-pad">
+                <button class="mobile-btn m-up" data-move="forward">▲</button>
+                <button class="mobile-btn m-left" data-move="left">◀</button>
+                <button class="mobile-btn m-down" data-move="backward">▼</button>
+                <button class="mobile-btn m-right" data-move="right">▶</button>
+            </div>
+            <button id="mobile-jump" class="mobile-btn">Jump</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const scenes = {
+        warning: document.getElementById('scene-warning'),
+        title: document.getElementById('scene-title'),
+        intro: document.getElementById('scene-intro'),
+        game3d: document.getElementById('scene-3d')
+    };
+
+    let state = "warning";
+    let camera;
+
+    
+    function enterTitle() {
+        if (state !== "warning") return;
+        state = "title";
+        scenes.warning.classList.remove('active');
+        scenes.title.classList.add('active');
+        document.getElementById('video-bg').play().catch(e => {}); 
+        setTimeout(() => {
+            document.getElementById('title-img').style.opacity = 1;
+            document.getElementById('start-btn').style.opacity = 1;
+        }, 100);
+    }
+    window.addEventListener('keydown', enterTitle);
+    scenes.warning.addEventListener('pointerdown', enterTitle);
+
+    
+    document.getElementById('start-btn').addEventListener('click', () => {
+        state = "intro";
+        scenes.title.classList.remove('active');
+        scenes.intro.classList.add('active');
+        document.getElementById('video-bg').pause();
+
+        const vi = document.getElementById('video-intro');
+        const sub = document.getElementById('intro-subtitle');
+        const prompt = document.getElementById('action-prompt');
+
+        vi.play().catch(e => {});
+        vi.addEventListener('timeupdate', () => {
+            if (vi.currentTime >= 7 && vi.currentTime < 12) {
+                sub.style.display = 'block';
+            } else if (vi.currentTime >= 12) {
+                sub.style.opacity = Math.max(0, 1 - (vi.currentTime - 12));
+            }
+        });
+        vi.addEventListener('ended', () => {
+            vi.style.display = 'none';
+            sub.style.display = 'none';
+            prompt.style.display = 'block';
+        });
+    });
+
+    
+    document.getElementById('action-prompt').addEventListener('click', () => {
+        state = "3d";
+        scenes.intro.classList.remove('active');
+        scenes.game3d.classList.add('active');
+        document.getElementById('canvas-container').style.display = 'block';
+        document.getElementById('crosshair').style.display = 'block';
+        init3D();
+    });
+
+    
+    function init3D() {
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x020202);
+        scene.fog = new THREE.Fog(0x020202, 2, 20); 
+
+        camera = new THREE.PerspectiveCamera(75, container.clientWidth/container.clientHeight, 0.1, 1000);
+        camera.position.set(0, 1.6, 0); 
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        const collidableMeshes = [];
+
+        
+        const wallMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }); 
+        const floorMaterial = new THREE.MeshStandardMaterial({ color: 0x111111, roughness: 1.0 }); 
+
+        
+        const floorGeo = new THREE.PlaneGeometry(25, 25);
+        const floor = new THREE.Mesh(floorGeo, floorMaterial);
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        scene.add(floor);
+        collidableMeshes.push(floor);
+
+        
+        function createWall(w, h, d, x, y, z) {
+            const geo = new THREE.BoxGeometry(w, h, d);
+            const mesh = new THREE.Mesh(geo, wallMaterial);
+            mesh.position.set(x, y, z);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            scene.add(mesh);
+            collidableMeshes.push(mesh);
+        }
+
+        const wallHeight = 4;
+        const wallY = wallHeight / 2;
+
+        
+        createWall(25, wallHeight, 1, 0, wallY, -12.5); 
+        createWall(25, wallHeight, 1, 0, wallY, 12.5);  
+        createWall(1, wallHeight, 25, -12.5, wallY, 0); 
+        createWall(1, wallHeight, 25, 12.5, wallY, 0);  
+
+        
+        createWall(10, wallHeight, 1, -5, wallY, -5);
+        createWall(10, wallHeight, 1, 5, wallY, 5);
+        createWall(1, wallHeight, 8, -6, wallY, 5);
+        createWall(1, wallHeight, 8, 6, wallY, -5);
+
+        
+        
+        
+        const spawnLight = new THREE.PointLight(0xffffff, 2.0, 30);
+        spawnLight.position.set(0, 3.5, 0); 
+        spawnLight.castShadow = true;
+        scene.add(spawnLight);
+        
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.2, 16, 16), new THREE.MeshBasicMaterial({color: 0xffffff}));
+        bulb.position.copy(spawnLight.position);
+        scene.add(bulb);
+
+        
+        const playerLight = new THREE.PointLight(0xfff5d5, 0.8, 10);
+        playerLight.position.set(0, 0, 0);
+        playerLight.castShadow = true;
+        camera.add(playerLight); 
+        scene.add(camera); 
+
+        
+        const dynamicWallLights = [];
+        for(let i = 0; i < 4; i++) {
+            const wl = new THREE.PointLight(0xffaa55, 0, 6); 
+            scene.add(wl);
+            dynamicWallLights.push(wl);
+        }
+
+        
+        const controls = new THREE.PointerLockControls(camera, document.body);
+        const touchMode = matchMedia('(hover: none), (pointer: coarse)').matches || navigator.maxTouchPoints > 0;
+        container.addEventListener('click', () => { if (!touchMode) controls.lock(); });
+
+        let moveForward = false, moveBackward = false, moveLeft = false, moveRight = false;
+        let canJump = false;
+        let velocity = new THREE.Vector3();
+        let direction = new THREE.Vector3();
+
+        const onKeyDown = (e) => {
+            switch (e.code) {
+                case 'KeyW': moveForward = true; break;
+                case 'KeyS': moveBackward = true; break;
+                case 'KeyA': moveLeft = true; break;
+                case 'KeyD': moveRight = true; break;
+                case 'Space': if (canJump) velocity.y += 5; canJump = false; break;
+            }
+        };
+        const onKeyUp = (e) => {
+            switch (e.code) {
+                case 'KeyW': moveForward = false; break;
+                case 'KeyS': moveBackward = false; break;
+                case 'KeyA': moveLeft = false; break;
+                case 'KeyD': moveRight = false; break;
+            }
+        };
+        document.addEventListener('keydown', onKeyDown);
+        document.addEventListener('keyup', onKeyUp);
+
+        const moveSetters = {
+            forward: v => moveForward = v, backward: v => moveBackward = v,
+            left: v => moveLeft = v, right: v => moveRight = v
+        };
+        document.querySelectorAll('[data-move]').forEach(btn => {
+            const set = moveSetters[btn.dataset.move];
+            const press = e => { e.preventDefault(); set(true); btn.classList.add('active'); };
+            const release = e => { e.preventDefault(); set(false); btn.classList.remove('active'); };
+            btn.addEventListener('pointerdown', press);
+            btn.addEventListener('pointerup', release);
+            btn.addEventListener('pointercancel', release);
+            btn.addEventListener('pointerleave', release);
+        });
+        document.getElementById('mobile-jump').addEventListener('pointerdown', e => {
+            e.preventDefault();
+            if (canJump) velocity.y += 5;
+            canJump = false;
+        });
+        const lookZone = document.getElementById('mobile-look');
+        let lookId = null, lookX = 0, lookY = 0;
+        camera.rotation.order = 'YXZ';
+        lookZone.addEventListener('pointerdown', e => {
+            lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
+            lookZone.setPointerCapture(e.pointerId);
+        });
+        lookZone.addEventListener('pointermove', e => {
+            if (e.pointerId !== lookId) return;
+            camera.rotation.y -= (e.clientX - lookX) * .006;
+            camera.rotation.x = Math.max(-1.25, Math.min(1.1, camera.rotation.x - (e.clientY - lookY) * .006));
+            lookX = e.clientX; lookY = e.clientY;
+        });
+        const endLook = e => { if (e.pointerId === lookId) lookId = null; };
+        lookZone.addEventListener('pointerup', endLook);
+        lookZone.addEventListener('pointercancel', endLook);
+
+        const raycaster = new THREE.Raycaster();
+        function checkCollision(dir) {
+            const rayOrigin = camera.position.clone();
+            rayOrigin.y = 1.0; 
+            raycaster.set(rayOrigin, dir);
+            const intersects = raycaster.intersectObjects(collidableMeshes, false);
+            return intersects.length > 0 && intersects.distance < 0.6; 
+        }
+
+        
+        let prevTime = performance.now();
+        function animate() {
+            requestAnimationFrame(animate);
+
+            if (controls.isLocked || touchMode) {
+                const time = performance.now();
+                const delta = (time - prevTime) / 1000;
+
+                velocity.x -= velocity.x * 10.0 * delta;
+                velocity.z -= velocity.z * 10.0 * delta;
+                velocity.y -= 9.8 * 2.0 * delta; 
+
+                direction.z = Number(moveForward) - Number(moveBackward);
+                direction.x = Number(moveRight) - Number(moveLeft);
+                direction.normalize();
+
+                if (moveForward || moveBackward) velocity.z -= direction.z * 40.0 * delta;
+                if (moveLeft || moveRight) velocity.x -= direction.x * 40.0 * delta;
+
+                let fwDir = new THREE.Vector3();
+                controls.getDirection(fwDir);
+                fwDir.y = 0;
+                fwDir.normalize();
+
+                let rightDir = new THREE.Vector3();
+                rightDir.copy(fwDir).applyAxisAngle(new THREE.Vector3(0, 1, 0), -Math.PI / 2);
+
+                if (velocity.z < 0 && checkCollision(fwDir)) velocity.z = 0; 
+                if (velocity.z > 0 && checkCollision(fwDir.clone().negate())) velocity.z = 0; 
+                if (velocity.x > 0 && checkCollision(rightDir)) velocity.x = 0; 
+                if (velocity.x < 0 && checkCollision(rightDir.clone().negate())) velocity.x = 0; 
+
+                controls.moveRight(-velocity.x * delta);
+                controls.moveForward(-velocity.z * delta);
+                camera.position.y += (velocity.y * delta);
+
+                if (camera.position.y < 1.6) {
+                    velocity.y = 0;
+                    camera.position.y = 1.6;
+                    canJump = true;
+                }
+
+                
+                const dirs = [fwDir, fwDir.clone().negate(), rightDir, rightDir.clone().negate()];
+                const rayOrigin = camera.position.clone();
+                rayOrigin.y = 1.6; 
+
+                for(let i = 0; i < 4; i++) {
+                    raycaster.set(rayOrigin, dirs[i]);
+                    const intersects = raycaster.intersectObjects(collidableMeshes, false);
+                    
+                    if (intersects.length > 0 && intersects.distance < 3.5) {
+                        const hit = intersects;
+                        dynamicWallLights[i].position.copy(hit.point).sub(dirs[i].clone().multiplyScalar(0.2));
+                        
+                        dynamicWallLights[i].intensity = (3.5 - hit.distance) * 0.4;
+                    } else {
+                        dynamicWallLights[i].intensity = 0;
+                    }
+                }
+
+                prevTime = time;
+            }
+
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        window.addEventListener('resize', () => {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+    }
+</script>
+
+<style>
+#kd-brand-chip{position:fixed;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 9px;border-radius:999px;background:#0e1424;border:1px solid rgba(255,255,255,.34);box-shadow:0 8px 22px rgba(6,10,20,.4);text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+#kd-brand-chip:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(6,10,20,.5)}
+#kd-brand-chip img{display:block;height:18px;width:auto}
+#kd-brand-chip span{font:700 12px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#fff;letter-spacing:.4px;white-space:nowrap}
+@media (max-width:640px){#kd-brand-chip{left:auto!important;right:10px!important;top:auto!important;bottom:10px!important;height:27px!important;gap:6px!important;padding:0 9px 0 7px!important}#kd-brand-chip img{height:15px!important}#kd-brand-chip span{font-size:11px!important;letter-spacing:.2px!important}}
+</style>
+<a id="kd-brand-chip" href="../../en.html" target="_blank" rel="noopener" style="bottom:16px;left:16px">
+<img src="https://codecombat.cn/images/pages/base/logo.webp" alt="CodeCombat">
+<span>Student AI Work</span>
+</a>
+</body>
+</html>
