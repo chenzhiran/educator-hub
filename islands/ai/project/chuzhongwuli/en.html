@@ -1,0 +1,956 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🔬 Physics Mechanics Lab · Interactive Simulation</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  
+  --pink: #f43f5e;     --blue: #3b82f6;     --green: #10b981;    --yellow: #f59e0b;
+  --purple: #8b5cf6;   --orange: #f97316;   --cyan: #06b6d4;
+  
+  --bg: #f4f6f8;       --panel: #ffffff;    --card: #f8fafc;
+  --text: #1e293b;     --dim: #64748b;      --border: #e2e8f0;
+}
+body{
+  font-family: "Inter", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+
+header{
+  display: flex; align-items: center; gap: 14px; padding: 16px 32px;
+  background: rgba(255, 255, 255, 0.85);
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 50; 
+  backdrop-filter: blur(12px);
+  box-shadow: 0 2px 10px rgba(0,0,0,0.02);
+}
+header h1{
+  font-size: 1.5em; 
+  background: linear-gradient(90deg, var(--blue), var(--purple));
+  -webkit-background-clip: text; background-clip: text; 
+  color: transparent; font-weight: 800; letter-spacing: -0.5px;
+}
+header .score{
+  margin-left: auto; background: var(--card); padding: 8px 20px; 
+  border-radius: 20px; font-weight: bold; font-size: 0.95em;
+  border: 1px solid var(--border); box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+}
+header .score b{ color: var(--orange); font-size: 1.1em;}
+
+
+.levels{display: flex; gap: 10px; flex-wrap: wrap; padding: 20px 32px; background: transparent;}
+.levels button{
+  border: 1px solid var(--border); padding: 10px 18px; border-radius: 12px; 
+  font-size: 0.9em; font-weight: 600; cursor: pointer;
+  background: var(--panel); color: var(--dim); transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+}
+.levels button:hover{ color: var(--blue); transform: translateY(-2px); box-shadow: 0 4px 12px rgba(59,130,246,0.1); border-color: #bfdbfe;}
+.levels button.active{
+  background: linear-gradient(135deg, var(--blue), var(--purple));
+  color: #fff; border-color: transparent; box-shadow: 0 6px 16px rgba(99,102,241,0.25);
+}
+.levels button.done::after{content: " ✅";}
+
+
+.stage-wrap{display: flex; gap: 24px; padding: 10px 32px 30px; max-width: 1400px; margin: 0 auto; align-items: stretch;}
+@media(max-width:900px){.stage-wrap{flex-direction: column;}}
+
+
+.viz{
+  flex: 1.4; min-width: 0; background: var(--panel);
+  border-radius: 24px; padding: 20px; border: 1px solid var(--border); position: relative;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.04);
+}
+.viz h3{font-size: 1.1em; color: var(--text); margin-bottom: 12px; display: flex; align-items: center; gap: 8px;}
+canvas{
+  width: 100%; background: #ffffff; 
+  border-radius: 16px; display: block; touch-action: none;
+  border: 1px solid var(--border); box-shadow: inset 0 2px 10px rgba(0,0,0,0.02);
+}
+.viz-hint{margin-top: 16px; font-size: 0.9em; color: var(--dim); background: var(--bg); padding: 12px 16px; border-radius: 12px; min-height: 20px;}
+
+
+.console{flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 16px;}
+.panel{background: var(--panel); border-radius: 20px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 4px 16px rgba(0,0,0,0.02);}
+.panel h4{font-size: 1em; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; font-weight: 700;}
+
+
+.formula-box{
+  background: var(--bg); border-radius: 16px; padding: 18px; text-align: center;
+  font-size: 1.4em; font-weight: bold; letter-spacing: 1px; border: 1px dashed #cbd5e1;
+  position: relative; overflow: hidden; color: var(--text);
+}
+.formula-box .term{display: inline-block; padding: 2px 8px; border-radius: 8px; transition: all 0.25s;}
+.formula-box .term.pulse{background: var(--yellow); color: #fff; transform: scale(1.15); box-shadow: 0 4px 12px rgba(245,158,11,0.4);}
+.formula-box .res{color: var(--blue);}
+.formula-box .res.pulse{background: var(--blue); color: #fff; transform: scale(1.15); box-shadow: 0 4px 12px rgba(59,130,246,0.4);}
+.formula-sub{font-size: 0.6em; vertical-align: sub;}
+
+
+.slider-row{margin: 18px 0;}
+.slider-row label{display: flex; justify-content: space-between; font-size: 0.9em; font-weight: 600; margin-bottom: 10px; color: var(--dim);}
+.slider-row label .val{color: var(--blue); font-family: monospace; font-size: 1.1em; font-weight: bold;}
+input[type=range]{width: 100%; height: 6px; -webkit-appearance: none; appearance: none; background: #e2e8f0; border-radius: 8px; outline: none; cursor: pointer;}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%; 
+  background: #fff; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,0.15); 
+  border: 3px solid var(--blue); transition: transform 0.1s;
+}
+input[type=range]::-webkit-slider-thumb:hover{transform: scale(1.15);}
+select{
+  width: 100%; padding: 10px 12px; border-radius: 12px; background: var(--bg); color: var(--text); 
+  border: 1px solid var(--border); font-size: 0.95em; cursor: pointer; font-weight: 500;
+  outline: none; transition: border 0.2s;
+}
+select:focus{border-color: var(--blue);}
+
+
+.btn{
+  border: none; padding: 12px 20px; border-radius: 12px; font-weight: bold; cursor: pointer;
+  font-size: 0.95em; color: #fff; transition: all 0.15s; margin-top: 6px; background: var(--blue);
+  box-shadow: 0 4px 12px rgba(59,130,246,0.3); width: 100%;
+}
+.btn:hover{transform: translateY(-2px); box-shadow: 0 6px 16px rgba(59,130,246,0.4);}
+.btn:active{transform: translateY(1px); box-shadow: 0 2px 4px rgba(59,130,246,0.2);}
+.btn.green{background: var(--green); box-shadow: 0 4px 12px rgba(16,185,129,0.3);}
+.btn.green:hover{box-shadow: 0 6px 16px rgba(16,185,129,0.4);}
+.btn.pink{background: var(--pink); box-shadow: 0 4px 12px rgba(244,63,94,0.3);}
+.btn.pink:hover{box-shadow: 0 6px 16px rgba(244,63,94,0.4);}
+
+
+.readout{background: var(--bg); border-radius: 14px; padding: 16px; font-size: 0.95em; line-height: 1.6;}
+.readout .big{font-size: 1.4em; font-weight: 800; color: var(--blue);}
+.status-pill{display: inline-block; padding: 6px 14px; border-radius: 20px; font-weight: bold; font-size: 0.85em; margin-top: 8px;}
+
+
+.quest{background: #fff7ed; border-radius: 14px; padding: 16px; border: 1px solid #fdba74; transition: all 0.3s;}
+.quest .q-title{color: #ea580c; font-weight: 800; margin-bottom: 8px; font-size: 1em; display: flex; align-items: center; gap: 6px;}
+.quest .q-desc{font-size: 0.9em; line-height: 1.6; color: #7c2d12;}
+.quest.solved{background: #f0fdf4; border-color: #86efac;}
+.quest.solved .q-title{color: #166534;}
+.quest.solved .q-desc{color: #14532d;}
+
+.tip{font-size: 0.85em; color: var(--dim); margin-top: 10px; font-style: italic;}
+.knowledge{font-size: 0.88em; color: var(--dim); line-height: 1.6; margin-top: 10px; border-top: 1px dashed #cbd5e1; padding-top: 10px;}
+.knowledge b{color: var(--text); font-weight: 700;}
+
+@keyframes pop{0%{transform: scale(0.8); opacity: 0;} 70%{transform: scale(1.1);} 100%{transform: scale(1); opacity: 1;}}
+.toast{
+  position: fixed; top: 100px; left: 50%; transform: translateX(-50%);
+  background: var(--text); color: #fff; padding: 14px 32px; border-radius: 30px;
+  font-weight: bold; font-size: 1.05em; box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+  z-index: 200; animation: pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>🔬 Physics Mechanics Lab</h1>
+  <div class="score">⭐ Cleared <b id="score">0</b> / 8</div>
+</header>
+
+<div class="levels" id="levels"></div>
+
+<div class="stage-wrap">
+  <div class="viz">
+    <h3 id="vizTitle">🎬 Simulation stage</h3>
+    <canvas id="cv" width="560" height="420"></canvas>
+    <div class="viz-hint" id="vizHint"></div>
+  </div>
+  <div class="console" id="console"></div>
+</div>
+
+<script>
+
+const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
+const W=560, H=420;
+let current=0, anim=null, t=0;
+const solved=new Array(8).fill(false);
+const consoleEl=document.getElementById('console');
+const vizTitle=document.getElementById('vizTitle');
+const vizHint=document.getElementById('vizHint');
+
+
+const C_BG = '#ffffff';
+const C_TEXT = '#1e293b';
+const C_DIM = '#64748b';
+const C_ACCENT = '#3b82f6';
+const C_WARN = '#f59e0b';
+const C_SUCCESS = '#10b981';
+const C_DANGER = '#ef4444';
+
+function toast(msg){
+  const d=document.createElement('div'); d.className='toast'; d.textContent=msg; document.body.appendChild(d);
+  setTimeout(()=>d.remove(),2000);
+}
+function markSolved(i){
+  if(!solved[i]){
+    solved[i]=true; document.getElementById('score').textContent=solved.filter(Boolean).length;
+    buildLevels(); toast('🎉 Challenge complete! +1 star');
+  }
+}
+function pulse(id){
+  const e=document.getElementById(id);
+  if(e){e.classList.add('pulse'); setTimeout(()=>e.classList.remove('pulse'),300);}
+}
+
+
+function arrow(x1,y1,x2,y2,color,lw){
+  ctx.strokeStyle=color; ctx.fillStyle=color; ctx.lineWidth=lw||3;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  const a=Math.atan2(y2-y1,x2-x1), s=10;
+  ctx.beginPath(); ctx.moveTo(x2,y2);
+  ctx.lineTo(x2-s*Math.cos(a-0.4),y2-s*Math.sin(a-0.4));
+  ctx.lineTo(x2-s*Math.cos(a+0.4),y2-s*Math.sin(a+0.4)); ctx.closePath(); ctx.fill();
+}
+function text(str,x,y,color,size,align,weight='bold'){
+  ctx.fillStyle = color || C_TEXT; 
+  ctx.font = `${weight} ${size||14}px "Inter", sans-serif`; 
+  ctx.textAlign = align || 'left'; 
+  ctx.fillText(str,x,y); 
+  ctx.textAlign = 'left';
+}
+function emoji(e,x,y,size){
+  ctx.font = (size||30)+'px sans-serif'; 
+  ctx.textAlign = 'center'; 
+  ctx.fillText(e,x,y); 
+  ctx.textAlign = 'left';
+}
+
+
+const levels=[
+{
+  name:'🚗 Speed',title:'🎬 Car race: v = s / t',
+  hint:'Drag “Distance s” and “Time t” to watch the car’s speed change live. Hit the target speed to clear the level!',
+  html:`
+   <div class="panel"><h4>📐 Live formula</h4>
+     <div class="formula-box">
+       <span class="term res" id="fx-v">v</span> =
+       <span class="term" id="fx-s">s</span> /
+       <span class="term" id="fx-t">t</span>
+     </div>
+     <div class="slider-row"><label>Distance s <span class="val"><span id="sV">200</span> m</span></label>
+       <input type="range" id="sIn" min="20" max="500" value="200"></div>
+     <div class="slider-row"><label>Time t <span class="val"><span id="tV">10</span> s</span></label>
+       <input type="range" id="tIn" min="1" max="40" value="10"></div>
+   </div>
+   <div class="panel"><h4>📊 What happens</h4>
+     <div class="readout">Speed now <span class="big" id="vOut">20.0</span> m/s<br><span style="color:var(--dim);font-size:0.9em;">= <span id="kmhOut">72.0</span> km/h</span>
+     <div class="knowledge">Unit check: <b>1 m/s = 3.6 km/h</b>. The faster the car, the faster the scene moves!</div></div>
+   </div>
+   <div class="panel"><div class="quest" id="quest">
+     <div class="q-title">🎯 Challenge</div>
+     <div class="q-desc">Set the sliders so the car’s speed sits in <b>25 ~ 30 m/s</b> and hold it for 2 seconds.</div>
+     <div class="tip" id="questTip">Give it a go — tweak the numbers~</div></div>
+   </div>`,
+  init(){
+    const sIn=document.getElementById('sIn'),tIn=document.getElementById('tIn');
+    let carX=20, hold=0;
+    const upd=(who)=>{
+      const s=+sIn.value, tt=+tIn.value, v=s/tt;
+      document.getElementById('sV').textContent=s; document.getElementById('tV').textContent=tt;
+      document.getElementById('vOut').textContent=v.toFixed(1);
+      document.getElementById('kmhOut').textContent=(v*3.6).toFixed(1);
+      if(who) pulse('fx-'+who); pulse('fx-v');
+    };
+    sIn.oninput=()=>upd('s'); tIn.oninput=()=>upd('t'); upd();
+    
+    anim=()=>{
+      ctx.clearRect(0,0,W,H);
+      ctx.fillStyle = C_BG; ctx.fillRect(0,0,W,H);
+      
+      
+      ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 240, W, 80);
+      for(let i=0; i<12; i++){
+        ctx.fillStyle = (Math.floor(t/6)+i)%2 ? '#cbd5e1' : '#e2e8f0';
+        ctx.fillRect(i*50-(t*2)%50, 276, 30, 8);
+      }
+      
+      const v=(+sIn.value)/(+tIn.value);
+      carX += v*0.35; if(carX>W-40) carX=20;
+      
+      emoji('🏎️', carX, 255, 50);
+      emoji('🏁', W-30, 255, 40);
+      
+      text('v = '+v.toFixed(1)+' m/s', 20, 45, C_SUCCESS, 24);
+      text('s = '+sIn.value+' m', 20, 75, C_DIM, 16, 'normal');
+      text('t = '+tIn.value+' s', 20, 100, C_DIM, 16, 'normal');
+      
+      const inZone = v>=25 && v<=30;
+      text(inZone?'✅ Holding in the 25~30 zone!':'🎯 Target: 25~30 m/s', 20, H-20, inZone?C_SUCCESS:C_WARN, 16);
+      
+      if(inZone){
+        hold++; 
+        if(hold>100){
+          markSolved(0); document.getElementById('questTip').textContent='✅ Challenge complete!';
+          document.getElementById('quest').classList.add('solved');
+        }
+      } else hold=0;
+      
+      t++; anim2();
+    };
+  }
+},
+{
+  name:'⚖️ Density',title:'🎬 Weighing: ρ = m / V',
+  hint:'Pick a material, drag the volume, and watch the mass bar on the balance change.',
+  html:`
+   <div class="panel"><h4>📐 Live formula</h4>
+     <div class="formula-box">
+       <span class="term res" id="fx-m">m</span> =
+       <span class="term" id="fx-rho">ρ</span> ·
+       <span class="term" id="fx-V">V</span>
+     </div>
+     <div class="slider-row"><label>Material (density ρ)</label>
+       <select id="matIn">
+         <option value="0.9">🧊 Ice 0.9 g/cm³</option>
+         <option value="1.0" selected>💧 Water 1.0 g/cm³</option>
+         <option value="2.7">🥫 Aluminium 2.7 g/cm³</option>
+         <option value="7.9">🔩 Iron 7.9 g/cm³</option>
+         <option value="11.3">🔋 Lead 11.3 g/cm³</option>
+         <option value="19.3">🥇 Gold 19.3 g/cm³</option>
+       </select></div>
+     <div class="slider-row"><label>Volume V <span class="val"><span id="VvV">100</span> cm³</span></label>
+       <input type="range" id="VIn" min="10" max="300" value="100"></div>
+   </div>
+   <div class="panel"><h4>📊 What happens</h4>
+     <div class="readout">Mass <span class="big" id="mOut">100</span> g
+     <div class="knowledge">Density is a <b>property of the material</b>. At the same volume, gold weighs far more than water!</div></div>
+   </div>
+   <div class="panel"><div class="quest" id="quest">
+     <div class="q-title">🎯 Challenge</div>
+     <div class="q-desc">With <b>any material</b>, make a block whose mass lands between <b>790~810 g</b>.</div>
+     <div class="tip" id="questTip">Hint: iron ρ=7.9, try V=100~</div></div>
+   </div>`,
+  init(){
+    const matIn=document.getElementById('matIn'),VIn=document.getElementById('VIn');
+    const names={"0.9":"🧊","1.0":"💧","2.7":"🥫","7.9":"🔩","11.3":"🔋","19.3":"🥇"};
+    let tilt=0;
+    const upd=(who)=>{
+      const rho=+matIn.value, V=+VIn.value, m=rho*V;
+      document.getElementById('VvV').textContent=V;
+      document.getElementById('mOut').textContent=m.toFixed(0);
+      if(who) pulse('fx-'+who); pulse('fx-m');
+      if(m>=790&&m<=810){
+        markSolved(1); document.getElementById('quest').classList.add('solved');
+        document.getElementById('questTip').textContent='✅ Perfect mix!';
+      }
+    };
+    matIn.onchange=()=>upd('rho'); VIn.oninput=()=>upd('V'); upd();
+    
+    anim=()=>{
+      ctx.clearRect(0,0,W,H); ctx.fillStyle=C_BG; ctx.fillRect(0,0,W,H);
+      const rho=+matIn.value, V=+VIn.value, m=rho*V;
+      const targetTilt = Math.min(m/1500, 0.35); tilt += (targetTilt-tilt)*0.1;
+      
+      const cx=W/2, base=340;
+      
+      ctx.strokeStyle='#94a3b8'; ctx.lineWidth=8; ctx.lineCap='round';
+      ctx.beginPath(); ctx.moveTo(cx,base); ctx.lineTo(cx,180); ctx.stroke();
+      ctx.fillStyle='#cbd5e1'; 
+      ctx.beginPath(); ctx.moveTo(cx-50,base); ctx.lineTo(cx+50,base); ctx.lineTo(cx+30,base+20); ctx.lineTo(cx-30,base+20); ctx.fill();
+      
+      
+      ctx.save(); ctx.translate(cx,180); ctx.rotate(tilt);
+      ctx.strokeStyle=C_ACCENT; ctx.lineWidth=10;
+      ctx.beginPath(); ctx.moveTo(-160,0); ctx.lineTo(160,0); ctx.stroke();
+      
+      
+      ctx.strokeStyle='#94a3b8'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(-160,0); ctx.lineTo(-195,70); ctx.moveTo(-160,0); ctx.lineTo(-125,70); ctx.stroke();
+      ctx.fillStyle='#e2e8f0'; ctx.fillRect(-200,70,80,12);
+      
+      const bs = 20 + V/6; 
+      ctx.fillStyle = '#8b5cf6'; 
+      ctx.fillRect(-160-bs/2, 70-bs, bs, bs);
+      emoji(names[matIn.value], -160, 65, Math.min(bs*0.6, 40));
+      
+      
+      ctx.strokeStyle='#94a3b8'; ctx.beginPath(); ctx.moveTo(160,0); ctx.lineTo(125,70); ctx.moveTo(160,0); ctx.lineTo(195,70); ctx.stroke();
+      ctx.fillStyle='#e2e8f0'; ctx.fillRect(120,70,80,12);
+      
+      const barH = Math.min(m/10, 130);
+      ctx.fillStyle = '#f59e0b'; 
+      ctx.fillRect(145, 70-barH, 30, barH);
+      ctx.restore();
+      
+      text('ρ = '+rho+' g/cm³', 20, 45, C_DIM, 16, 'normal');
+      text('V = '+V+' cm³', 20, 70, C_DIM, 16, 'normal');
+      text('m = ρV = '+m.toFixed(0)+' g', 20, 100, C_ACCENT, 22);
+      text('← Heavier objects tip the left side down', 20, H-20, C_WARN, 15);
+      anim2();
+    };
+  }
+},
+{
+  name:'🍎 Gravity',title:'🎬 Free fall: G = m·g',
+  hint:'Adjust the mass m, then hit “Let it drop” and watch it fall. Heavier objects draw longer weight arrows.',
+  html:`
+   <div class="panel"><h4>📐 Live formula</h4>
+     <div class="formula-box">
+       <span class="term res" id="fx-G">G</span> =
+       <span class="term" id="fx-m">m</span> ·
+       <span class="term" id="fx-g">g</span>
+     </div>
+     <div class="slider-row"><label>Mass m <span class="val"><span id="mV">2.0</span> kg</span></label>
+       <input type="range" id="mIn" min="1" max="100" value="20"></div>
+     <div class="slider-row"><label>Where you are</label>
+       <select id="gIn">
+         <option value="9.8" selected>🌍 Earth (g ≈ 9.8 N/kg)</option>
+         <option value="1.6">🌙 Moon (g ≈ 1.6 N/kg)</option>
+         <option value="24.8">🪐 Jupiter (g ≈ 24.8 N/kg)</option>
+       </select></div>
+     <button class="btn pink" id="dropBtn">🖐️ Let it drop!</button>
+     <button class="btn" id="resetBtn" style="background:#64748b;box-shadow:0 4px 12px rgba(100,116,139,0.3);">↩️ Reset</button>
+   </div>
+   <div class="panel"><h4>📊 What happens</h4>
+     <div class="readout">Weight <span class="big" id="GOut">19.6</span> N
+     <div class="knowledge">Weight points <b>straight down</b>. In one place, <b>how fast things fall does not depend on mass</b>, but weight does.</div></div>
+   </div>
+   <div class="panel"><div class="quest" id="quest">
+     <div class="q-title">🎯 Challenge</div>
+     <div class="q-desc">Switch to the <b>Moon</b> so the same object weighs under <b>100 N</b>, then drop it.</div>
+     <div class="tip" id="questTip"></div></div>
+   </div>`,
+  init(){
+    const mIn=document.getElementById('mIn'), gIn=document.getElementById('gIn');
+    let y=70, vy=0, dropping=false;
+    const upd=(who)=>{
+      const m=+mIn.value/10, g=+gIn.value, G=m*g;
+      document.getElementById('mV').textContent=m.toFixed(1);
+      document.getElementById('GOut').textContent=G.toFixed(1);
+      if(who) pulse('fx-'+who); pulse('fx-G');
+    };
+    mIn.oninput=()=>upd('m'); 
+    gIn.onchange=()=>{
+      upd('g');
+      if(+gIn.value===1.6 && (+mIn.value/10)*1.6<100){
+        markSolved(2); document.getElementById('quest').classList.add('solved');
+        document.getElementById('questTip').textContent='✅ Less gravity on the Moon — done!';
+      }
+    };
+    document.getElementById('dropBtn').onclick=()=>{dropping=true; vy=0; y=70;};
+    document.getElementById('resetBtn').onclick=()=>{dropping=false; y=70; vy=0;};
+    upd();
+    
+    anim=()=>{
+      ctx.clearRect(0,0,W,H); ctx.fillStyle=C_BG; ctx.fillRect(0,0,W,H);
+      
+      
+      ctx.fillStyle = '#e2e8f0'; ctx.fillRect(0, H-40, W, 40);
+      ctx.fillStyle = '#cbd5e1'; ctx.fillRect(0, H-40, W, 4);
+      
+      const g=+gIn.value, m=+mIn.value/10, G=m*g;
+      if(dropping){
+        vy += g*0.03; y += vy; 
+        if(y>H-70){ y=H-70; dropping=false; }
+      }
+      
+      const cx=W/2, size = 40+m*0.6;
+      emoji('🍎', cx, y, size);
+      
+      
+      const arrowLen = Math.min(G*1.5, 180);
+      arrow(cx+size/2, y-10, cx+size/2, y-10+arrowLen, C_DANGER, 5);
+      text('G = '+G.toFixed(1)+' N', cx+size/2+12, y+20, C_DANGER, 16);
+      
+      text('g = '+g+' N/kg', 20, 45, C_DIM, 16, 'normal');
+      text('m = '+m.toFixed(1)+' kg', 20, 70, C_DIM, 16, 'normal');
+      text(g===1.6?'🌙 On the Moon':g===24.8?'🪐 On Jupiter':'🌍 On Earth', 20, H-15, C_TEXT, 15);
+      
+      anim2();
+    };
+  }
+},
+{
+  name:'🧲 Friction',title:'🎬 Pull the block: f depends on load and roughness',
+  hint:'Adjust the load and the surface roughness; the pull and friction arrows update live.',
+  html:`
+   <div class="panel"><h4>📐 Live relation</h4>
+     <div class="formula-box" style="font-size:1.05em">
+       Sliding friction <span class="term res" id="fx-f">f</span> ↑ ⟸
+       <span class="term" id="fx-N">load</span> ↑ 、
+       <span class="term" id="fx-r">roughness</span> ↑
+     </div>
+     <div class="slider-row"><label>Extra load (weights) <span class="val"><span id="NV">medium</span></span></label>
+       <input type="range" id="NIn" min="1" max="4" value="2"></div>
+     <div class="slider-row"><label>Surface type <span class="val"><span id="rV">wood</span></span></label>
+       <input type="range" id="rIn" min="1" max="3" value="2"></div>
+     <div class="slider-row"><label>Pull F to the right <span class="val"><span id="FV">3</span> N</span></label>
+       <input type="range" id="FIn" min="0" max="15" value="3"></div>
+   </div>
+   <div class="panel"><h4>📊 What happens</h4>
+     <div class="readout"><span id="fricState" class="status-pill" style="background:#f1f5f9;color:var(--text);">At rest</span>
+     <div class="knowledge">Sliding friction depends on the <b>load</b> and on how <b>rough the surfaces are</b>. At rest, <b>static friction = pull</b>.</div></div>
+   </div>
+   <div class="panel"><div class="quest" id="quest">
+     <div class="q-title">🎯 Challenge</div>
+     <div class="q-desc">Make the pull F exactly <b>equal</b> to the maximum friction so the block <b>slides at a steady speed</b>.</div>
+     <div class="tip" id="questTip"></div></div>
+   </div>`,
+  init(){
+    const NIn=document.getElementById('NIn'), rIn=document.getElementById('rIn'), FIn=document.getElementById('FIn');
+    let boxX=120;
+    const rNames=['','🧊Smooth glass','🪵Plain wood','🧱Rough towel'];
+    const upd=(who)=>{
+      document.getElementById('NV').textContent=['','No extra','Small weight','Medium weight','Large weight'][+NIn.value];
+      document.getElementById('rV').textContent=rNames[+rIn.value].slice(2);
+      document.getElementById('FV').textContent=FIn.value;
+      if(who) pulse('fx-'+who); pulse('fx-f');
+    };
+    NIn.oninput=()=>upd('N'); rIn.oninput=()=>upd('r'); FIn.oninput=()=>upd('f'); upd();
+    
+    anim=()=>{
+      ctx.clearRect(0,0,W,H); ctx.fillStyle=C_BG; ctx.fillRect(0,0,W,H);
+      const N=+NIn.value, r=+rIn.value, F=+FIn.value;
+      const fMax = N * r * 1.1; 
+      const gy = 280;
+      
+      
+      const gc=['','#f1f5f9','#e2e8f0','#cbd5e1'][r];
+      ctx.fillStyle = gc; ctx.fillRect(0, gy, W, H-gy);
+      if(r===3){
+        ctx.fillStyle = '#94a3b8';
+        for(let i=0; i<80; i++) ctx.fillRect((i*41)%W, gy+((i*67)%(H-gy)), 5, 3);
+      }
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(0, gy, W, 2); 
+      
+      let moving = F > fMax;
+      let state, color, bgColor;
+      if(F===0){ state='At rest (no pull)'; color=C_DIM; bgColor='#f1f5f9'; }
+      else if(!moving){ state='At rest (friction balances the pull)'; color=C_WARN; bgColor='#fef3c7'; }
+      else{ state='Sliding! (pull beats max friction)'; color=C_SUCCESS; bgColor='#d1fae5'; boxX+=(F-fMax)*0.5; if(boxX>W-100) boxX=50; }
+      
+      const bs = 60; 
+      
+      ctx.fillStyle = '#f59e0b'; ctx.fillRect(boxX, gy-bs, bs, bs);
+      ctx.strokeStyle = '#d97706'; ctx.lineWidth=2; ctx.strokeRect(boxX, gy-bs, bs, bs);
+      emoji('📦', boxX+bs/2, gy-15, 36);
+      
+      
+      if(N>1){
+        const wHeight = (N-1)*15;
+        ctx.fillStyle = '#94a3b8'; ctx.fillRect(boxX+10, gy-bs-wHeight, bs-20, wHeight);
+        ctx.fillStyle = '#0f172a'; ctx.font='12px sans-serif'; ctx.fillText(N*10+'kg', boxX+18, gy-bs-wHeight+12);
+      }
+      
+      
+      if(F>0){
+        arrow(boxX+bs, gy-bs/2, boxX+bs+F*8, gy-bs/2, C_SUCCESS, 5);
+        text('F='+F+'N', boxX+bs+F*8+8, gy-bs/2+5, C_SUCCESS, 16);
+      }
+      
+      
+      const fShown = moving ? fMax : F;
+      if(fShown>0){
+        arrow(boxX, gy-bs/2+15, boxX-fShown*8, gy-bs/2+15, C_WARN, 5);
+        text('f='+fShown.toFixed(1), boxX-fShown*8-55, gy-bs/2+20, C_WARN, 16);
+      }
+      
+      text('Max static friction f_max ≈ '+fMax.toFixed(1)+' N', 20, 45, C_DIM, 16);
+      
+      const stEl = document.getElementById('fricState');
+      stEl.textContent = state; stEl.style.background = bgColor; stEl.style.color = color;
+      
+      if(F>0 && Math.abs(F-fMax)<0.5){
+        markSolved(3); document.getElementById('quest').classList.add('solved');
+        document.getElementById('questTip').textContent='✅ Pull equals friction — steady speed!';
+      }
+      anim2();
+    };
+  }
+},
+{
+  name:'📌 Solid pressure',title:'🎬 Press the foam: p = F / S',
+  hint:'With the force fixed, shrink the contact area S and the pressure p shoots up — the block sinks deeper!',
+  html:`
+   <div class="panel"><h4>📐 Live formula</h4>
+     <div class="formula-box">
+       <span class="term res" id="fx-p">p</span> =
+       <span class="term" id="fx-F">F</span> /
+       <span class="term" id="fx-S">S</span>
+     </div>
+     <div class="slider-row"><label>Downward force F <span class="val"><span id="pFV">50</span> N</span></label>
+       <input type="range" id="pFIn" min="10" max="200" value="50"></div>
+     <div class="slider-row"><label>Contact area S <span class="val"><span id="pSV">0.0100</span> m²</span></label>
+       <input type="range" id="pSIn" min="1" max="100" value="100"></div>
+   </div>
+   <div class="panel"><h4>📊 What happens</h4>
+     <div class="readout">Pressure <span class="big" id="pOut">5000</span> Pa
+     <div class="knowledge"><b>Contact area is the key!</b> With the same force, a smaller area gives more pressure. That is why a sharp pin slides in so easily.</div></div>
+   </div>
+   <div class="panel"><div class="quest" id="quest">
+     <div class="q-title">🎯 Challenge</div>
+     <div class="q-desc">With the force at or under 60 N, push the pressure above <b>10000 Pa</b>.</div>
+     <div class="tip" id="questTip">Hint: try squeezing the contact area tiny.</div></div>
+   </div>`,
+  init(){
+    const pFIn=document.getElementById('pFIn'), pSIn=document.getElementById('pSIn');
+    const upd=(who)=>{
+      const F=+pFIn.value, S=+pSIn.value/10000, p=F/S;
+      document.getElementById('pFV').textContent=F;
+      document.getElementById('pSV').textContent=S.toFixed(4);
+      document.getElementById('pOut').textContent=p.toFixed(0);
+      if(who) pulse('fx-'+who); pulse('fx-p');
+      if(F<=60 && p>10000){
+        markSolved(4); document.getElementById('quest').classList.add('solved');
+        document.getElementById('questTip').textContent='✅ Small area, big pressure!';
+      }
+    };
+    pFIn.oninput=()=>upd('F'); pSIn.oninput=()=>upd('S'); upd();
+    
+    anim=()=>{
+      ctx.clearRect(0,0,W,H); ctx.fillStyle=C_BG; ctx.fillRect(0,0,W,H);
+      const F=+pFIn.value, S=+pSIn.value/10000, p=F/S;
+      const foamY = 280;
+      
+      const dent = Math.min(p/200, 140);
+      const w = Math.max(8, (+pSIn.value)/100 * 160);
+      
+      
+      ctx.fillStyle = '#bae6fd'; ctx.fillRect(80, foamY, W-160, 120);
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth=2; ctx.strokeRect(80, foamY, W-160, 120);
+      
+      
+      ctx.fillStyle = C_BG; 
+      ctx.beginPath();
+      ctx.moveTo(W/2-w/2, foamY-2); ctx.quadraticCurveTo(W/2, foamY+dent, W/2+w/2, foamY-2);
+      ctx.lineTo(W/2+w/2+100, foamY-2); ctx.lineTo(W/2-w/2-100, foamY-2); ctx.fill();
+      
+      
+      ctx.fillStyle = '#8b5cf6'; ctx.beginPath();
+      ctx.moveTo(W/2-40, foamY-140); ctx.lineTo(W/2+40, foamY-140); 
+      ctx.lineTo(W/2+w/2, foamY+dent-2); ctx.lineTo(W/2-w/2, foamY+dent-2); ctx.closePath(); ctx.fill();
+      
+      
+      arrow(W/2, foamY-180, W/2, foamY-140, C_DANGER, 5);
+      text('F = '+F+' N', W/2+12, foamY-155, C_DANGER, 15);
+      
+      text('p = F/S = '+p.toFixed(0)+' Pa', 20, 45, C_ACCENT, 24);
+      text('Foam dent (deeper = higher pressure)', 20, H-20, C_WARN, 15);
+      anim2();
+    };
+  }
+},
+{
+  name:'🌊 Liquid pressure',title:'🎬 Deep dive: p = ρgh',
+  hint:'The deeper you go, the larger h and the higher the pressure! Switch to denser brine and it climbs again.',
+  html:`
+   <div class="panel"><h4>📐 Live formula</h4>
+     <div class="formula-box">
+       <span class="term res" id="fx-p">p</span> =
+       <span class="term" id="fx-rho">ρ</span> ·
+       <span class="term" id="fx-g">g</span> ·
+       <span class="term" id="fx-h">h</span>
+     </div>
+     <div class="slider-row"><label>Depth h <span class="val"><span id="hV">5</span> m</span></label>
+       <input type="range" id="hIn" min="0" max="30" value="5"></div>
+     <div class="slider-row"><label>Liquid type ρ</label>
+       <select id="rhoIn">
+         <option value="1000" selected>💧 Pure water (1000 kg/m³)</option>
+         <option value="1030">🌊 Seawater (1030 kg/m³)</option>
+         <option value="1300">🧂 Strong brine (1300 kg/m³)</option>
+       </select></div>
+   </div>
+   <div class="panel"><h4>📊 What happens</h4>
+     <div class="readout">Pressure on the diver <span class="big" id="lpOut">49000</span> Pa
+     <div class="knowledge">Pressure in a liquid pushes in every direction, grows <b>in proportion to depth</b>, and rises with density.</div></div>
+   </div>
+   <div class="panel"><div class="quest" id="quest">
+     <div class="q-title">🎯 Challenge</div>
+     <div class="q-desc">Raise the pressure on the diver above <b>2.5 atmospheres</b> (≈ 250,000 Pa).</div>
+     <div class="tip" id="questTip"></div></div>
+   </div>`,
+  init(){
+    const hIn=document.getElementById('hIn'), rhoIn=document.getElementById('rhoIn');
+    const upd=(who)=>{
+      const h=+hIn.value, rho=+rhoIn.value, p=rho*9.8*h;
+      document.getElementById('hV').textContent=h;
+      document.getElementById('lpOut').textContent=p.toFixed(0);
+      if(who) pulse('fx-'+who); pulse('fx-p');
+      if(p>2.5e5){
+        markSolved(5); document.getElementById('quest').classList.add('solved');
+        document.getElementById('questTip').textContent='✅ Extreme pressure — well done!';
+      }
+    };
+    hIn.oninput=()=>upd('h'); rhoIn.onchange=()=>upd('rho'); upd();
+    
+    anim=()=>{
+      ctx.clearRect(0,0,W,H); ctx.fillStyle=C_BG; ctx.fillRect(0,0,W,H);
+      const h=+hIn.value, rho=+rhoIn.value, p=rho*9.8*h;
+      
+      
+      const baseColor = rho>=1300 ? '#7dd3fc' : rho>=1030 ? '#bae6fd' : '#e0f2fe';
+      ctx.fillStyle = baseColor; ctx.fillRect(0, 50, W, H-50);
+      
+      
+      const grad = ctx.createLinearGradient(0, 50, 0, H);
+      grad.addColorStop(0, 'rgba(255,255,255,0)');
+      grad.addColorStop(1, rho>=1300 ? 'rgba(2,132,199,0.3)' : 'rgba(14,165,233,0.3)');
+      ctx.fillStyle = grad; ctx.fillRect(0, 50, W, H-50);
+      
+      
+      ctx.strokeStyle = '#38bdf8'; ctx.lineWidth=3;
+      ctx.beginPath(); ctx.moveTo(0,50);
+      for(let i=0; i<W; i+=20) ctx.lineTo(i, 50 + Math.sin(t*0.1 + i*0.05)*3);
+      ctx.stroke();
+      
+      const py = 50 + (h/30)*(H-110) + 20;
+      emoji('🤿', W/2, py, 50);
+      
+      
+      const al = Math.min(p/5000, 50);
+      arrow(W/2-40-al, py-10, W/2-30, py-10, C_DANGER, 4); 
+      arrow(W/2+40+al, py-10, W/2+30, py-10, C_DANGER, 4); 
+      arrow(W/2, py+30+al, W/2, py+15, C_DANGER, 4);       
+      arrow(W/2, py-60-al, W/2, py-40, C_DANGER, 4);       
+      
+      text('Depth h = '+h+' m', 20, H-20, C_TEXT, 16);
+      text('p = ρgh = '+p.toFixed(0)+' Pa', 20, 80, C_ACCENT, 22);
+      text(rho>=1300?'🧂 Strong brine':rho>=1030?'🌊 Seawater':'💧 Pure water', 20, 35, C_DIM, 16, 'normal');
+      
+      t++; anim2();
+    };
+  }
+},
+{
+  name:'🛟 Buoyancy',title:'🎬 Float or sink: ρ_obj vs ρ_liq',
+  hint:'Drag the object and liquid densities to see it float, hover or sink.',
+  html:`
+   <div class="panel"><h4>📐 Live rule</h4>
+     <div class="formula-box" style="font-size:1.02em">
+       F<span class="formula-sub">b</span>=<span class="term" id="fx-r">ρ<span class="formula-sub">liq</span></span>·g·<span class="term" id="fx-v">V<span class="formula-sub">disp</span></span><br>
+       <span style="font-size:0.85em; margin-top:8px; display:inline-block;" id="cmp" class="res">ρ_obj vs ρ_liq</span>
+     </div>
+     <div class="slider-row"><label>Object density ρ_obj <span class="val"><span id="opV">0.5</span> g/cm³</span></label>
+       <input type="range" id="opIn" min="2" max="20" value="5"></div>
+     <div class="slider-row"><label>Liquid density ρ_liq <span class="val"><span id="olV">1.0</span> g/cm³</span></label>
+       <input type="range" id="olIn" min="8" max="16" value="10"></div>
+   </div>
+   <div class="panel"><h4>📊 What happens</h4>
+     <div class="readout"><span id="buoyState" class="status-pill">Floats</span>
+     <div class="knowledge">ρ_liq > ρ_obj → it floats;<br>ρ_liq = ρ_obj → it hovers;<br>ρ_liq < ρ_obj → it sinks.</div></div>
+   </div>
+   <div class="panel"><div class="quest" id="quest">
+     <div class="q-title">🎯 Challenge</div>
+     <div class="q-desc">Find the <b>hovering</b> state (ρ_obj = ρ_liq, so the object sits mid-liquid, going neither up nor down).</div>
+     <div class="tip" id="questTip"></div></div>
+   </div>`,
+  init(){
+    const opIn=document.getElementById('opIn'), olIn=document.getElementById('olIn');
+    let by=200;
+    const upd=(who)=>{
+      const op=+opIn.value/10, ol=+olIn.value/10;
+      document.getElementById('opV').textContent=op.toFixed(1);
+      document.getElementById('olV').textContent=ol.toFixed(1);
+      let cmp = op<ol ? 'ρ_obj < ρ_liq → it floats up' : op>ol ? 'ρ_obj > ρ_liq → it sinks to the bottom' : 'ρ_obj = ρ_liq → it can hover at any depth';
+      document.getElementById('cmp').textContent=cmp;
+      if(who) pulse('fx-'+who);
+      if(Math.abs(op-ol)<0.05){
+        markSolved(6); document.getElementById('quest').classList.add('solved');
+        document.getElementById('questTip').textContent='✅ Equal densities — it hovers!';
+      }
+    };
+    opIn.oninput=()=>upd('r'); olIn.oninput=()=>upd('v'); upd();
+    
+    anim=()=>{
+      ctx.clearRect(0,0,W,H); ctx.fillStyle=C_BG; ctx.fillRect(0,0,W,H);
+      const op=+opIn.value/10, ol=+olIn.value/10;
+      const wt=90; 
+      
+      
+      ctx.fillStyle = 'rgba(56,189,248,0.15)'; ctx.fillRect(80, wt, W-160, H-wt-30);
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth=4; ctx.strokeRect(80, wt-20, W-160, H-wt-10);
+      ctx.fillStyle = '#38bdf8'; ctx.fillRect(80, wt, W-160, 4); 
+      
+      let target;
+      if(op<ol){ const sub=op/ol; target = wt - 40*(1-sub); } 
+      else if(op>ol){ target = H-100; } 
+      else target = (wt+H-100)/2; 
+      
+      by += (target-by)*0.1;
+      const bs = 70;
+      
+      const col = op<ol ? C_SUCCESS : op>ol ? C_DANGER : C_WARN;
+      
+      ctx.fillStyle = col; ctx.fillRect(W/2-bs/2, by, bs, bs);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth=2; ctx.strokeRect(W/2-bs/2, by, bs, bs);
+      emoji('📦', W/2, by+bs*0.65, 40);
+      
+      
+      const fArr = 40*Math.min(ol, 2.5);
+      arrow(W/2-25, by+bs, W/2-25, by+bs-fArr, C_SUCCESS, 5); 
+      text('F_b', W/2-55, by+bs-fArr/2, C_SUCCESS, 14);
+      
+      
+      const gArr = Math.min(op*30, 80);
+      arrow(W/2+25, by, W/2+25, by+gArr, C_DANGER, 5);
+      text('G', W/2+35, by+gArr/2, C_DANGER, 14);
+      
+      let state = op<ol?'⬆️ Floats up':op>ol?'⬇️ Sinks':'⏸️ Hovers';
+      const stEl = document.getElementById('buoyState');
+      stEl.textContent=state; stEl.style.color=col;
+      stEl.style.background = op<ol?'#d1fae5':op>ol?'#ffe4e6':'#fef3c7';
+      
+      text('ρ_obj = '+op.toFixed(1), 20, 45, C_TEXT, 16);
+      text('ρ_liq = '+ol.toFixed(1), 20, 70, C_TEXT, 16);
+      anim2();
+    };
+  }
+},
+{
+  name:'⚙️ Pulley',title:'🎬 Hoist a load: F = G / n',
+  hint:'Add rope segments n and the pull F drops sharply (less force), but the rope you haul, s=nh, gets longer (more distance).',
+  html:`
+   <div class="panel"><h4>📐 Live formula</h4>
+     <div class="formula-box" style="font-size:1.15em">
+       <span class="term res" id="fx-F">F</span> =
+       <span class="term" id="fx-G">G</span> /
+       <span class="term" id="fx-n">n</span> 
+       <span style="font-size:0.75em; color:var(--dim);">s = <span class="term" id="fx-n2">n</span>·h</span>
+     </div>
+     <div class="slider-row"><label>Load-bearing rope segments n <span class="val"><span id="nV">2</span></span></label>
+       <input type="range" id="nIn" min="1" max="5" value="2"></div>
+     <div class="slider-row"><label>Load G <span class="val"><span id="gV2">300</span> N</span></label>
+       <input type="range" id="gIn2" min="100" max="600" value="300" step="20"></div>
+     <button class="btn green" id="liftBtn">🆙 Pull steadily! Lift the load</button>
+   </div>
+   <div class="panel"><h4>📊 What happens</h4>
+     <div class="readout">Force saved: pull <span class="big" id="fOut2">150</span> N<br><span style="color:var(--dim);font-size:0.9em;">Distance cost: rope hauled = <span id="sOut2">2</span> × h</span>
+     <div class="knowledge">Ideal pulley: <b>save n times the force, haul n times the rope</b> — that is the work principle.</div></div>
+   </div>
+   <div class="panel"><div class="quest" id="quest">
+     <div class="q-title">🎯 Challenge</div>
+     <div class="q-desc">Lift a <b>400 N</b> load with a pull <b>of no more than 100 N</b>.</div>
+     <div class="tip" id="questTip"></div></div>
+   </div>`,
+  init(){
+    const nIn=document.getElementById('nIn'), gIn2=document.getElementById('gIn2');
+    let lift=0, lifting=false;
+    const upd=(who)=>{
+      const n=+nIn.value, G=+gIn2.value, F=G/n;
+      document.getElementById('nV').textContent=n; document.getElementById('gV2').textContent=G;
+      document.getElementById('fOut2').textContent=F.toFixed(0); document.getElementById('sOut2').textContent=n;
+      if(who) pulse('fx-'+(who==='n'?'n':who)); pulse('fx-F'); if(who==='n') pulse('fx-n2');
+      if(G>=400 && F<=100){
+        markSolved(7); document.getElementById('quest').classList.add('solved');
+        document.getElementById('questTip').textContent='✅ Enough segments — hardly any force!';
+      }
+    };
+    nIn.oninput=()=>upd('n'); gIn2.oninput=()=>upd('G');
+    document.getElementById('liftBtn').onclick=()=>{lifting=true;};
+    upd();
+    
+    anim=()=>{
+      ctx.clearRect(0,0,W,H); ctx.fillStyle=C_BG; ctx.fillRect(0,0,W,H);
+      const n=+nIn.value, G=+gIn2.value, F=G/n;
+      if(lifting){
+        lift += 2.5; 
+        if(lift>90){ lift=90; lifting=false; }
+      } else {
+        if(lift>0 && !lifting) lift -= 1.5;
+        if(lift<0) lift = 0;
+      }
+      
+      
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(100, 40, 360, 20);
+      const cx = W/2;
+      
+      
+      ctx.fillStyle = C_ACCENT; ctx.beginPath(); ctx.arc(cx-40, 75, 24, 0, 7); ctx.fill();
+      ctx.fillStyle = C_BG; ctx.beginPath(); ctx.arc(cx-40, 75, 6, 0, 7); ctx.fill();
+      
+      
+      const mpy = 240 - lift;
+      ctx.fillStyle = '#8b5cf6'; ctx.beginPath(); ctx.arc(cx-40, mpy, 26, 0, 7); ctx.fill();
+      ctx.fillStyle = C_BG; ctx.beginPath(); ctx.arc(cx-40, mpy, 6, 0, 7); ctx.fill();
+      
+      
+      ctx.strokeStyle = '#64748b'; ctx.lineWidth=3;
+      for(let i=0; i<n; i++){
+        const rx = cx-65 + i*16.5;
+        ctx.beginPath(); ctx.moveTo(rx, 65); ctx.lineTo(rx, mpy); ctx.stroke();
+      }
+      
+      ctx.beginPath(); ctx.moveTo(cx-16, 65); ctx.lineTo(cx+90, 110 + lift*(n>2?1.2:1)); ctx.stroke();
+      emoji('✋', cx+110, 125 + lift*(n>2?1.2:1), 38);
+      
+      
+      ctx.fillStyle = '#f97316'; ctx.fillRect(cx-80, mpy+26, 80, 60);
+      ctx.strokeStyle = '#c2410c'; ctx.strokeRect(cx-80, mpy+26, 80, 60);
+      emoji('🧱', cx-40, mpy+65, 40);
+      text('G='+G+'N', cx-75, mpy+105, C_TEXT, 14);
+      
+      
+      arrow(cx-100, mpy+26, cx-100, mpy+26+Math.min(G/5, 60), C_DANGER, 4);
+      
+      text('Downward pull F = G/n = '+F.toFixed(0)+' N', 20, 150, C_SUCCESS, 18);
+      text('Rope segments n = '+n+' ('+n+'× less force)', 20, H-45, C_WARN, 16);
+      text('Hand hauls '+n+' × the load lift', 20, H-20, C_WARN, 15);
+      
+      anim2();
+    };
+  }
+}
+];
+
+
+let raf;
+function anim2(){}
+function loop(){ if(anim) anim(); raf=requestAnimationFrame(loop); }
+
+function loadLevel(i){
+  current=i; t=0;
+  const L=levels[i];
+  vizTitle.textContent=L.title;
+  vizHint.textContent=L.hint;
+  consoleEl.innerHTML=L.html;
+  L.init();
+  buildLevels();
+}
+function buildLevels(){
+  const el=document.getElementById('levels'); el.innerHTML='';
+  levels.forEach((L,i)=>{
+    const b=document.createElement('button');
+    b.textContent=(i+1)+'. '+L.name;
+    if(i===current) b.classList.add('active');
+    if(solved[i]) b.classList.add('done');
+    b.onclick=()=>loadLevel(i);
+    el.appendChild(b);
+  });
+}
+
+
+function fixDPI(){
+  const dpr=window.devicePixelRatio||1; 
+  cv.width=W*dpr; cv.height=H*dpr; 
+  cv.style.width='100%'; 
+  ctx.scale(dpr,dpr);
+}
+fixDPI();
+buildLevels();
+loadLevel(0);
+loop();
+</script>
+
+<style>
+#kd-brand-chip{position:fixed;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 9px;border-radius:999px;background:#0e1424;border:1px solid rgba(255,255,255,.34);box-shadow:0 8px 22px rgba(6,10,20,.4);text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+#kd-brand-chip:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(6,10,20,.5)}
+#kd-brand-chip img{display:block;height:18px;width:auto}
+#kd-brand-chip span{font:700 12px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#fff;letter-spacing:.4px;white-space:nowrap}
+@media (max-width:640px){#kd-brand-chip{left:auto!important;right:10px!important;top:auto!important;bottom:10px!important;height:27px!important;gap:6px!important;padding:0 9px 0 7px!important}#kd-brand-chip img{height:15px!important}#kd-brand-chip span{font-size:11px!important;letter-spacing:.2px!important}}
+</style>
+<a id="kd-brand-chip" href="../../en.html" target="_blank" rel="noopener" style="top:18px;right:210px;left:auto">
+<img src="https://codecombat.cn/images/pages/base/logo.webp" alt="CodeCombat">
+<span>Student AI Work</span>
+</a>
+</body>
+</html>

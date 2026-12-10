@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Primary Geometry 3D Smart Lab</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+    <style>
+        :root {
+            
+            --bg-deep: #030510;
+            --bg-purple-mist: radial-gradient(circle at center, #0a1030 0%, #030510 100%);
+            --panel-bg: rgba(13, 20, 48, 0.8);
+            --border-color: rgba(64, 114, 255, 0.4);
+            --neon-blue: #00d2ff;
+            --neon-purple: #9d4edd;
+            --text-main: #ffffff;
+            --text-sub: #8b9bb4;
+            --text-highlight: #b6f0ff;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; user-select: none; }
+        .shape-item, .nav-tab, .tool-btn { touch-action: manipulation; }
+        
+        body {
+            background-color: var(--bg-deep);
+            background-image: var(--bg-purple-mist);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        
+        .header {
+            height: 65px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(10, 17, 48, 0.9);
+            z-index: 10;
+            flex-shrink: 0;
+        }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 36px; height: 36px; background: radial-gradient(circle, var(--neon-blue), #2a75ff); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 20px; box-shadow: 0 0 12px var(--neon-blue); }
+        .logo-text h1 { font-size: 18px; letter-spacing: 1px; }
+        .logo-text span { font-size: 11px; color: var(--text-sub); }
+
+        .nav-tabs { display: flex; gap: 10px; }
+        .nav-tab {
+            padding: 10px 20px; color: var(--text-sub); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 13px; transition: 0.3s; border-radius: 6px;
+        }
+        .nav-tab i { font-size: 16px; }
+        .nav-tab:hover { background: rgba(255,255,255,0.05); color: var(--text-main); }
+        .nav-tab.active { color: var(--neon-blue); text-shadow: 0 0 10px var(--neon-blue); position: relative; }
+        .nav-tab.active::after { content: ''; position: absolute; bottom: -10px; left: 0; width: 100%; height: 2px; background: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); }
+
+        
+        .main-container {
+            flex: 1;
+            display: flex;
+            padding: 15px;
+            gap: 15px;
+            overflow: hidden; 
+        }
+
+        
+        .sidebar {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+            z-index: 10;
+        }
+
+        .panel-title { font-size: 14px; color: var(--neon-blue); font-weight: bold; display: flex; align-items: center; gap: 8px; margin-bottom: 15px; }
+        .panel-title::before { content: '◈'; }
+
+        
+        .sidebar-left {
+            width: 240px;
+            flex-shrink: 0;
+            gap: 8px;
+        }
+        .shape-list { display: flex; flex-direction: column; gap: 8px; overflow-y: auto; padding-right: 3px; }
+        .shape-item {
+            padding: 12px 15px; border-radius: 8px; cursor: pointer; font-size: 14px; color: var(--text-sub); display: flex; align-items: center; gap: 12px; transition: 0.2s; border: 1px solid transparent;
+        }
+        .shape-item:hover { background: rgba(255,255,255,0.05); color: var(--text-main); }
+        .shape-item.active { background: linear-gradient(90deg, rgba(0, 210, 255, 0.2), transparent); border-left: 3px solid var(--neon-blue); color: var(--text-main); text-shadow: 0 0 5px var(--neon-blue); }
+
+        
+        .center-area {
+            flex: 1;
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            background: radial-gradient(circle at center, rgba(0, 210, 255, 0.05) 0%, transparent 70%);
+        }
+        #canvas-container {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            cursor: grab;
+        }
+        #canvas-container:active { cursor: grabbing; }
+        
+        .axis-label { position: absolute; font-weight: bold; color: var(--neon-blue); pointer-events: none; z-index: 2; text-shadow: 0 0 5px #000; font-size: 14px; background: rgba(0,0,0,0.5); padding: 4px 8px; border-radius: 4px; border: 1px solid var(--border-color); }
+
+        
+        .sidebar-right {
+            width: 400px;
+            flex-shrink: 0;
+            overflow-y: auto; 
+        }
+        
+        .sidebar-right::-webkit-scrollbar { width: 6px; }
+        .sidebar-right::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 3px; }
+
+        .right-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; margin-bottom: 15px; }
+        .info-section { margin-bottom: 20px; }
+        .info-section h3 { font-size: 16px; color: var(--neon-blue); margin-bottom: 8px; }
+        .info-section p { font-size: 14px; color: var(--text-sub); line-height: 1.6; }
+        
+        .formula-card { background: rgba(0,0,0,0.4); border: 1px solid var(--border-color); padding: 15px; border-radius: 10px; box-shadow: inset 0 0 10px rgba(0,0,0,0.5); }
+        .formula-item { margin-bottom: 15px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 10px; }
+        .formula-item:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .formula-label { font-size: 13px; color: var(--text-highlight); margin-bottom: 10px; display: block; font-weight: bold; }
+        .math-render { font-size: 1.3em; color: #fff; padding-left: 10px; border-left: 3px solid var(--neon-purple); overflow-x: auto;}
+
+        
+        .bottom-toolbar {
+            position: absolute; 
+            bottom: 20px; 
+            left: 50%; 
+            transform: translateX(-50%);
+            background: var(--panel-bg); border: 1px solid var(--border-color); border-radius: 50px;
+            padding: 10px 30px; display: flex; gap: 20px; align-items: center; z-index: 10;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5); backdrop-filter: blur(10px);
+            width: max-content;
+        }
+        .tool-btn { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 11px; color: var(--text-sub); cursor: pointer; transition: 0.2s; }
+        .tool-btn i { font-size: 18px; width: 35px; height: 35px; display: flex; align-items: center; justify-content: center; border-radius: 50%; transition: 0.2s; background: rgba(255,255,255,0.05); }
+        .tool-btn:hover i, .tool-btn.active i { background: var(--neon-blue); color: #000; box-shadow: 0 0 15px var(--neon-blue); }
+        .tool-btn:hover { color: var(--text-main); }
+
+        @media (max-width: 900px), (pointer: coarse) {
+            body { height: auto; min-height: 100dvh; overflow-y: auto; }
+            .header { height: auto; min-height: 58px; padding: 8px 10px; gap: 8px; flex-wrap: wrap; }
+            .logo-icon { width: 30px; height: 30px; }
+            .logo-text h1 { font-size: 15px; }
+            .logo-text span { display: none; }
+            .header > div:last-child { order: 3; width: 100%; padding: 4px 8px !important; font-size: 11px !important; text-align: center; }
+            .header > div:last-child i { display: none; }
+            .nav-tabs { gap: 3px; overflow-x: auto; }
+            .nav-tab { min-width: 62px; padding: 7px 6px; font-size: 10px; }
+            .nav-tab i { font-size: 14px; }
+            .nav-tab.active::after { bottom: -4px; }
+            .main-container { display: flex; flex-direction: column; padding: 8px; gap: 8px; overflow: visible; }
+            .sidebar { padding: 9px; border-radius: 10px; }
+            .sidebar-left { width: 100%; overflow-x: auto; }
+            .sidebar-left .panel-title { margin-bottom: 7px; }
+            .shape-list { flex-direction: row; gap: 6px; width: max-content; overflow: visible; }
+            .shape-item { padding: 8px 10px; font-size: 12px; white-space: nowrap; }
+            .shape-item[style] { margin-top: 0 !important; }
+            .center-area { flex: none; width: 100%; height: min(52vh, 430px); min-height: 300px; }
+            .axis-label { font-size: 10px; padding: 3px 6px; }
+            .bottom-toolbar { bottom: 9px; max-width: calc(100% - 14px); overflow-x: auto; padding: 7px 12px; gap: 12px; border-radius: 20px; }
+            .tool-btn { min-width: 45px; font-size: 9px; }
+            .tool-btn i { width: 30px; height: 30px; font-size: 15px; }
+            .sidebar-right { width: 100%; max-height: none; overflow: visible; }
+            .info-section { margin-bottom: 12px; }
+            .formula-card { padding: 11px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo-area">
+            <div class="logo-icon"><i class="fas fa-shapes"></i></div>
+            <div class="logo-text">
+                <h1>Geometry Smart Lab</h1>
+                <span>Grades 1–6 · 2D/3D math helper</span>
+            </div>
+        </div>
+        <div class="nav-tabs">
+            <div class="nav-tab active" data-mode="base"><i class="fas fa-cube"></i>Basic shapes</div>
+            <div class="nav-tab" data-mode="combo"><i class="fas fa-layer-group"></i>Composites</div>
+            <div class="nav-tab" data-mode="unfold"><i class="fas fa-expand"></i>Nets</div>
+            <div class="nav-tab" data-mode="test"><i class="fas fa-edit"></i>Self-test</div>
+        </div>
+        <div style="color: var(--neon-purple); font-size: 13px; border: 1px solid var(--neon-purple); padding: 6px 12px; border-radius: 20px; background: rgba(157, 78, 221, 0.1);">
+            <i class="fas fa-mouse"></i> Tip: drag with a mouse or a finger to rotate, scroll or pinch to zoom
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <div class="sidebar sidebar-left">
+            <div class="panel-title">Choose a shape (click to switch)</div>
+            <div class="shape-list" id="shape-list">
+                <div class="shape-item active" data-shape="cube"><i class="fas fa-dice-d6"></i> Cube</div>
+                <div class="shape-item" data-shape="cuboid"><i class="fas fa-box"></i> Cuboid</div>
+                <div class="shape-item" data-shape="cylinder"><i class="fas fa-database"></i> Cylinder</div>
+                <div class="shape-item" data-shape="sphere"><i class="fas fa-circle"></i> Crystal ball</div>
+                <div class="shape-item" data-shape="cone"><i class="fas fa-mountain"></i> Cone</div>
+                <div class="shape-item" data-shape="prism"><i class="fas fa-gem"></i> Triangular prism</div>
+                <div class="shape-item" data-shape="torus"><i class="fas fa-ring"></i> Torus</div>
+                <div class="shape-item" data-shape="dodeca"><i class="fas fa-dice-d20"></i> Dodecahedron</div>
+                <div class="shape-item" data-shape="earth"><i class="fas fa-earth-asia"></i> 3D Earth</div>
+                <div class="shape-item" data-shape="saturn"><i class="fas fa-circle-notch"></i> Ringed planet</div>
+            </div>
+        </div>
+
+        <div class="center-area">
+            <div id="canvas-container"></div>
+            
+            <div class="axis-label" style="top: 20%; left: 50%; transform: translateX(-50%);">↑ Height (h) / vertex</div>
+
+            <div class="bottom-toolbar">
+                <div class="tool-btn active"><i class="fas fa-mouse-pointer"></i>Select</div>
+                <div class="tool-btn active" id="btn-autorotate"><i class="fas fa-sync"></i>Auto-rotate</div>
+                <div class="tool-btn" id="btn-measure"><i class="fas fa-ruler-combined"></i>Measure</div>
+                <div style="width: 2px; height: 30px; background: var(--border-color);"></div>
+                <div class="tool-btn active" id="btn-grid"><i class="fas fa-border-all"></i>Grid</div>
+                <div class="tool-btn" id="btn-reset"><i class="fas fa-undo"></i>Reset view</div>
+            </div>
+        </div>
+
+        <div class="sidebar sidebar-right" id="info-sidebar">
+            <div class="right-header">
+                <h2 style="font-size: 18px;"><i class="fas fa-graduation-cap"></i> Key ideas</h2>
+                <div id="grade-tag" style="font-size: 12px; color: var(--neon-blue); border: 1px solid var(--neon-blue); padding: 3px 10px; border-radius: 12px; background: rgba(0, 210, 255, 0.1);">Grade 5</div>
+            </div>
+
+            <div id="content-body">
+                </div>
+        </div>
+
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+
+    <script>
+        
+        
+        
+        const geometryData = {
+            'cube': {
+                title: 'What is a cube?',
+                desc: 'A cube is a solid enclosed by 6 identical squares. It has 8 vertices and 12 edges of equal length.',
+                grade: 'Grade 5',
+                formulas: [
+                    { label: 'Base area (S_base)', math: 'S_{base} = a \\times a = a^2' },
+                    { label: 'Surface area (S_surface)', math: 'S_{surface} = 6 \\times a^2' },
+                    { label: 'Volume (V)', math: 'V = a \\times a \\times a = a^3' }
+                ]
+            },
+            'cuboid': {
+                title: 'What is a cuboid?',
+                desc: 'A cuboid is a solid enclosed by 6 rectangles (in special cases two opposite faces are squares). Opposite faces are identical.',
+                grade: 'Grade 5',
+                formulas: [
+                    { label: 'Surface area (S_surface)', math: 'S_{surface} = 2 \\times (ab + ah + bh)' },
+                    { label: 'Volume (V)', math: 'V = a \\times b \\times h = abh' }
+                ]
+            },
+            'cylinder': {
+                title: 'What is a cylinder?',
+                desc: 'A cylinder has two parallel circular bases and one curved lateral surface. Unrolled, that surface is a rectangle or a square.',
+                grade: 'Grade 6',
+                formulas: [
+                    { label: 'Base area (S_base)', math: 'S_{base} = \\pi r^2' },
+                    { label: 'Lateral area (S_lateral)', math: 'S_{lateral} = C \\times h = 2\\pi rh' },
+                    { label: 'Volume (V)', math: 'V = S_{base} \\times h = \\pi r^2 h' }
+                ]
+            },
+            'sphere': {
+                title: 'What is a sphere?',
+                desc: 'A sphere is a continuous curved surface. Every point on it is the same distance from the centre — that distance is the radius.',
+                grade: 'Grade 6',
+                formulas: [
+                    { label: 'Surface area (S_surface)', math: 'S_{surface} = 4\\pi r^2' },
+                    { label: 'Volume (V)', math: 'V = \\frac{4}{3}\\pi r^3' }
+                ]
+            },
+            'cone': {
+                title: 'What is a cone?',
+                desc: 'A cone has one circular base and a curved surface; all of its slant lines meet at a single apex.',
+                grade: 'Grade 6',
+                formulas: [
+                    { label: 'Base area (S_base)', math: 'S_{base}=\\pi r^2' },
+                    { label: 'Volume (V)', math: 'V=\\frac{1}{3}\\pi r^2h' }
+                ]
+            },
+            'prism': {
+                title: 'What is a triangular prism?',
+                desc: 'A triangular prism has two parallel, identical triangular bases and three rectangular side faces.',
+                grade: 'Grade 6',
+                formulas: [
+                    { label: 'Volume (V)', math: 'V=S_{base}\\times h' },
+                    { label: 'Surface area (S_surface)', math: 'S_{surface}=2S_{base}+S_{lateral}' }
+                ]
+            },
+            'torus': {
+                title: 'What is a torus?',
+                desc: 'Spin a circle once around an axis it never touches and you get a torus — a doughnut shape.',
+                grade: 'Extras',
+                formulas: [
+                    { label: 'Volume (V)', math: 'V=2\\pi^2Rr^2' },
+                    { label: 'Surface area (S)', math: 'S=4\\pi^2Rr' }
+                ]
+            },
+            'dodeca': {
+                title: 'Regular dodecahedron',
+                desc: 'A regular dodecahedron is built from 12 identical regular pentagons. One of the five Platonic solids, it has a beautifully symmetric structure.',
+                grade: 'Extras',
+                formulas: [
+                    { label: 'Faces, edges, vertices', math: 'F=12,\\ E=30,\\ V=20' },
+                    { label: 'Euler’s formula', math: 'V-E+F=2' }
+                ]
+            },
+            'earth': {
+                title: 'Glowing 3D Earth',
+                desc: 'Earth is nearly a sphere. This model draws oceans, continents, clouds and an atmospheric glow in code, plus a small moon orbiting the planet.',
+                grade: 'Science',
+                formulas: [
+                    { label: 'Approx. radius', math: 'r\\approx 6371\\ km' },
+                    { label: 'Sphere volume', math: 'V=\\frac{4}{3}\\pi r^3' }
+                ]
+            },
+            'saturn': {
+                title: 'Ringed planet',
+                desc: 'The rings outside the planet can be seen as a thin disc of many concentric circles. The model also adds a glowing moon in orbit.',
+                grade: 'Science',
+                formulas: [
+                    { label: 'Sphere surface area', math: 'S=4\\pi r^2' },
+                    { label: 'Ring area', math: 'S_{ring}=\\pi(R^2-r^2)' }
+                ]
+            }
+        };
+
+        
+        
+        
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        
+        
+        const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.set(25, 20, 35);
+
+        
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.6));
+        renderer.outputEncoding = THREE.sRGBEncoding;
+        container.appendChild(renderer.domElement);
+
+        
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true; 
+        controls.dampingFactor = 0.05;
+        let autoRotateEnabled = true; 
+
+        
+        const ambientLight = new THREE.AmbientLight(0xffffff, 0.6); 
+        scene.add(ambientLight);
+        
+        const pointLight = new THREE.PointLight(0x00d2ff, 1.5, 100); 
+        pointLight.position.set(20, 30, 20);
+        scene.add(pointLight);
+
+        const pointLight2 = new THREE.PointLight(0x9d4edd, 1, 100); 
+        pointLight2.position.set(-20, -10, -20);
+        scene.add(pointLight2);
+
+        const starGeometry = new THREE.BufferGeometry();
+        const starPositions = [];
+        for (let i = 0; i < 700; i++) {
+            const radius = 45 + Math.random() * 80;
+            const theta = Math.random() * Math.PI * 2;
+            const phi = Math.acos(2 * Math.random() - 1);
+            starPositions.push(
+                radius * Math.sin(phi) * Math.cos(theta),
+                radius * Math.cos(phi),
+                radius * Math.sin(phi) * Math.sin(theta)
+            );
+        }
+        starGeometry.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+        const stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ color: 0x8defff, size: .42, transparent: true, opacity: .75 }));
+        scene.add(stars);
+
+        
+        const gridHelper = new THREE.GridHelper(40, 20, 0x00d2ff, 0x002244);
+        gridHelper.position.y = -10;
+        scene.add(gridHelper);
+
+        
+        
+        let currentGroup = new THREE.Group();
+        scene.add(currentGroup);
+        let currentShape = 'cube';
+        let measureEnabled = false;
+
+        
+        
+        
+        function createGeometryMesh(type) {
+            
+            
+            disposeGroup(currentGroup);
+            scene.remove(currentGroup);
+            currentGroup = new THREE.Group();
+            scene.add(currentGroup);
+            currentShape = type;
+
+            if (type === 'earth') return createEarth();
+            if (type === 'saturn') return createSaturn();
+
+            let geometry;
+            switch(type) {
+                case 'cube': 
+                    geometry = new THREE.BoxGeometry(12, 12, 12); 
+                    break;
+                case 'cuboid': 
+                    geometry = new THREE.BoxGeometry(18, 8, 12); 
+                    break;
+                case 'cylinder': 
+                    geometry = new THREE.CylinderGeometry(6, 6, 16, 32); 
+                    break;
+                case 'sphere': 
+                    geometry = new THREE.SphereGeometry(8, 48, 32); 
+                    break;
+                case 'cone':
+                    geometry = new THREE.ConeGeometry(7, 16, 48);
+                    break;
+                case 'prism':
+                    geometry = new THREE.CylinderGeometry(7, 7, 16, 3);
+                    break;
+                case 'torus':
+                    geometry = new THREE.TorusGeometry(7, 2.4, 28, 90);
+                    break;
+                case 'dodeca':
+                    geometry = new THREE.DodecahedronGeometry(8, 0);
+                    break;
+            }
+
+            const material = type === 'sphere'
+                ? new THREE.MeshPhysicalMaterial({ color: 0x65dfff, emissive: 0x063c78, emissiveIntensity: .6, roughness: .12, metalness: .15, transmission: .32, transparent: true, opacity: .9 })
+                : new THREE.MeshPhysicalMaterial({ color: type === 'dodeca' ? 0xc26cff : 0x00d2ff, emissive: type === 'dodeca' ? 0x35005f : 0x001d4a, emissiveIntensity: .7, roughness: .18, metalness: .32, transparent: true, opacity: .88, side: THREE.DoubleSide });
+            const mesh = new THREE.Mesh(geometry, material);
+            currentGroup.add(mesh);
+
+            const edges = new THREE.EdgesGeometry(geometry);
+            const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0xe9fbff, transparent: true, opacity: .9 }));
+            currentGroup.add(line);
+            currentGroup.rotation.set(0, 0, 0);
+            updateMeasureLabel();
+        }
+
+        function disposeGroup(group) {
+            group.traverse(obj => {
+                if (obj.geometry) obj.geometry.dispose();
+                if (obj.material) {
+                    const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
+                    materials.forEach(material => {
+                        if (material.map) material.map.dispose();
+                        material.dispose();
+                    });
+                }
+            });
+            group.clear();
+        }
+
+        function createEarthTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 1024; canvas.height = 512;
+            const g = canvas.getContext('2d');
+            const ocean = g.createLinearGradient(0, 0, 0, 512);
+            ocean.addColorStop(0, '#1689c9'); ocean.addColorStop(.55, '#07598e'); ocean.addColorStop(1, '#052b62');
+            g.fillStyle = ocean; g.fillRect(0, 0, 1024, 512);
+            g.fillStyle = '#52b96c';
+            const continents = [
+                [160,120,150,90,-.2],[310,280,95,130,.3],[500,110,210,100,.05],
+                [610,250,125,165,-.2],[815,155,155,85,.18],[895,330,100,55,-.1]
+            ];
+            continents.forEach(([x,y,w,h,r]) => {
+                g.save(); g.translate(x,y); g.rotate(r); g.beginPath();
+                for (let i=0;i<14;i++) {
+                    const a=i/14*Math.PI*2, wobble=.72+Math.sin(i*2.4)*.13+Math.random()*.12;
+                    const px=Math.cos(a)*w*.5*wobble, py=Math.sin(a)*h*.5*wobble;
+                    i?g.lineTo(px,py):g.moveTo(px,py);
+                }
+                g.closePath(); g.fill(); g.restore();
+            });
+            g.fillStyle='rgba(255,255,255,.72)';
+            g.fillRect(0,0,1024,23); g.fillRect(0,489,1024,23);
+            for(let i=0;i<30;i++){g.globalAlpha=.1+Math.random()*.25;g.beginPath();g.ellipse(Math.random()*1024,Math.random()*512,40+Math.random()*90,4+Math.random()*12,Math.random(),0,Math.PI*2);g.fill();}
+            const texture = new THREE.CanvasTexture(canvas);
+            texture.encoding = THREE.sRGBEncoding;
+            return texture;
+        }
+
+        function createEarth() {
+            const earth = new THREE.Mesh(
+                new THREE.SphereGeometry(8, 64, 48),
+                new THREE.MeshPhongMaterial({ map: createEarthTexture(), shininess: 42, specular: 0x9adfff })
+            );
+            currentGroup.add(earth);
+            const clouds = new THREE.Mesh(
+                new THREE.SphereGeometry(8.15, 48, 32),
+                new THREE.MeshPhongMaterial({ color: 0xffffff, transparent: true, opacity: .13, side: THREE.DoubleSide })
+            );
+            clouds.userData.spin = .0018;
+            currentGroup.add(clouds);
+            const atmosphere = new THREE.Mesh(
+                new THREE.SphereGeometry(8.65, 48, 32),
+                new THREE.MeshBasicMaterial({ color: 0x53cfff, transparent: true, opacity: .12, side: THREE.BackSide })
+            );
+            currentGroup.add(atmosphere);
+            const moonPivot = new THREE.Group();
+            const moon = new THREE.Mesh(new THREE.SphereGeometry(1.15, 24, 18), new THREE.MeshPhongMaterial({ color: 0xdde5ef, roughness: .9 }));
+            moon.position.x = 13;
+            moonPivot.add(moon);
+            moonPivot.userData.orbit = .006;
+            currentGroup.add(moonPivot);
+            currentGroup.rotation.z = -.23;
+            updateMeasureLabel();
+        }
+
+        function createSaturn() {
+            const planet = new THREE.Mesh(
+                new THREE.SphereGeometry(7, 56, 40),
+                new THREE.MeshPhysicalMaterial({ color: 0xf2b768, roughness: .42, metalness: .05, emissive: 0x3c1d08, emissiveIntensity: .25 })
+            );
+            planet.scale.y = .92;
+            currentGroup.add(planet);
+            [9, 10.7, 12.3].forEach((radius, index) => {
+                const ring = new THREE.Mesh(
+                    new THREE.RingGeometry(radius, radius + 1.05, 96),
+                    new THREE.MeshBasicMaterial({ color: [0x8defff,0xffd68a,0xc485ff][index], transparent: true, opacity: .58, side: THREE.DoubleSide })
+                );
+                ring.rotation.x = Math.PI / 2;
+                currentGroup.add(ring);
+            });
+            currentGroup.rotation.z = -.28;
+            updateMeasureLabel();
+        }
+
+        
+        
+        
+        function updateUIPanel(shapeKey) {
+            const data = geometryData[shapeKey];
+            document.getElementById('grade-tag').innerText = data.grade;
+            
+            
+            let formulasHtml = data.formulas.map((f, index) => `
+                <div class="formula-item">
+                    <span class="formula-label">${f.label}:</span>
+                    <div class="math-render" id="math-${shapeKey}-${index}">${f.math}</div>
+                </div>
+            `).join('');
+
+            
+            document.getElementById('content-body').innerHTML = `
+                <div class="info-section">
+                    <h3>${data.title}</h3>
+                    <p>${data.desc}</p>
+                </div>
+                <div class="info-section">
+                    <div class="formula-card">
+                        ${formulasHtml}
+                    </div>
+                </div>
+            `;
+
+            
+            document.querySelectorAll('.math-render').forEach(el => {
+                const texString = el.textContent;
+                if (window.katex) {
+                    el.innerHTML = '';
+                    window.katex.render(texString, el, { throwOnError: false, displayMode: true });
+                }
+            });
+
+            
+            createGeometryMesh(shapeKey);
+        }
+
+        
+        document.querySelectorAll('.shape-item').forEach(item => {
+            item.addEventListener('click', function() {
+                if (this.classList.contains('active')) return;
+                
+                document.querySelectorAll('.shape-item').forEach(i => i.classList.remove('active'));
+                this.classList.add('active');
+                
+                
+                const shapeType = this.dataset.shape;
+                updateUIPanel(shapeType);
+            });
+        });
+
+        
+        document.getElementById('btn-autorotate').addEventListener('click', function() {
+            autoRotateEnabled = !autoRotateEnabled;
+            this.classList.toggle('active', autoRotateEnabled);
+        });
+
+        document.getElementById('btn-grid').addEventListener('click', function() {
+            gridHelper.visible = !gridHelper.visible;
+            this.classList.toggle('active', gridHelper.visible);
+        });
+
+        document.getElementById('btn-reset').addEventListener('click', function() {
+            camera.position.set(25, 20, 35);
+            controls.target.set(0, 0, 0);
+            currentGroup.rotation.set(0, 0, 0);
+            controls.update();
+        });
+
+        document.getElementById('btn-measure').addEventListener('click', function() {
+            measureEnabled = !measureEnabled;
+            this.classList.toggle('active', measureEnabled);
+            updateMeasureLabel();
+        });
+
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                document.querySelectorAll('.nav-tab').forEach(item => item.classList.remove('active'));
+                this.classList.add('active');
+                const target = ({base:'cube', combo:'dodeca', unfold:'prism', test:'earth'})[this.dataset.mode];
+                const item = document.querySelector(`.shape-item[data-shape="${target}"]`);
+                if (item) item.click();
+            });
+        });
+
+        function updateMeasureLabel() {
+            const label = document.querySelector('.axis-label');
+            if (!measureEnabled) {
+                label.textContent = currentShape === 'earth' ? 'Drag to explore · pinch to zoom' : '↑ Height (h) / vertex';
+                return;
+            }
+            const sizes = {
+                cube:'Edge 12', cuboid:'L 18 · W 12 · H 8', cylinder:'r 6 · h 16',
+                sphere:'r 8', cone:'r 7 · h 16', prism:'Base ≈ 12 · h 16',
+                torus:'R 7 · r 2.4', dodeca:'Circumradius 8', earth:'Model r 8', saturn:'Planet r 7 · rings 9–13'
+            };
+            label.textContent = '📐 ' + (sizes[currentShape] || 'Drag to check size');
+        }
+
+        
+        updateUIPanel('cube');
+
+        
+        
+        
+        function animate() {
+            requestAnimationFrame(animate);
+            
+            
+            if (autoRotateEnabled) {
+                currentGroup.rotation.y += 0.005;
+                currentGroup.rotation.x += 0.002;
+            }
+            currentGroup.traverse(obj => {
+                if (obj.userData.spin) obj.rotation.y += obj.userData.spin;
+                if (obj.userData.orbit) obj.rotation.y += obj.userData.orbit;
+            });
+            stars.rotation.y += .00015;
+
+            
+            controls.update(); 
+            renderer.render(scene, camera);
+        }
+        animate();
+
+        
+        window.addEventListener('resize', () => {
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            camera.aspect = width / height;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+        });
+        if ('ResizeObserver' in window) {
+            new ResizeObserver(() => {
+                const width = Math.max(1, container.clientWidth);
+                const height = Math.max(1, container.clientHeight);
+                camera.aspect = width / height;
+                camera.updateProjectionMatrix();
+                renderer.setSize(width, height, false);
+            }).observe(container);
+        }
+    </script>
+
+<style>
+#kd-brand-chip{position:fixed;z-index:2147483000;display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 9px;border-radius:999px;background:#0e1424;border:1px solid rgba(255,255,255,.34);box-shadow:0 8px 22px rgba(6,10,20,.4);text-decoration:none;transition:transform .2s ease,box-shadow .2s ease}
+#kd-brand-chip:hover{transform:translateY(-1px);box-shadow:0 10px 26px rgba(6,10,20,.5)}
+#kd-brand-chip img{display:block;height:18px;width:auto}
+#kd-brand-chip span{font:700 12px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:#fff;letter-spacing:.4px;white-space:nowrap}
+@media (max-width:640px){#kd-brand-chip{left:auto!important;right:10px!important;top:auto!important;bottom:10px!important;height:27px!important;gap:6px!important;padding:0 9px 0 7px!important}#kd-brand-chip img{height:15px!important}#kd-brand-chip span{font-size:11px!important;letter-spacing:.2px!important}}
+</style>
+<a id="kd-brand-chip" href="../../en.html" target="_blank" rel="noopener" style="top:auto;bottom:18px;right:18px;left:auto">
+<img src="https://codecombat.cn/images/pages/base/logo.webp" alt="CodeCombat">
+<span>Student AI Work</span>
+</a>
+</body>
+</html>
