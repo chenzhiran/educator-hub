@@ -1,0 +1,2 @@
+
+window.CHEMISTRY={samples:[{kind:'Acidic',ph:3,color:'#e48b50',explanation:'turns orange, matching the acidic sample on this demo’s colour chart.'},{kind:'Neutral',ph:7,color:'#70b467',explanation:'turns green, matching the neutral sample on this demo’s colour chart.'},{kind:'Alkaline',ph:10,color:'#7865b8',explanation:'turns blue-violet, matching the alkaline sample on this demo’s colour chart.'}],maxDrops:4};
