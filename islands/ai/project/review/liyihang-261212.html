@@ -1,0 +1,1003 @@
+<!-- file: index.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>横板跑酷——终极坑人版</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: Arial, sans-serif;
+    background: linear-gradient(135deg, #141e30, #243b55);
+    color: white;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 15px;
+  }
+  h1 { color: #ffcc00; margin-bottom: 6px; }
+  .subtitle { color: #a0a0ff; margin-bottom: 15px; font-size: 14px; }
+  .wrap { position: relative; }
+  canvas {
+    background-color: #0f1525;
+    border: 3px solid #333366;
+    border-radius: 10px;
+    display: block;
+  }
+  .hud {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 16px;
+    font-weight: bold;
+    pointer-events: none;
+    text-shadow: 0 2px 4px #000;
+  }
+  .hud .score { color: #4dff4d; }
+  .hud .lives { color: #ff6666; }
+  .hud .tip { color: #ffcc00; max-width: 55%; text-align: right; font-size: 13px; }
+  .controls {
+    margin-top: 15px;
+    background-color: rgba(0,0,0,.3);
+    padding: 12px 18px;
+    border-radius: 10px;
+    border: 2px solid #333366;
+    font-size: 14px;
+    text-align: center;
+  }
+  .key {
+    display: inline-block;
+    background-color: #333366;
+    padding: 5px 12px;
+    margin: 3px;
+    border-radius: 5px;
+    font-weight: bold;
+  }
+  .overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: rgba(0,0,0,.82);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 20px;
+  }
+  .overlay h2 { color: #ffcc00; margin-bottom: 12px; font-size: 26px; }
+  .overlay p { color: #ddd; margin-bottom: 8px; line-height: 1.6; }
+  .overlay button {
+    margin-top: 14px;
+    background-color: #4dff4d;
+    color: #000;
+    border: none;
+    padding: 12px 26px;
+    font-size: 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+  }
+  .overlay button:hover { background-color: #33cc33; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+  <h1>横板跑酷——终极坑人版</h1>
+  <p class="subtitle">前面很正常，跑到一半……准备好哭泣吧 😈</p>
+
+  <div class="wrap">
+    <canvas id="game" width="800" height="450"></canvas>
+    <div class="hud">
+      <span class="score" id="scoreText">分数: 0</span>
+      <span class="lives" id="livesText">生命: ❤❤❤</span>
+      <span class="tip" id="tipText"></span>
+    </div>
+
+    <div class="overlay" id="startOverlay">
+      <h2>终极坑人版跑酷</h2>
+      <p>按 → 一直往右跑，遇到坑和尖刺按空格跳过去。</p>
+      <p>前半段很平静，后半段……😱😱😱</p>
+      <button id="startBtn">开始游戏</button>
+    </div>
+
+    <div class="overlay hidden" id="endOverlay">
+      <h2 id="endTitle">游戏结束</h2>
+      <p id="endText"></p>
+      <button id="restartBtn">再来一次</button>
+    </div>
+  </div>
+
+  <div class="controls">
+    <span class="key">← →</span> 移动 &nbsp;
+    <span class="key">空格</span> 跳跃
+  </div>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+
+const scoreText = document.getElementById('scoreText');
+const livesText = document.getElementById('livesText');
+const tipText = document.getElementById('tipText');
+const startOverlay = document.getElementById('startOverlay');
+const endOverlay = document.getElementById('endOverlay');
+const endTitle = document.getElementById('endTitle');
+const endText = document.getElementById('endText');
+
+// 物理参数
+const GRAVITY = 0.9;
+const MOVE_SPEED = 4.5;
+const JUMP_POWER = -16;
+const GROUND_Y = H - 60;
+const PLAYER_W = 30;
+const PLAYER_H = 44;
+const LEVEL_END = 4400;
+const MID_POINT = 2000;
+
+// 游戏状态
+let player, ground, spikes, fakeGrounds, loveHearts, fallingGrounds,
+    fakeSpikes, movingSpikes, boostZones, reverseZones, invisibleGrounds,
+    teleporters, fakeGoals, homingSpikes, bouncePads, gravityFlipZones,
+    fakeLoveHearts, shrinkZones;
+let cameraX, lives, score, running, won, time, lastTime;
+let loveTrapTimer = 0;
+let reverseTimer = 0;
+let boostTimer = 0;
+let gravityFlipTimer = 0;
+let shrinkTimer = 0;
+let tipTimeout = null;
+let shakeTime = 0;
+
+function rand(a, b) { return a + Math.random() * (b - a); }
+function randInt(a, b) { return Math.floor(rand(a, b + 1)); }
+
+// ====== 关卡生成 ======
+function buildLevel() {
+  ground = []; spikes = []; fakeGrounds = []; loveHearts = [];
+  fallingGrounds = []; fakeSpikes = []; movingSpikes = [];
+  boostZones = []; reverseZones = []; invisibleGrounds = [];
+  teleporters = []; fakeGoals = []; homingSpikes = [];
+  bouncePads = []; gravityFlipZones = []; fakeLoveHearts = [];
+  shrinkZones = [];
+
+  ground.push({ x: 0, w: 600 });
+  let cursor = 600;
+
+  while (cursor < LEVEL_END) {
+    cursor += randInt(60, 80);
+    const segLen = randInt(300, 450);
+    ground.push({ x: cursor, w: segLen });
+    cursor += segLen;
+  }
+  ground.push({ x: cursor, w: 400 });
+
+  // 尖刺
+  for (let i = 1; i < ground.length - 1; i++) {
+    const seg = ground[i];
+    if (seg.w < 320) continue;
+    if (seg.x < MID_POINT) {
+      if (Math.random() < 0.5) {
+        spikes.push({ x: seg.x + seg.w / 2, y: GROUND_Y - 26, w: 26, h: 26 });
+      }
+    } else {
+      spikes.push({ x: seg.x + seg.w * 0.35, y: GROUND_Y - 26, w: 26, h: 26 });
+      if (seg.w > 380) {
+        spikes.push({ x: seg.x + seg.w * 0.7, y: GROUND_Y - 26, w: 26, h: 26 });
+      }
+    }
+  }
+
+  // ===== 后半段坑人元素 =====
+
+  // 假地面
+  for (let x = MID_POINT + 200; x < LEVEL_END - 200; x += randInt(400, 600)) {
+    fakeGrounds.push({ x: x, y: GROUND_Y, w: randInt(70, 100), h: 60 });
+  }
+
+  // 塌陷地面
+  for (let i = 1; i < ground.length - 1; i++) {
+    const seg = ground[i];
+    if (seg.x < MID_POINT) continue;
+    if (seg.w < 360) continue;
+    if (Math.random() < 0.45) {
+      const gw = 100;
+      const gx = seg.x + seg.w / 2 - gw / 2 + randInt(-30, 30);
+      fallingGrounds.push({
+        x: gx, y: GROUND_Y, w: gw, h: 60,
+        timer: 36, triggered: false, fallen: false
+      });
+    }
+  }
+
+  // 恋爱陷阱
+  for (let x = MID_POINT + 300; x < LEVEL_END - 200; x += randInt(500, 700)) {
+    loveHearts.push({ x: x, y: GROUND_Y - randInt(150, 210), taken: false });
+  }
+
+  // 假爱心（碰到没效果，白躲了）
+  for (let x = MID_POINT + 500; x < LEVEL_END - 200; x += randInt(500, 800)) {
+    fakeLoveHearts.push({ x: x, y: GROUND_Y - randInt(150, 200), taken: false });
+  }
+
+  // 假尖刺
+  for (let x = MID_POINT + 400; x < LEVEL_END - 300; x += randInt(400, 600)) {
+    fakeSpikes.push({ x: x, y: GROUND_Y - 26, w: 26, h: 26 });
+  }
+
+  // 移动尖刺
+  for (let x = MID_POINT + 500; x < LEVEL_END - 400; x += randInt(600, 800)) {
+    movingSpikes.push({
+      x: x, y: GROUND_Y - 26, w: 26, h: 26,
+      minX: x - 80, maxX: x + 80, dir: 1, speed: 1.4
+    });
+  }
+
+  // 加速区
+  for (let x = MID_POINT + 600; x < LEVEL_END - 500; x += randInt(800, 1100)) {
+    boostZones.push({ x: x, y: GROUND_Y - 10, w: 80, h: 10, active: false });
+  }
+
+  // 反向区
+  for (let x = MID_POINT + 800; x < LEVEL_END - 500; x += randInt(800, 1100)) {
+    reverseZones.push({ x: x, y: GROUND_Y - 10, w: 80, h: 10, active: false });
+  }
+
+  // 重力反转区（会往上飘，超难控制）
+  for (let x = MID_POINT + 1000; x < LEVEL_END - 500; x += randInt(1000, 1300)) {
+    gravityFlipZones.push({ x: x, y: GROUND_Y - 10, w: 80, h: 10, active: false });
+  }
+
+  // 缩小骗局（变小 2 秒，跳跃变弱）
+  for (let x = MID_POINT + 1200; x < LEVEL_END - 500; x += randInt(1000, 1300)) {
+    shrinkZones.push({ x: x, y: GROUND_Y - 10, w: 80, h: 10, active: false });
+  }
+
+  // 隐形地面（反向坑）
+  for (let i = 1; i < ground.length - 2; i++) {
+    if (ground[i].x < MID_POINT + 400) continue;
+    const gapStart = ground[i].x + ground[i].w;
+    const gapEnd = ground[i + 1].x;
+    if (gapEnd - gapStart > 40 && Math.random() < 0.5) {
+      invisibleGrounds.push({
+        x: gapStart + 5, y: GROUND_Y, w: gapEnd - gapStart - 10, h: 60
+      });
+    }
+  }
+
+  // 传送门（踩到会被传送到随机位置，打乱节奏）
+  for (let x = MID_POINT + 700; x < LEVEL_END - 900; x += randInt(900, 1200)) {
+    const destX = x + randInt(300, 600);
+    teleporters.push({
+      x: x, y: GROUND_Y - 40, w: 30, h: 40, destX: destX, used: false
+    });
+  }
+
+  // 假终点（看着像终点，其实不是）
+  for (let x = MID_POINT + 500; x < LEVEL_END - 900; x += randInt(700, 900)) {
+    fakeGoals.push({ x: x, used: false });
+  }
+
+  // 跟踪尖刺（会缓慢跟着你移动）
+  for (let x = MID_POINT + 900; x < LEVEL_END - 600; x += randInt(900, 1200)) {
+    homingSpikes.push({
+      x: x, y: GROUND_Y - 26, w: 26, h: 26, vx: 0, vY: 0
+    });
+  }
+
+  // 弹跳板（把你弹到高空，掉下来可能进坑）
+  for (let x = MID_POINT + 600; x < LEVEL_END - 500; x += randInt(800, 1100)) {
+    bouncePads.push({ x: x, y: GROUND_Y - 8, w: 50, h: 8, active: false });
+  }
+}
+
+function resetGame() {
+  buildLevel();
+  player = {
+    x: 80, y: GROUND_Y - PLAYER_H,
+    vx: 0, vy: 0, onGround: false, facing: 1, invuln: 0
+  };
+  cameraX = 0;
+  lives = 3;
+  score = 0;
+  running = true;
+  won = false;
+  time = 0;
+  loveTrapTimer = 0;
+  reverseTimer = 0;
+  boostTimer = 0;
+  gravityFlipTimer = 0;
+  shrinkTimer = 0;
+  shakeTime = 0;
+  lastTime = performance.now();
+  tipText.textContent = '';
+  endOverlay.classList.add('hidden');
+  updateHUD();
+  requestAnimationFrame(loop);
+}
+
+function updateHUD() {
+  scoreText.textContent = '分数: ' + score;
+  let hearts = '';
+  for (let i = 0; i < 3; i++) hearts += (i < lives ? '❤' : '🖤');
+  livesText.textContent = '生命: ' + hearts;
+}
+
+function showTip(msg, ms) {
+  tipText.textContent = msg;
+  if (tipTimeout) clearTimeout(tipTimeout);
+  tipTimeout = setTimeout(() => { if (tipText.textContent === msg) tipText.textContent = ''; }, ms);
+}
+
+// 输入
+const keys = {};
+document.addEventListener('keydown', e => {
+  if (['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','w'].includes(e.key)) e.preventDefault();
+  keys[e.key.toLowerCase()] = true;
+  if (e.key === ' ') keys['space'] = true;
+});
+document.addEventListener('keyup', e => {
+  keys[e.key.toLowerCase()] = false;
+  if (e.key === ' ') keys['space'] = false;
+});
+
+canvas.addEventListener('touchstart', e => {
+  const r = canvas.getBoundingClientRect();
+  const tx = e.touches[0].clientX - r.left;
+  keys['arrowleft'] = tx < W / 3;
+  keys['arrowright'] = tx > W * 2 / 3;
+  keys['space'] = tx >= W / 3 && tx <= W * 2 / 3;
+  e.preventDefault();
+}, { passive: false });
+canvas.addEventListener('touchend', e => {
+  keys['arrowleft'] = keys['arrowright'] = keys['space'] = false;
+  e.preventDefault();
+}, { passive: false });
+
+function loop(now) {
+  const dt = Math.min((now - lastTime) / 16.67, 2);
+  lastTime = now;
+  if (!running) return;
+  time += dt;
+  update(dt);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+function update(dt) {
+  const p = player;
+
+  let moving = 0;
+  if (keys['arrowleft'] || keys['a']) moving -= 1;
+  if (keys['arrowright'] || keys['d']) moving += 1;
+  if (reverseTimer > 0) moving = -moving;
+
+  let speedMul = 1;
+  if (boostTimer > 0) speedMul = 1.8;
+  if (shrinkTimer > 0) speedMul = 0.7;
+
+  // 当前实体的尺寸（缩小后变小）
+  const curW = shrinkTimer > 0 ? PLAYER_W * 0.6 : PLAYER_W;
+  const curH = shrinkTimer > 0 ? PLAYER_H * 0.6 : PLAYER_H;
+
+  p.vx = moving * MOVE_SPEED * speedMul;
+  if (moving !== 0) p.facing = moving > 0 ? 1 : -1;
+
+  // 重力方向（反转区会让重力向上）
+  let grav = GRAVITY;
+  if (gravityFlipTimer > 0) grav = -GRAVITY * 0.5;
+  let jump = JUMP_POWER;
+  if (shrinkTimer > 0) jump = JUMP_POWER * 0.75;
+
+  if ((keys['arrowup'] || keys['w'] || keys['space']) && p.onGround) {
+    p.vy = jump;
+    p.onGround = false;
+  }
+
+  p.vy += grav * dt;
+  if (p.vy > 20) p.vy = 20;
+  if (p.vy < -20) p.vy = -20;
+
+  p.x += p.vx * dt;
+  p.y += p.vy * dt;
+  p.onGround = false;
+
+  // 正常地面碰撞
+  for (const g of ground) {
+    if (rectsOverlap(p.x, p.y, curW, curH, g.x, GROUND_Y, g.w, 60)) {
+      if (p.vy > 0) {
+        p.y = GROUND_Y - curH;
+        p.vy = 0;
+        p.onGround = true;
+      }
+    }
+  }
+
+  // 塌陷地面
+  for (const fg of fallingGrounds) {
+    if (fg.fallen) continue;
+    if (rectsOverlap(p.x, p.y, curW, curH, fg.x, fg.y, fg.w, fg.h)) {
+      if (p.vy > 0) {
+        p.y = GROUND_Y - curH;
+        p.vy = 0;
+        p.onGround = true;
+      }
+      if (!fg.triggered) {
+        fg.triggered = true;
+        showTip('地板裂开了！快跳！', 1200);
+      }
+    }
+    if (fg.triggered) {
+      fg.timer -= dt;
+      if (fg.timer <= 0) fg.fallen = true;
+    }
+  }
+
+  // 隐形地面
+  for (const ig of invisibleGrounds) {
+    if (rectsOverlap(p.x, p.y, curW, curH, ig.x, ig.y, ig.w, ig.h)) {
+      if (p.vy > 0) {
+        p.y = GROUND_Y - curH;
+        p.vy = 0;
+        p.onGround = true;
+      }
+    }
+  }
+
+  if (p.x < 0) p.x = 0;
+
+  // 到终点（必须是真的终点）
+  if (p.x + curW >= LEVEL_END + 300 && !won) {
+    won = true;
+    running = false;
+    showEnd(true);
+    return;
+  }
+
+  const targetCam = Math.max(0, Math.min(p.x - W * 0.35, LEVEL_END + 300 - W));
+  cameraX += (targetCam - cameraX) * 0.15 * dt;
+
+  // 掉落（重力反转时掉到上方不算死，但飞出左右也不行）
+  if (p.y > H + 100) {
+    loseLife('掉进坑里了！');
+    if (!running) return;
+  }
+
+  // 尖刺
+  for (const s of spikes) {
+    if (rectsOverlap(p.x, p.y, curW, curH, s.x, s.y, s.w, s.h)) {
+      loseLife('被尖刺扎到！');
+      if (!running) return;
+      break;
+    }
+  }
+
+  // 移动尖刺
+  for (const ms of movingSpikes) {
+    ms.x += ms.dir * ms.speed * dt;
+    if (ms.x > ms.maxX) ms.dir = -1;
+    if (ms.x < ms.minX) ms.dir = 1;
+    if (rectsOverlap(p.x, p.y, curW, curH, ms.x, ms.y, ms.w, ms.h)) {
+      loseLife('被移动尖刺扎到！');
+      if (!running) return;
+      break;
+    }
+  }
+
+  // 跟踪尖刺
+  for (const hs of homingSpikes) {
+    const dx = (p.x + curW / 2) - (hs.x + hs.w / 2);
+    const dy = (p.y + curH / 2) - (hs.y + hs.h / 2);
+    const dist = Math.hypot(dx, dy);
+    if (dist < 250 && dist > 5) {
+      hs.vx += (dx / dist) * 0.04 * dt;
+      hs.vY += (dy / dist) * 0.04 * dt;
+      hs.vx *= 0.97;
+      hs.vY *= 0.97;
+    }
+    hs.x += hs.vx;
+    hs.y += hs.vY;
+    if (rectsOverlap(p.x, p.y, curW, curH, hs.x, hs.y, hs.w, hs.h)) {
+      loseLife('被跟踪尖刺扎到！');
+      if (!running) return;
+      break;
+    }
+  }
+
+  // 爱心
+  for (const h of loveHearts) {
+    if (h.taken) continue;
+    const dx = (p.x + curW / 2) - h.x;
+    const dy = (p.y + curH / 2) - h.y;
+    if (Math.hypot(dx, dy) < 55) {
+      h.taken = true;
+      loveTrapTimer = 180;
+      showTip('💗 恋爱陷阱！视野模糊啦！', 2000);
+    }
+  }
+
+  // 假爱心（没效果）
+  for (const h of fakeLoveHearts) {
+    if (h.taken) continue;
+    const dx = (p.x + curW / 2) - h.x;
+    const dy = (p.y + curH / 2) - h.y;
+    if (Math.hypot(dx, dy) < 55) {
+      h.taken = true;
+      showTip('😏 假的爱心~ 白躲了！', 1500);
+    }
+  }
+
+  // 加速区
+  for (const bz of boostZones) {
+    if (!bz.active && rectsOverlap(p.x, p.y, curW, curH, bz.x, bz.y, bz.w, bz.h)) {
+      bz.active = true;
+      boostTimer = 120;
+      showTip('⚡ 加速！好快！控制不住啦！', 1500);
+    }
+  }
+
+  // 反向区
+  for (const rz of reverseZones) {
+    if (!rz.active && rectsOverlap(p.x, p.y, curW, curH, rz.x, rz.y, rz.w, rz.h)) {
+      rz.active = true;
+      reverseTimer = 180;
+      showTip('🔄 方向反转！左右颠倒啦！', 2000);
+    }
+  }
+
+  // 重力反转区
+  for (const gz of gravityFlipZones) {
+    if (!gz.active && rectsOverlap(p.x, p.y, curW, curH, gz.x, gz.y, gz.w, gz.h)) {
+      gz.active = true;
+      gravityFlipTimer = 100;
+      showTip('🙃 重力反转！我在飞！', 1800);
+    }
+  }
+
+  // 缩小骗局
+  for (const sz of shrinkZones) {
+    if (!sz.active && rectsOverlap(p.x, p.y, curW, curH, sz.x, sz.y, sz.w, sz.h)) {
+      sz.active = true;
+      shrinkTimer = 150;
+      showTip('🔬 变小了！跳不高等了！', 1800);
+    }
+  }
+
+  // 传送门
+  for (const tp of teleporters) {
+    if (tp.used) continue;
+    if (rectsOverlap(p.x, p.y, curW, curH, tp.x, tp.y, tp.w, tp.h)) {
+      tp.used = true;
+      p.x = tp.destX;
+      p.y = GROUND_Y - curH - 5;
+      p.vy = 0;
+      shakeTime = 20;
+      showTip('🌀 被传送到前方！', 1500);
+    }
+  }
+
+  // 弹跳板
+  for (const bp of bouncePads) {
+    if (!bp.active && rectsOverlap(p.x, p.y, curW, curH, bp.x, bp.y, bp.w, bp.h)) {
+      bp.active = true;
+      p.vy = JUMP_POWER * 1.6;
+      p.onGround = false;
+      showTip('🚀 弹跳板！飞起来！', 1200);
+    }
+  }
+
+  // 假终点
+  for (const fg of fakeGoals) {
+    if (fg.used) continue;
+    if (Math.abs((p.x + curW / 2) - (fg.x + 60)) < 30 && p.onGround) {
+      fg.used = true;
+      shakeTime = 20;
+      showTip('😂 假的终点！继续往前跑吧！', 2000);
+    }
+  }
+
+  if (p.invuln > 0) p.invuln -= dt;
+  if (loveTrapTimer > 0) loveTrapTimer -= dt;
+  if (reverseTimer > 0) reverseTimer -= dt;
+  if (boostTimer > 0) boostTimer -= dt;
+  if (gravityFlipTimer > 0) gravityFlipTimer -= dt;
+  if (shrinkTimer > 0) shrinkTimer -= dt;
+  if (shakeTime > 0) shakeTime -= dt;
+
+  const newScore = Math.max(score, Math.floor(p.x / 2));
+  if (newScore > score) score = newScore;
+  updateHUD();
+}
+
+function rectsOverlap(x1, y1, w1, h1, x2, y2, w2, h2) {
+  return x1 < x2 + w2 && x1 + w1 > x2 && y1 < y2 + h2 && y1 + h1 > y2;
+}
+
+function loseLife(reason) {
+  if (player.invuln > 0) return;
+  lives--;
+  player.invuln = 90;
+  shakeTime = 20;
+  gravityFlipTimer = 0;
+  shrinkTimer = 0;
+  reverseTimer = 0;
+  boostTimer = 0;
+  updateHUD();
+  respawnPlayer();
+  if (lives <= 0) {
+    running = false;
+    showEnd(false, reason);
+  } else {
+    showTip(reason + ' 还剩 ' + lives + ' 条命', 1500);
+  }
+}
+
+function respawnPlayer() {
+  const p = player;
+  p.vy = 0;
+  p.vx = 0;
+  let best = null;
+  for (const g of ground) {
+    if (g.x <= p.x + 20) {
+      if (!best || g.x > best.x) best = g;
+    }
+  }
+  if (best) {
+    p.x = Math.max(best.x + 20, Math.min(p.x, best.x + best.w - PLAYER_W - 20));
+    p.y = GROUND_Y - PLAYER_H - 5;
+  } else {
+    p.x = 80;
+    p.y = GROUND_Y - PLAYER_H - 5;
+  }
+}
+
+function showEnd(didWin, reason) {
+  endOverlay.classList.remove('hidden');
+  if (didWin) {
+    endTitle.textContent = '🏆 你居然通关了！！';
+    endText.innerHTML = '不可思议！你识破了所有坑！<br>最终分数：<b>' + score + '</b>';
+  } else {
+    endTitle.textContent = '💀 游戏结束';
+    endText.innerHTML = (reason ? reason + '<br>' : '') + '你的分数：<b>' + score + '</b><br>再来一次吧！';
+  }
+}
+
+// ====== 绘制 ======
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+
+  let shakeX = 0, shakeY = 0;
+  if (shakeTime > 0) {
+    shakeX = rand(-6, 6);
+    shakeY = rand(-6, 6);
+  }
+
+  ctx.save();
+  ctx.translate(shakeX, shakeY);
+
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, '#141e30');
+  grad.addColorStop(1, '#0f1525');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.fillStyle = 'rgba(255,255,255,0.35)';
+  for (let i = 0; i < 60; i++) {
+    const sx = ((i * 137 - cameraX * 0.15) % (W + 100) + W + 100) % (W + 100) - 50;
+    const sy = (i * 61) % (H - 100);
+    ctx.fillRect(sx, sy, 2, 2);
+  }
+
+  ctx.save();
+  ctx.translate(-cameraX, 0);
+
+  // 正常地面
+  for (const g of ground) {
+    ctx.fillStyle = '#664422';
+    ctx.fillRect(g.x, GROUND_Y, g.w, 60);
+    ctx.fillStyle = '#553311';
+    ctx.fillRect(g.x, GROUND_Y, g.w, 6);
+  }
+
+  // 假地面
+  for (const fg of fakeGrounds) {
+    ctx.fillStyle = '#664422';
+    ctx.fillRect(fg.x, fg.y, fg.w, fg.h);
+    ctx.fillStyle = '#553311';
+    ctx.fillRect(fg.x, fg.y, fg.w, 6);
+  }
+
+  // 塌陷地面
+  for (const fg of fallingGrounds) {
+    if (fg.fallen) continue;
+    let offsetY = 0;
+    if (fg.triggered) offsetY = Math.sin(time * 0.8) * 2;
+    ctx.fillStyle = fg.triggered ? '#8a6a4a' : '#7a5a3a';
+    ctx.fillRect(fg.x, fg.y + offsetY, fg.w, fg.h);
+    ctx.fillStyle = '#553311';
+    ctx.fillRect(fg.x, fg.y + offsetY, fg.w, 6);
+    ctx.strokeStyle = 'rgba(0,0,0,0.5)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(fg.x + 15, fg.y + offsetY + 8);
+    ctx.lineTo(fg.x + 30, fg.y + offsetY + 25);
+    ctx.lineTo(fg.x + 20, fg.y + offsetY + 45);
+    ctx.moveTo(fg.x + fg.w - 20, fg.y + offsetY + 8);
+    ctx.lineTo(fg.x + fg.w - 35, fg.y + offsetY + 30);
+    ctx.stroke();
+  }
+
+  // 尖刺
+  for (const s of spikes) drawSpikes(s, '#cccccc');
+  for (const fs of fakeSpikes) drawSpikes(fs, '#cccccc');
+
+  // 移动尖刺
+  for (const ms of movingSpikes) {
+    ctx.save();
+    ctx.shadowColor = '#ff4444';
+    ctx.shadowBlur = 12;
+    drawSpikes(ms, '#ff8888');
+    ctx.restore();
+  }
+
+  // 跟踪尖刺（紫色光晕）
+  for (const hs of homingSpikes) {
+    ctx.save();
+    ctx.shadowColor = '#cc00ff';
+    ctx.shadowBlur = 14;
+    drawSpikes(hs, '#cc88ff');
+    ctx.restore();
+  }
+
+  // 加速区
+  for (const bz of boostZones) {
+    if (bz.active) continue;
+    ctx.fillStyle = '#ffff00';
+    ctx.fillRect(bz.x, bz.y, bz.w, bz.h);
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText('⚡', bz.x + bz.w / 2 - 6, bz.y - 4);
+  }
+
+  // 反向区
+  for (const rz of reverseZones) {
+    if (rz.active) continue;
+    ctx.fillStyle = '#00ffff';
+    ctx.fillRect(rz.x, rz.y, rz.w, rz.h);
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText('🔄', rz.x + rz.w / 2 - 6, rz.y - 4);
+  }
+
+  // 重力反转区
+  for (const gz of gravityFlipZones) {
+    if (gz.active) continue;
+    ctx.fillStyle = '#ff88ff';
+    ctx.fillRect(gz.x, gz.y, gz.w, gz.h);
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText('🙃', gz.x + gz.w / 2 - 6, gz.y - 4);
+  }
+
+  // 缩小骗局
+  for (const sz of shrinkZones) {
+    if (sz.active) continue;
+    ctx.fillStyle = '#88ff88';
+    ctx.fillRect(sz.x, sz.y, sz.w, sz.h);
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText('🔬', sz.x + sz.w / 2 - 6, sz.y - 4);
+  }
+
+  // 弹跳板
+  for (const bp of bouncePads) {
+    if (bp.active) continue;
+    ctx.fillStyle = '#ff9900';
+    ctx.fillRect(bp.x, bp.y, bp.w, bp.h);
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 12px Arial';
+    ctx.fillText('🚀', bp.x + bp.w / 2 - 6, bp.y - 4);
+  }
+
+  // 传送门
+  for (const tp of teleporters) {
+    if (tp.used) continue;
+    ctx.save();
+    ctx.shadowColor = '#00ffff';
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = '#00ccff';
+    ctx.beginPath();
+    ctx.ellipse(tp.x + tp.w / 2, tp.y + tp.h / 2, tp.w / 2, tp.h / 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // 爱心
+  for (const h of loveHearts) {
+    if (h.taken) continue;
+    const bounce = Math.sin(time * 0.05) * 6;
+    drawHeart(h.x, h.y + bounce, 18, '#ff66aa');
+  }
+
+  // 假爱心（稍微暗一点点，仔细看能看出来）
+  for (const h of fakeLoveHearts) {
+    if (h.taken) continue;
+    const bounce = Math.sin(time * 0.05 + 1) * 6;
+    drawHeart(h.x, h.y + bounce, 16, '#cc4488');
+  }
+
+  // 假终点
+  for (const fg of fakeGoals) {
+    if (fg.used) continue;
+    // 画一个和真终点一样的旗子
+    ctx.fillStyle = '#cccccc';
+    ctx.fillRect(fg.x + 40, GROUND_Y - 180, 6, 180);
+    ctx.fillStyle = '#ffcc00';
+    ctx.beginPath();
+    ctx.moveTo(fg.x + 46, GROUND_Y - 180);
+    ctx.lineTo(fg.x + 110, GROUND_Y - 160);
+    ctx.lineTo(fg.x + 46, GROUND_Y - 140);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#000';
+    ctx.font = 'bold 14px Arial';
+    ctx.fillText('终点', fg.x + 10, GROUND_Y - 190);
+  }
+
+  // 真终点
+  drawGoal(LEVEL_END, GROUND_Y);
+
+  // 玩家
+  drawPlayer();
+
+  ctx.restore();
+  ctx.restore();
+
+  // 恋爱陷阱全屏爱心
+  if (loveTrapTimer > 0) {
+    for (let i = 0; i < 14; i++) {
+      const lx = (i * 79 + time * 2) % W;
+      const ly = (i * 53 + time * 1.5) % H;
+      ctx.globalAlpha = 0.5;
+      drawHeart(lx, ly, 22, '#ff66aa');
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // 反向区效果
+  if (reverseTimer > 0) {
+    ctx.strokeStyle = 'rgba(0,255,255,' + (0.3 + Math.sin(time * 0.3) * 0.2) + ')';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
+  }
+
+  // 加速区效果
+  if (boostTimer > 0) {
+    ctx.strokeStyle = 'rgba(255,255,0,' + (0.3 + Math.sin(time * 0.5) * 0.2) + ')';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
+  }
+
+  // 重力反转效果
+  if (gravityFlipTimer > 0) {
+    ctx.strokeStyle = 'rgba(255,136,255,' + (0.3 + Math.sin(time * 0.4) * 0.2) + ')';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
+  }
+
+  // 缩小效果
+  if (shrinkTimer > 0) {
+    ctx.strokeStyle = 'rgba(136,255,136,' + (0.3 + Math.sin(time * 0.4) * 0.2) + ')';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, W - 8, H - 8);
+  }
+
+  // 受伤闪烁
+  if (player.invuln > 0 && Math.floor(time / 4) % 2 === 0) {
+    ctx.fillStyle = 'rgba(255,0,0,0.15)';
+    ctx.fillRect(0, 0, W, H);
+  }
+}
+
+function drawSpikes(s, color) {
+  const count = 3;
+  const step = s.w / count;
+  ctx.fillStyle = color;
+  for (let i = 0; i < count; i++) {
+    ctx.beginPath();
+    ctx.moveTo(s.x + i * step, s.y + s.h);
+    ctx.lineTo(s.x + i * step + step / 2, s.y);
+    ctx.lineTo(s.x + (i + 1) * step, s.y + s.h);
+    ctx.closePath();
+    ctx.fill();
+  }
+}
+
+function drawPlayer() {
+  const p = player;
+  if (p.invuln > 0 && Math.floor(time / 4) % 2 === 0) return;
+
+  const shrinking = shrinkTimer > 0;
+  const w = shrinking ? PLAYER_W * 0.6 : PLAYER_W;
+  const h = shrinking ? PLAYER_H * 0.6 : PLAYER_H;
+  const x = p.x + (PLAYER_W - w) / 2;
+  const y = p.y + (PLAYER_H - h);
+
+  ctx.fillStyle = '#4dff4d';
+  ctx.fillRect(x, y + 12 * (h / PLAYER_H), w, h - 12 * (h / PLAYER_H));
+
+  ctx.fillStyle = '#66ff66';
+  ctx.beginPath();
+  ctx.arc(x + w / 2, y + 12 * (h / PLAYER_H), 12 * (w / PLAYER_W), 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#222';
+  const eyeOff = p.facing > 0 ? 3 : -3;
+  const eyeR = 2.5 * (w / PLAYER_W);
+  ctx.beginPath();
+  ctx.arc(x + w / 2 + (eyeOff - 4) * (w / PLAYER_W), y + 10 * (h / PLAYER_H), eyeR, 0, Math.PI * 2);
+  ctx.arc(x + w / 2 + (eyeOff + 4) * (w / PLAYER_W), y + 10 * (h / PLAYER_H), eyeR, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (boostTimer > 0) {
+    ctx.fillStyle = 'rgba(255,200,0,0.7)';
+    if (p.facing > 0) {
+      ctx.fillRect(x - 12, y + 20, 12, 8);
+      ctx.fillRect(x - 20, y + 30, 16, 4);
+    } else {
+      ctx.fillRect(x + w, y + 20, 12, 8);
+      ctx.fillRect(x + w + 4, y + 30, 16, 4);
+    }
+  }
+}
+
+function drawHeart(cx, cy, size, color) {
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.translate(cx, cy);
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.3);
+  ctx.bezierCurveTo(-size, -size * 0.5, -size * 0.5, -size, 0, -size * 0.4);
+  ctx.bezierCurveTo(size * 0.5, -size, size, -size * 0.5, 0, size * 0.3);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawGoal(x, groundY) {
+  ctx.fillStyle = '#cccccc';
+  ctx.fillRect(x + 40, groundY - 180, 6, 180);
+  ctx.fillStyle = '#ffcc00';
+  ctx.beginPath();
+  ctx.moveTo(x + 46, groundY - 180);
+  ctx.lineTo(x + 110, groundY - 160);
+  ctx.lineTo(x + 46, groundY - 140);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#000';
+  ctx.font = 'bold 14px Arial';
+  ctx.fillText('终点', x + 10, groundY - 190);
+}
+
+document.getElementById('startBtn').addEventListener('click', () => {
+  startOverlay.classList.add('hidden');
+  resetGame();
+});
+
+document.getElementById('restartBtn').addEventListener('click', () => {
+  endOverlay.classList.add('hidden');
+  resetGame();
+});
+</script>
+</body>
+</html>

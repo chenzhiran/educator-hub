@@ -1,0 +1,1387 @@
+<!-- file: index.html -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>点老师逃跑大作战</title>
+<style>
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 50% 20%, #3a4a5e 0%, #1c2430 70%);
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    overflow: hidden;
+    user-select: none;
+    color: #fff;
+  }
+
+  h1 {
+    font-size: 22px;
+    margin: 12px 0 4px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    letter-spacing: 2px;
+  }
+
+  p.hint {
+    margin: 0 0 14px;
+    font-size: 14px;
+    color: #b7c6d8;
+  }
+
+  /* ================= 舞台 ================= */
+  #stage {
+    position: relative;
+    width: 340px;
+    height: 440px;
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.6), inset 0 0 60px rgba(0,0,0,0.5);
+    perspective: 800px;
+    background: #10161f;
+  }
+
+  /* 震动层 */
+  #shakeLayer {
+    position: absolute;
+    inset: 0;
+  }
+
+  /* 教室场景层 */
+  #classroom {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #1b2430 0%, #232f3d 40%, #1a222d 100%);
+  }
+
+  /* 远处的墙面 + 黑板 */
+  .back-wall {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%) perspective(400px) rotateX(4deg);
+    width: 300px;
+    height: 190px;
+    background: linear-gradient(160deg, #202b38 0%, #18212b 100%);
+    border-radius: 0 0 12px 12px;
+    box-shadow: inset 0 -20px 40px rgba(0,0,0,0.6);
+    overflow: hidden;
+  }
+
+  .blackboard {
+    position: absolute;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 220px;
+    height: 110px;
+    border-radius: 6px;
+    background: linear-gradient(160deg, #20342a 0%, #16261e 100%);
+    border: 5px solid #4d3b22;
+    box-shadow:
+      inset 0 0 30px rgba(0,0,0,0.8),
+      0 0 26px rgba(90, 200, 130, 0.22);
+  }
+  .blackboard::before {
+    content: "抓到你了……";
+    position: absolute;
+    top: 30px;
+    left: 20px;
+    color: rgba(140, 255, 180, 0.65);
+    font-family: "Comic Sans MS", cursive;
+    font-size: 24px;
+    transform: rotate(-2deg);
+    text-shadow: 0 0 8px rgba(140,255,180,0.6);
+    animation: flicker 2.4s infinite;
+  }
+  @keyframes flicker {
+    0%, 100% { opacity: 0.85; }
+    48% { opacity: 0.35; }
+    52% { opacity: 0.9; }
+  }
+
+  .lamp {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 6px;
+    border-radius: 3px;
+    background: #ffe9a8;
+    box-shadow: 0 0 30px 12px rgba(255,225,150,0.5);
+    animation: lampSwing 3s ease-in-out infinite;
+  }
+  @keyframes lampSwing {
+    0%, 100% { box-shadow: 0 0 30px 12px rgba(255,225,150,0.5); }
+    50% { box-shadow: 0 0 40px 6px rgba(255,225,150,0.3); }
+  }
+
+  /* 立体地板 */
+  .floor {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 260px;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        rgba(255,255,255,0.03) 0px,
+        rgba(255,255,255,0.03) 1px,
+        transparent 1px,
+        transparent 26px
+      ),
+      linear-gradient(180deg, #2a3646 0%, #131a23 100%);
+    clip-path: polygon(18% 0, 82% 0, 100% 100%, 0 100%);
+  }
+  .floor::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40%;
+    height: 100%;
+    background: linear-gradient(180deg, rgba(255,225,150,0.07) 0%, rgba(255,225,150,0) 80%);
+    clip-path: polygon(40% 0, 60% 0, 100% 100%, 0 100%);
+  }
+
+  /* 教室门 */
+  .door {
+    position: absolute;
+    top: 26px;
+    right: 14px;
+    width: 44px;
+    height: 84px;
+    border-radius: 4px 4px 0 0;
+    background: linear-gradient(180deg, #6b4a2d 0%, #4a311c 100%);
+    border: 2px solid #32200f;
+    box-shadow: 0 0 18px rgba(255,210,120,0.35);
+    z-index: 6;
+  }
+  .door::after {
+    content: "";
+    position: absolute;
+    top: 42px;
+    left: 6px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #ffd37a;
+    box-shadow: 0 0 6px #ffd37a;
+  }
+
+  /* 老师的影子 */
+  .shadow {
+    position: absolute;
+    bottom: 34px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 24px;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0.65) 0%, rgba(0,0,0,0) 72%);
+    z-index: 1;
+  }
+
+  /* 落地时的地面涟漪 */
+  .footRipple {
+    position: absolute;
+    left: 50%;
+    bottom: 26px;
+    width: 40px;
+    height: 16px;
+    margin-left: -20px;
+    border-radius: 50%;
+    border: 3px solid rgba(255, 230, 160, 0.75);
+    pointer-events: none;
+    z-index: 4;
+    animation: ripple 0.6s ease-out forwards;
+  }
+  @keyframes ripple {
+    0%   { opacity: 0.9; transform: scale(0.4); }
+    100% { opacity: 0; transform: scale(3.6); }
+  }
+
+  /* 尘土飞散 */
+  .dust {
+    position: absolute;
+    bottom: 30px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: rgba(210,200,180,0.7);
+    pointer-events: none;
+    z-index: 4;
+    animation: dustUp 0.7s ease-out forwards;
+  }
+  @keyframes dustUp {
+    0%   { opacity: 0.9; transform: translate(0, 0) scale(1); }
+    100% { opacity: 0; transform: translate(var(--dx), -18px) scale(0.4); }
+  }
+
+  /* 屏幕边缘白光闪一下 */
+  .impactFlash {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 60;
+    background: radial-gradient(ellipse at bottom center, rgba(255,235,180,0.55) 0%, rgba(255,235,180,0) 60%);
+    opacity: 0;
+  }
+  .impactFlash.flash {
+    animation: flashOut 0.35s ease-out;
+  }
+  @keyframes flashOut {
+    0%   { opacity: 1; }
+    100% { opacity: 0; }
+  }
+
+  /* 压迫感红光 */
+  .vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 40%, rgba(120,0,0,0.75) 100%);
+    opacity: 0;
+    transition: opacity 0.2s;
+    mix-blend-mode: multiply;
+  }
+
+  /* ================= 老师本体 ================= */
+  #teacher {
+    position: absolute;
+    left: 50%;
+    bottom: 36px;
+    width: 200px;
+    height: 330px;
+    margin-left: -100px;
+    cursor: pointer;
+    transition: transform 0.12s;
+    will-change: transform;
+    transform-origin: bottom center;
+    transform: scale(0.45);
+    z-index: 5;
+    filter: drop-shadow(0 0 12px rgba(0,0,0,0.7));
+  }
+
+  #teacher.hit {
+    animation: shake 0.3s;
+  }
+  @keyframes shake {
+    0%   { transform: var(--t, scale(0.45)) translateX(0) rotate(0deg); }
+    15%  { transform: var(--t, scale(0.45)) translateX(-13px) rotate(-8deg); }
+    30%  { transform: var(--t, scale(0.45)) translateX(13px) rotate(8deg); }
+    45%  { transform: var(--t, scale(0.45)) translateX(-10px) rotate(-6deg); }
+    60%  { transform: var(--t, scale(0.45)) translateX(10px) rotate(6deg); }
+    80%  { transform: var(--t, scale(0.45)) translateX(-4px) rotate(-2deg); }
+    100% { transform: var(--t, scale(0.45)) translateX(0) rotate(0deg); }
+  }
+
+  .eye::before { transition: background 0.2s; }
+  #teacher.scary .eye::before {
+    background: radial-gradient(circle at 35% 30%, #ff8080 0%, #a80000 100%);
+    box-shadow: 0 0 8px #ff2222;
+  }
+
+  /* ---------- 腿 / 鞋 ---------- */
+  .leg {
+    position: absolute;
+    bottom: 0;
+    width: 40px;
+    height: 96px;
+    background: linear-gradient(180deg, #2c3542 0%, #1a222b 100%);
+    border-radius: 6px;
+    z-index: 2;
+  }
+  .leg.left  { left: 52px; }
+  .leg.right { right: 52px; }
+  .leg::before {
+    content: "";
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 2px;
+    height: 70px;
+    background: rgba(255,255,255,0.08);
+  }
+  .shoe {
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 52px;
+    height: 20px;
+    background: linear-gradient(180deg, #1f1f1f 0%, #050505 100%);
+    border-radius: 14px 14px 8px 8px;
+    box-shadow: 0 3px 4px rgba(0,0,0,0.6);
+  }
+  .shoe::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 12px;
+    width: 26px;
+    height: 5px;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.12);
+  }
+
+  /* ---------- 西装 ---------- */
+  .suit {
+    position: absolute;
+    bottom: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 150px;
+    height: 160px;
+    border-radius: 24px 24px 10px 10px;
+    background: linear-gradient(160deg, #2a3542 0%, #1b232e 55%, #131a22 100%);
+    box-shadow: inset 0 0 16px rgba(0,0,0,0.6);
+    z-index: 4;
+  }
+  .lapel {
+    position: absolute;
+    top: 0;
+    width: 46px;
+    height: 92px;
+    background: linear-gradient(180deg, #232d38 0%, #161d25 100%);
+    z-index: 5;
+  }
+  .lapel.left  { left: 12px; clip-path: polygon(0 0, 100% 0, 62% 100%, 0 78%); }
+  .lapel.right { right: 12px; clip-path: polygon(0 0, 100% 0, 100% 78%, 38% 100%); }
+
+  .shirt {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 56px;
+    height: 96px;
+    background: linear-gradient(180deg, #d9e0e6 0%, #aab4bd 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 88%);
+    z-index: 6;
+  }
+  .tie {
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 78px;
+    background: linear-gradient(160deg, #a02318 0%, #5e110d 100%);
+    clip-path: polygon(50% 0, 100% 18%, 82% 100%, 18% 100%, 0 18%);
+    z-index: 7;
+  }
+  .tie::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 12px;
+    border-radius: 3px;
+    background: #7c150f;
+  }
+  .button {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #0c1014;
+    box-shadow: inset 0 1px 2px rgba(255,255,255,0.15);
+  }
+  .button.b1 { top: 118px; }
+  .button.b2 { top: 138px; }
+
+  .pocket {
+    position: absolute;
+    top: 44px;
+    left: 14px;
+    width: 26px;
+    height: 20px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 3px;
+    z-index: 8;
+  }
+  .pocket::after {
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: 8px;
+    width: 6px;
+    height: 22px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #c9a227 0%, #8f721a 100%);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+
+  /* ---------- 手臂 ---------- */
+  .arm {
+    position: absolute;
+    top: 96px;
+    width: 30px;
+    height: 112px;
+    background: linear-gradient(160deg, #2a3542 0%, #1b232e 100%);
+    border-radius: 16px;
+    z-index: 3;
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.5);
+  }
+  .arm.left  { left: 6px; transform: rotate(7deg); }
+  .arm.right { right: 6px; transform: rotate(-7deg); }
+  .cuff {
+    position: absolute;
+    bottom: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 26px;
+    height: 10px;
+    border-radius: 4px;
+    background: #c3ccd4;
+  }
+  .hand {
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 28px;
+    height: 30px;
+    border-radius: 48% 48% 44% 44%;
+    background: linear-gradient(145deg, #e8c6a8 0%, #c79b74 100%);
+    border: 1.5px solid #a37d58;
+    z-index: 9;
+  }
+  .hand::after {
+    content: "";
+    position: absolute;
+    bottom: 4px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 10px;
+    border-radius: 4px;
+    background: rgba(140,100,70,0.3);
+  }
+
+  /* ---------- 脖子 ---------- */
+  .neck {
+    position: absolute;
+    bottom: 232px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 26px;
+    background: #c79b74;
+    border-radius: 4px;
+    z-index: 3;
+  }
+
+  /* ---------- 头 ---------- */
+  .head {
+    position: absolute;
+    top: 6px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 116px;
+    height: 130px;
+    border-radius: 50% 50% 44% 44% / 56% 56% 44% 44%;
+    background: radial-gradient(circle at 34% 36%, #e3c3a6 0%, #c69a76 60%, #9c7352 100%);
+    border: 1.5px solid #8e6a4a;
+    transition: background 0.15s;
+    z-index: 10;
+    box-shadow: inset -10px -8px 22px rgba(0,0,0,0.45);
+  }
+  #teacher.hit .head {
+    background: radial-gradient(circle at 34% 36%, #ffb3a0 0%, #e0705e 60%, #b04a3a 100%);
+  }
+  .hair {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 122px;
+    height: 62px;
+    border-radius: 62px 62px 20px 20px;
+    background: linear-gradient(160deg, #241a11 0%, #0d0906 100%);
+    z-index: 12;
+  }
+  .hair::before {
+    content: "";
+    position: absolute;
+    top: 8px;
+    left: 30px;
+    width: 48px;
+    height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0));
+    transform: rotate(-6deg);
+  }
+  .hair::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 42px;
+    width: 3px;
+    height: 46px;
+    background: rgba(0,0,0,0.5);
+    transform: rotate(4deg);
+  }
+  .sideburn {
+    position: absolute;
+    top: 62px;
+    width: 10px;
+    height: 26px;
+    background: #0d0906;
+    border-radius: 4px;
+    z-index: 11;
+  }
+  .sideburn.left  { left: 2px; }
+  .sideburn.right { right: 2px; }
+
+  .ear {
+    position: absolute;
+    top: 62px;
+    width: 16px;
+    height: 24px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #c69a76 0%, #9c7352 100%);
+    border: 1.5px solid #8e6a4a;
+    z-index: 9;
+  }
+  .ear.left  { left: -7px; }
+  .ear.right { right: -7px; }
+
+  .brow {
+    position: absolute;
+    top: 40px;
+    width: 30px;
+    height: 8px;
+    border-radius: 6px;
+    background: #140e09;
+    transition: transform 0.12s;
+    z-index: 13;
+  }
+  .brow.left  { left: 18px; transform: rotate(12deg); }
+  .brow.right { right: 18px; transform: rotate(-12deg); }
+  #teacher.hit .brow.left  { transform: rotate(-16deg) translateY(-3px); }
+  #teacher.hit .brow.right { transform: rotate(16deg) translateY(-3px); }
+
+  .eye {
+    position: absolute;
+    top: 56px;
+    width: 22px;
+    height: 18px;
+    border-radius: 50%;
+    background: #f0e6dc;
+    overflow: hidden;
+    z-index: 14;
+    transition: transform 0.1s;
+  }
+  .eye.left  { left: 22px; }
+  .eye.right { right: 22px; }
+  .eye::before {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #4a3a2a 0%, #1a1410 100%);
+  }
+  .eye::after {
+    content: "";
+    position: absolute;
+    top: 4px;
+    left: 8px;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  #teacher.hit .eye { transform: scaleY(0.35); }
+
+  .glasses {
+    position: absolute;
+    top: 50px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 92px;
+    height: 30px;
+    display: flex;
+    justify-content: space-between;
+    z-index: 15;
+  }
+  .lens {
+    width: 34px;
+    height: 30px;
+    border: 2.5px solid #0d0d0d;
+    border-radius: 8px;
+    background: linear-gradient(135deg, rgba(140, 180, 220, 0.25) 0%, rgba(90, 130, 170, 0.1) 100%);
+    box-shadow: inset 0 0 6px rgba(255,255,255,0.4);
+  }
+  .glasses::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px;
+    height: 2.5px;
+    background: #0d0d0d;
+  }
+
+  .nose {
+    position: absolute;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 20px;
+    border-radius: 50% 50% 46% 46%;
+    background: linear-gradient(180deg, #d3a883 0%, #a87c58 100%);
+    z-index: 13;
+  }
+  .nose::after {
+    content: "";
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 8px;
+    height: 3px;
+    border-radius: 3px;
+    background: rgba(100,60,40,0.45);
+  }
+
+  .mouth {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 36px;
+    height: 12px;
+    border-bottom: 3px solid #7a2a1c;
+    border-radius: 0 0 36px 36px;
+    background: #e8ddd2;
+    overflow: hidden;
+    transition: height 0.1s, border-radius 0.1s;
+    z-index: 13;
+  }
+  #teacher.hit .mouth {
+    height: 24px;
+    border-radius: 40%;
+  }
+
+  /* ---------- 特效 ---------- */
+  .poke {
+    position: absolute;
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff6b5b;
+    pointer-events: none;
+    animation: floatUp 0.7s ease-out forwards;
+    z-index: 40;
+    text-shadow: 0 0 10px rgba(255,80,60,0.8), 0 2px 4px rgba(0,0,0,0.6);
+  }
+  @keyframes floatUp {
+    0%   { opacity: 1; transform: translate(-50%, 0) scale(0.6); }
+    100% { opacity: 0; transform: translate(-50%, -90px) scale(1.5); }
+  }
+
+  .handprint {
+    position: absolute;
+    width: 48px;
+    height: 58px;
+    pointer-events: none;
+    z-index: 35;
+    opacity: 0;
+    animation: printIn 0.25s ease-out forwards;
+    filter: blur(0.3px) drop-shadow(0 0 4px rgba(220,40,40,0.6));
+  }
+  @keyframes printIn {
+    0%   { opacity: 0; transform: scale(1.8) rotate(var(--rot, 0deg)); }
+    100% { opacity: 1; transform: scale(1) rotate(var(--rot, 0deg)); }
+  }
+  .handprint .palm {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 34px;
+    height: 32px;
+    border-radius: 46% 46% 40% 40%;
+    background: rgba(224, 44, 44, 0.85);
+  }
+  .handprint .finger {
+    position: absolute;
+    bottom: 28px;
+    width: 8px;
+    height: 26px;
+    border-radius: 6px 6px 3px 3px;
+    background: rgba(224, 44, 44, 0.85);
+  }
+  .handprint .finger:nth-child(2) { left: 3px;  height: 22px; transform: rotate(-10deg); }
+  .handprint .finger:nth-child(3) { left: 13px; height: 28px; }
+  .handprint .finger:nth-child(4) { left: 23px; height: 26px; }
+  .handprint .finger:nth-child(5) { left: 33px; height: 20px; transform: rotate(10deg); }
+
+  /* ================= 逃跑动画层 ================= */
+  #escapeScene {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    overflow: hidden;
+    display: none;
+    background: linear-gradient(180deg, #0a1626 0%, #123 45%, #1b2b3d 70%, #0d1722 100%);
+  }
+  #escapeScene.show { display: block; }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    background-image:
+      radial-gradient(1.5px 1.5px at 20% 15%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 70% 10%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 40% 25%, #fff 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 85% 22%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 15% 35%, #fff 50%, transparent 51%),
+      radial-gradient(1.2px 1.2px at 60% 32%, #fff 50%, transparent 51%),
+      radial-gradient(1px 1px at 90% 40%, #fff 50%, transparent 51%);
+    opacity: 0.85;
+    animation: twinkle 2s infinite alternate;
+  }
+  @keyframes twinkle { from { opacity: 0.5; } to { opacity: 1; } }
+
+  .moon {
+    position: absolute;
+    top: 26px;
+    right: 44px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fffbe6 0%, #ffe8a3 70%, #e6c96a 100%);
+    box-shadow: 0 0 30px 10px rgba(255,235,160,0.5);
+  }
+
+  .school {
+    position: absolute;
+    bottom: 60px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+    height: 190px;
+    z-index: 2;
+  }
+  .school-front {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 200px;
+    height: 170px;
+    background: linear-gradient(180deg, #3a4c62 0%, #25333f 100%);
+    border-radius: 4px 0 0 0;
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.5);
+  }
+  .school-side {
+    position: absolute;
+    left: 200px;
+    bottom: 0;
+    width: 60px;
+    height: 170px;
+    background: linear-gradient(180deg, #1d2733 0%, #101820 100%);
+    clip-path: polygon(0 0, 100% 22px, 100% 100%, 0 100%);
+  }
+  .school-roof {
+    position: absolute;
+    left: -6px;
+    top: 8px;
+    width: 212px;
+    height: 20px;
+    background: linear-gradient(180deg, #4a5f78 0%, #2b3946 100%);
+    border-radius: 3px;
+  }
+  .school-side-roof {
+    position: absolute;
+    left: 206px;
+    top: 8px;
+    width: 60px;
+    height: 20px;
+    background: linear-gradient(180deg, #2b3946 0%, #1a232d 100%);
+    clip-path: polygon(0 0, 100% 20px, 100% 0, 0 0);
+  }
+
+  .windows {
+    position: absolute;
+    left: 14px;
+    bottom: 20px;
+    width: 172px;
+    height: 118px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 10px 14px;
+  }
+  .win {
+    border-radius: 3px;
+    background: #0d141c;
+    box-shadow: inset 0 0 6px rgba(0,0,0,0.8);
+    transition: background 0.4s, box-shadow 0.4s;
+  }
+  .win.on {
+    background: linear-gradient(180deg, #ffe9a8 0%, #f5c860 100%);
+    box-shadow: 0 0 12px rgba(255,220,120,0.8), inset 0 0 6px rgba(255,255,255,0.5);
+  }
+
+  .entrance {
+    position: absolute;
+    left: 60px;
+    bottom: 0;
+    width: 34px;
+    height: 46px;
+    background: #12191f;
+    border-radius: 3px 3px 0 0;
+    border: 2px solid #0a0e12;
+    z-index: 3;
+  }
+  .entrance::after {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 4px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: #f5c860;
+    box-shadow: 0 0 6px #f5c860;
+  }
+
+  .ground {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    background: linear-gradient(180deg, #16202b 0%, #0a1017 100%);
+    z-index: 3;
+  }
+  .ground::after {
+    content: "";
+    position: absolute;
+    top: 30px;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: repeating-linear-gradient(90deg, #f5c860 0 24px, transparent 24px 48px);
+    opacity: 0.6;
+  }
+
+  .runner {
+    position: absolute;
+    left: 40px;
+    bottom: 54px;
+    width: 30px;
+    height: 52px;
+    z-index: 6;
+    animation: runAway 3s cubic-bezier(0.3, 0.1, 0.3, 1) forwards;
+  }
+  @keyframes runAway {
+    0%   { left: 40px;  bottom: 54px; transform: scale(1); }
+    10%  { bottom: 60px; }
+    20%  { bottom: 54px; }
+    30%  { bottom: 60px; }
+    40%  { bottom: 54px; }
+    50%  { left: 130px; bottom: 58px; transform: scale(0.85); }
+    70%  { left: 220px; bottom: 54px; transform: scale(0.65); }
+    100% { left: 320px; bottom: 52px; transform: scale(0.45); opacity: 0; }
+  }
+
+  .runner .r-head {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffdfc4;
+    border: 1px solid #d9a97f;
+  }
+  .runner .r-body {
+    position: absolute;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 16px;
+    height: 20px;
+    border-radius: 6px 6px 3px 3px;
+    background: linear-gradient(180deg, #f6d365 0%, #fda085 100%);
+  }
+  .runner .r-leg {
+    position: absolute;
+    top: 32px;
+    width: 5px;
+    height: 18px;
+    background: #2c3e50;
+    border-radius: 3px;
+    transform-origin: top center;
+  }
+  .runner .r-leg.l { left: 8px; animation: legMove 0.28s infinite alternate; }
+  .runner .r-leg.r { left: 16px; animation: legMove 0.28s infinite alternate-reverse; }
+  @keyframes legMove {
+    from { transform: rotate(-32deg); }
+    to   { transform: rotate(32deg); }
+  }
+
+  .escapeText {
+    position: absolute;
+    top: 44%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 34px;
+    font-weight: bold;
+    color: #ffe9a8;
+    text-shadow: 0 0 20px rgba(255,220,120,0.9), 0 4px 10px rgba(0,0,0,0.7);
+    letter-spacing: 4px;
+    z-index: 10;
+    animation: popIn 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+    white-space: nowrap;
+  }
+  @keyframes popIn {
+    0%   { opacity: 0; transform: translate(-50%, -40%) scale(0.3); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  }
+
+  /* ================= HUD ================= */
+  .hud {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  #score {
+    font-size: 17px;
+    color: #eaf1f8;
+    background: rgba(255,255,255,0.08);
+    padding: 8px 20px;
+    border-radius: 20px;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.3);
+    border: 1px solid rgba(255,255,255,0.12);
+  }
+  .bar {
+    width: 300px;
+    height: 16px;
+    border-radius: 10px;
+    background: rgba(255,255,255,0.12);
+    overflow: hidden;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 10px;
+    background: linear-gradient(90deg, #f6d365 0%, #fda085 100%);
+    transition: width 0.15s;
+    box-shadow: 0 0 10px rgba(253,160,133,0.7);
+  }
+
+  /* ================= 结束遮罩 ================= */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    background: rgba(8, 12, 20, 0.9);
+    color: #fff;
+    z-index: 100;
+    text-align: center;
+    padding: 20px;
+    animation: fadeIn 0.4s ease;
+  }
+  .overlay.show { display: flex; }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .overlay .big { font-size: 34px; font-weight: bold; }
+  .overlay .big.dead { color: #ff6b5b; text-shadow: 0 0 14px rgba(255,80,60,0.7); }
+  .overlay .small { font-size: 15px; line-height: 1.6; opacity: 0.85; }
+  .overlay button {
+    margin-top: 6px;
+    padding: 10px 28px;
+    font-size: 17px;
+    border: none;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+    color: #5a3410;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+  }
+  .overlay button:active { transform: scale(0.96); }
+</style>
+</head>
+<body>
+  <h1>点老师逃跑大作战</h1>
+  <p class="hint">老师慢慢逼近，每走一步地面都在震！点够 100 下逃出教学楼 🏃💨</p>
+
+  <div id="stage">
+    <div id="shakeLayer">
+      <div id="classroom">
+        <div class="back-wall">
+          <div class="blackboard"></div>
+        </div>
+        <div class="lamp"></div>
+        <div class="door"></div>
+        <div class="floor"></div>
+
+        <div class="shadow"></div>
+
+        <!-- 老师 -->
+        <div id="teacher">
+          <div class="leg left"><div class="shoe"></div></div>
+          <div class="leg right"><div class="shoe"></div></div>
+          <div class="neck"></div>
+
+          <div class="suit">
+            <div class="shirt"></div>
+            <div class="lapel left"></div>
+            <div class="lapel right"></div>
+            <div class="tie"></div>
+            <div class="button b1"></div>
+            <div class="button b2"></div>
+            <div class="pocket"></div>
+          </div>
+
+          <div class="arm left">
+            <div class="cuff"></div>
+            <div class="hand"></div>
+          </div>
+          <div class="arm right">
+            <div class="cuff"></div>
+            <div class="hand"></div>
+          </div>
+
+          <div class="head">
+            <div class="hair"></div>
+            <div class="sideburn left"></div>
+            <div class="sideburn right"></div>
+            <div class="ear left"></div>
+            <div class="ear right"></div>
+            <div class="brow left"></div>
+            <div class="brow right"></div>
+            <div class="eye left"></div>
+            <div class="eye right"></div>
+            <div class="glasses">
+              <div class="lens"></div>
+              <div class="lens"></div>
+            </div>
+            <div class="nose"></div>
+            <div class="mouth"></div>
+          </div>
+        </div>
+
+        <div class="vignette" id="vignette"></div>
+        <div class="impactFlash" id="impactFlash"></div>
+      </div>
+    </div>
+
+    <!-- 逃跑成功动画层 -->
+    <div id="escapeScene">
+      <div class="stars"></div>
+      <div class="moon"></div>
+
+      <div class="school">
+        <div class="school-side-roof"></div>
+        <div class="school-roof"></div>
+        <div class="school-side"></div>
+        <div class="school-front">
+          <div class="windows" id="windows">
+            <div class="win"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+            <div class="win"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+            <div class="win"></div><div class="win"></div><div class="win"></div><div class="win"></div>
+          </div>
+          <div class="entrance"></div>
+        </div>
+      </div>
+
+      <div class="ground"></div>
+
+      <div class="runner">
+        <div class="r-head"></div>
+        <div class="r-body"></div>
+        <div class="r-leg l"></div>
+        <div class="r-leg r"></div>
+      </div>
+
+      <div class="escapeText">逃出来啦！</div>
+    </div>
+
+    <!-- 结束遮罩 -->
+    <div id="overlay" class="overlay">
+      <div class="big dead" id="overTitle">被抓住了！</div>
+      <div class="small" id="overText"></div>
+      <button id="restartBtn">再来一次</button>
+    </div>
+  </div>
+
+  <div class="hud">
+    <div id="score">已点：0 / 100</div>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+  </div>
+
+<script>
+  const teacher = document.getElementById('teacher');
+  const stage = document.getElementById('stage');
+  const shakeLayer = document.getElementById('shakeLayer');
+  const escapeScene = document.getElementById('escapeScene');
+  const overlay = document.getElementById('overlay');
+  const overTitle = document.getElementById('overTitle');
+  const overText = document.getElementById('overText');
+  const restartBtn = document.getElementById('restartBtn');
+  const scoreEl = document.getElementById('score');
+  const barFill = document.getElementById('barFill');
+  const vignette = document.getElementById('vignette');
+  const shadowEl = document.querySelector('.shadow');
+  const impactFlash = document.getElementById('impactFlash');
+
+  // ===== 游戏参数（老师走得慢一些）=====
+  const GOAL = 100;
+  const START_SCALE = 0.45;
+  const END_SCALE = 1.9;
+  const BASE_TICK = 520;      // 一开始每走一步要等 520 毫秒（比之前慢）
+  const MIN_STEP = 320;       // 就算很近，最快也要 320 毫秒一步
+
+  let hits = 0;
+  let progress = 0;
+  let running = false;
+  let timer = null;
+  let bobPhase = 0;
+
+  // ---- 渲染 ----
+  function render() {
+    const e = progress * progress;
+    const scale = START_SCALE + (END_SCALE - START_SCALE) * e;
+    bobPhase += 0.35 + progress * 0.5;
+    const bob = Math.sin(bobPhase) * (2 + progress * 5);
+    const sway = Math.sin(bobPhase * 0.5) * (progress * 4);
+
+    teacher.style.transform =
+      `scale(${scale}) translate(${sway}px, ${bob}px)`;
+    teacher.style.setProperty('--t', `scale(${scale})`);
+
+    vignette.style.opacity = String(Math.min(1, progress * 1.2));
+    shadowEl.style.width = (120 + 200 * progress) + 'px';
+    shadowEl.style.opacity = String(0.5 + progress * 0.5);
+
+    if (progress > 0.55) teacher.classList.add('scary');
+    else teacher.classList.remove('scary');
+  }
+
+  // ---- 走一步 ----
+  function step() {
+    if (!running) return;
+
+    // 越靠近稍快一点，但整体放慢
+    const curDelay = BASE_TICK - (BASE_TICK - MIN_STEP) * progress;
+    timer = setTimeout(step, curDelay);
+
+    // 每步前进量也变小，整体更从容
+    const advance = 0.015 + progress * 0.04;
+    progress = Math.min(1, progress + advance);
+
+    groundShake();
+    render();
+
+    if (progress >= 1) {
+      gameOver(false);
+    }
+  }
+
+  // ---- 地面震动 ----
+  function groundShake() {
+    const amp = 2 + progress * 14;
+
+    const frames = [];
+    const steps = 5;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const decay = 1 - t;
+      const dx = (Math.random() * 2 - 1) * amp * decay;
+      const dy = (Math.random() * 2 - 1) * amp * 0.6 * decay;
+      frames.push({ transform: `translate(${dx}px, ${dy}px)` });
+    }
+    frames.push({ transform: 'translate(0, 0)' });
+
+    shakeLayer.animate(frames, {
+      duration: 220,
+      easing: 'ease-out'
+    });
+
+    const ripple = document.createElement('div');
+    ripple.className = 'footRipple';
+    ripple.style.borderWidth = (2 + progress * 3) + 'px';
+    stage.appendChild(ripple);
+    setTimeout(() => ripple.remove(), 650);
+
+    const dustCount = 2 + Math.floor(progress * 5);
+    for (let i = 0; i < dustCount; i++) {
+      const dust = document.createElement('div');
+      dust.className = 'dust';
+      const startX = 170 + (Math.random() * 60 - 30);
+      dust.style.left = startX + 'px';
+      dust.style.setProperty('--dx', ((Math.random() * 2 - 1) * (10 + progress * 30)) + 'px');
+      stage.appendChild(dust);
+      setTimeout(() => dust.remove(), 750);
+    }
+
+    impactFlash.style.opacity = String(0.2 + progress * 0.8);
+    impactFlash.classList.remove('flash');
+    void impactFlash.offsetWidth;
+    impactFlash.classList.add('flash');
+  }
+
+  // ---- 点击老师 ----
+  function hitTeacher(e) {
+    e.preventDefault();
+    if (!running) return;
+
+    const rect = stage.getBoundingClientRect();
+    const x = (e.changedTouches ? e.changedTouches[0].clientX : e.clientX) - rect.left;
+    const y = (e.changedTouches ? e.changedTouches[0].clientY : e.clientY) - rect.top;
+
+    teacher.classList.remove('hit');
+    void teacher.offsetWidth;
+    teacher.classList.add('hit');
+    setTimeout(() => teacher.classList.remove('hit'), 320);
+
+    spawnPoke(x, y);
+    spawnHandprint(x, y);
+
+    hits++;
+    const pct = Math.min(100, Math.floor((hits / GOAL) * 100));
+    scoreEl.textContent = `已点：${hits} / ${GOAL}`;
+    barFill.style.width = pct + '%';
+
+    if (hits >= GOAL) gameOver(true);
+  }
+
+  function spawnPoke(x, y) {
+    const poke = document.createElement('div');
+    poke.className = 'poke';
+    const words = ['啪!', '哎哟!', '咚!', '哇!', '好痛!'];
+    poke.textContent = words[Math.floor(Math.random() * words.length)];
+    poke.style.left = x + 'px';
+    poke.style.top = y + 'px';
+    stage.appendChild(poke);
+    setTimeout(() => poke.remove(), 700);
+  }
+
+  function spawnHandprint(x, y) {
+    const print = document.createElement('div');
+    print.className = 'handprint';
+    print.style.left = (x - 24) + 'px';
+    print.style.top = (y - 29) + 'px';
+    print.style.setProperty('--rot', (Math.random() * 40 - 20).toFixed(1) + 'deg');
+    print.innerHTML =
+      '<div class="palm"></div>' +
+      '<div class="finger"></div><div class="finger"></div>' +
+      '<div class="finger"></div><div class="finger"></div>';
+    stage.appendChild(print);
+    const prints = stage.querySelectorAll('.handprint');
+    if (prints.length > 12) prints[0].remove();
+  }
+
+  // ---- 逃跑动画 ----
+  function playEscape() {
+    escapeScene.classList.add('show');
+
+    const wins = document.querySelectorAll('#windows .win');
+    wins.forEach((w, i) => {
+      setTimeout(() => w.classList.add('on'), 120 * i);
+    });
+
+    setTimeout(() => {
+      overTitle.textContent = '你逃出来啦！🎉';
+      overTitle.classList.remove('dead');
+      overText.textContent = `你点了 ${hits} 下，趁老师发懵冲出了教学楼，跑进夜色里！`;
+      overlay.classList.add('show');
+    }, 3200);
+  }
+
+  // ---- 游戏结束 ----
+  function gameOver(win) {
+    if (!running) return;
+    running = false;
+    clearTimeout(timer);
+
+    if (win) {
+      overTitle.classList.remove('dead');
+      playEscape();
+    } else {
+      overTitle.textContent = '被抓住了！😱';
+      overTitle.classList.add('dead');
+      overText.textContent = `你只点了 ${hits} 下就被老师一把揪住……再快一点！`;
+      overlay.classList.add('show');
+    }
+  }
+
+  // ---- 开始 / 重开 ----
+  function startGame() {
+    hits = 0;
+    progress = 0;
+    bobPhase = 0;
+    running = true;
+
+    overlay.classList.remove('show');
+    escapeScene.classList.remove('show');
+    document.querySelectorAll('#windows .win').forEach(w => w.classList.remove('on'));
+    document.querySelectorAll('.handprint, .footRipple, .dust').forEach(p => p.remove());
+
+    barFill.style.width = '0%';
+    scoreEl.textContent = `已点：0 / ${GOAL}`;
+
+    teacher.classList.remove('scary');
+
+    render();
+    clearTimeout(timer);
+
+    timer = setTimeout(step, 700);
+  }
+
+  // ---- 事件 ----
+  teacher.addEventListener('click', (e) => {
+    if (!running && !overlay.classList.contains('show') && !escapeScene.classList.contains('show')) {
+      startGame();
+      return;
+    }
+    hitTeacher(e);
+  });
+  teacher.addEventListener('touchstart', (e) => {
+    if (!running && !overlay.classList.contains('show') && !escapeScene.classList.contains('show')) {
+      e.preventDefault();
+      startGame();
+      return;
+    }
+    hitTeacher(e);
+  }, { passive: false });
+
+  restartBtn.addEventListener('click', startGame);
+
+  render();
+</script>
+</body>
+</html>
