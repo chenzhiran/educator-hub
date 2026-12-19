@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USACO 铜级 Python 基础知识 · 小学生也能看懂</title>
+<style>
+:root{
+  --brand:#705cf6; --brand-dark:#5b4be8; --brand-warm:#8b7cff;
+  --brand-soft:rgba(112,92,246,0.10);
+  --bg:#ffffff; --text:#111827; --muted:#667085; --border:#e8eaf2;
+  --surface-soft:#f7f6ff; --code-bg:#0f172a; --code-text:#e2e8f0;
+  --ok:#16a34a; --warn:#d97706; --danger:#dc2626; --bronze:#b45309;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;color:var(--text);background:radial-gradient(1000px 520px at 78% -4%,rgba(112,92,246,.09),transparent 66%),var(--bg);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.85;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+.wrap{width:min(1120px,calc(100% - 40px));margin:0 auto;}
+
+.site-header{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--border);background:rgba(255,255,255,.92);backdrop-filter:saturate(140%) blur(10px);box-shadow:0 4px 20px rgba(17,24,39,.05);}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;}
+.brand{display:inline-flex;align-items:center;gap:11px;font-weight:900;font-size:18px;white-space:nowrap;}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand-warm));color:#fff;display:grid;place-items:center;font-weight:900;font-size:16px;box-shadow:0 8px 18px rgba(112,92,246,.30);}
+.brand .sub{font-size:12px;color:var(--muted);font-weight:600;display:block;line-height:1.1;}
+.nav{display:flex;gap:4px;flex-wrap:wrap;}
+.nav a{padding:8px 14px;border-radius:9px;font-size:14.5px;font-weight:700;color:var(--text);transition:.16s;}
+.nav a:hover{background:var(--brand-soft);color:var(--brand-dark);}
+.nav a.on{background:var(--brand);color:#fff;box-shadow:0 8px 18px rgba(112,92,246,.28);}
+.langbar{display:flex;align-items:center;gap:6px;padding:7px 0 10px;flex-wrap:wrap;border-top:1px solid var(--border);}
+.lang-label{font-size:13px;font-weight:800;color:var(--muted);margin-right:2px;}
+.lbtn{padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--text);border:1px solid var(--border);background:#fff;transition:.15s;}
+.lbtn:hover{border-color:var(--brand);color:var(--brand-dark);}
+.lbtn.on{background:var(--bronze);color:#fff;border-color:var(--bronze);}
+.lang-sep{width:1px;height:16px;background:var(--border);margin:0 6px;}
+
+.page-head{padding:40px 0 6px;}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:700;font-size:13px;}
+h1{font-size:clamp(28px,3.6vw,42px);font-weight:900;margin:16px 0 10px;letter-spacing:-.5px;line-height:1.3;}
+h1 .accent{color:var(--bronze);}
+.page-head .lead{color:var(--muted);font-size:16.5px;max-width:800px;margin:0;}
+
+.map-section{padding:28px 0 8px;}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;}
+.sec-head h2{font-size:22px;font-weight:900;margin:0;}
+.sec-head .en{color:var(--muted);font-size:13px;font-weight:600;}
+.map{display:flex;flex-wrap:wrap;gap:8px;}
+.map a{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:#fff;font-size:13.5px;font-weight:700;color:var(--text);transition:.15s;}
+.map a:hover{border-color:var(--bronze);color:var(--bronze);background:#fef3c7;}
+.map a .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bronze);color:#fff;font-size:12px;font-weight:800;}
+
+.lesson{background:#fff;border:1px solid var(--border);border-radius:20px;padding:28px 30px;margin:20px 0;box-shadow:0 12px 30px rgba(17,24,39,.05);scroll-margin-top:120px;}
+.lesson-head{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:12px;}
+.lesson-num{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;background:var(--bronze);flex:none;}
+.lesson-head h2{margin:0;font-size:21px;font-weight:900;line-height:1.3;}
+.lesson-head h2 .en{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px;}
+.lesson > p{color:#374151;font-size:15.5px;margin:6px 0 14px;}
+.hl{color:var(--bronze);font-weight:800;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+@media(max-width:860px){.grid2{grid-template-columns:1fr;}}
+
+.code{position:relative;background:var(--code-bg);border-radius:14px;overflow:hidden;font-size:13.5px;margin:12px 0;}
+.code .bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#0b1224;border-bottom:1px solid #1e293b;}
+.code .bar i{width:11px;height:11px;border-radius:50%;display:block;}
+.code .bar span{color:#64748b;font-size:12px;margin-left:6px;font-weight:700;}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;color:var(--code-text);font-family:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;line-height:1.7;tab-size:2;}
+.code code{font-family:inherit;white-space:pre;}
+.copy{position:absolute;top:8px;right:12px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid #334155;border-radius:7px;padding:3px 10px;font-size:12px;cursor:pointer;font-weight:700;}
+.copy:hover{background:rgba(255,255,255,.16);color:#fff;}
+.c{color:#7dd3fc;} .s{color:#fbbf24;} .cm{color:#64748b;font-style:italic;} .fn{color:#c4b5fd;}
+
+.callout{border-radius:14px;padding:15px 18px;border:1px solid;font-size:14.5px;margin:14px 0;}
+.callout b{display:block;margin-bottom:3px;}
+.callout.fun{background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
+.callout.fun b{color:#15803d;}
+.callout.pit{background:#fef2f2;border-color:#fecaca;color:#991b1b;}
+.callout.pit b{color:#b91c1c;}
+.callout.tip{background:var(--brand-soft);border-color:#ddd6ff;color:#3b2f8f;}
+.callout.tip b{color:var(--brand-dark);}
+.callout.warn{background:#fff8eb;border-color:#f6d7a1;color:#7a4d0b;}
+.callout.warn b{color:#b45309;}
+
+.word-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;font-size:14px;margin:14px 0;}
+.word-table th,.word-table td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}
+.word-table th{background:var(--surface-soft);font-weight:800;white-space:nowrap;}
+.word-table tr:last-child td{border-bottom:none;}
+.word-table code{background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:5px;font-size:13px;font-family:Consolas,"Courier New",monospace;}
+
+.fig{border:1px dashed var(--border);border-radius:16px;padding:16px;margin:14px 0;background:#fbfbfe;text-align:center;}
+.fig svg{max-width:100%;height:auto;}
+.fig .cap{color:var(--muted);font-size:13px;margin-top:10px;}
+.example{border-left:4px solid var(--bronze);background:#fef3c7;border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0;font-size:14.5px;}
+.example b{color:#92400e;}
+.line-explain{background:var(--surface-soft);border-radius:14px;padding:16px 18px;margin:14px 0;}
+.line-explain h4{margin:0 0 10px;font-size:15px;font-weight:800;color:var(--brand-dark);}
+.line-explain ol{margin:0;padding-left:20px;color:#374151;font-size:14.5px;}
+.line-explain li{margin:8px 0;}
+.line-explain code{background:#fff;color:#b45309;padding:1px 6px;border-radius:5px;font-size:13px;font-family:Consolas,"Courier New",monospace;font-weight:700;}
+
+.tpl-section{padding:6px 0 4px;}
+.tpl-section .sec-head{margin-top:34px;}
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:860px){.tpl-grid{grid-template-columns:1fr;}}
+.tpl{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px 6px;box-shadow:0 8px 22px rgba(17,24,39,.04);display:flex;flex-direction:column;}
+.tpl-head{display:flex;align-items:center;gap:10px;margin-bottom:2px;}
+.tpl-num{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:var(--bronze);}
+.tpl-head h3{margin:0;font-size:16px;font-weight:800;}
+.tpl-tag{margin-left:auto;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-soft);color:var(--brand-dark);white-space:nowrap;}
+.tpl-desc{margin:0 0 6px;color:var(--muted);font-size:13.5px;}
+.tpl .code{margin:6px 0 12px;font-size:12.5px;}
+.tpl-explain{margin:2px 0 14px;font-size:13px;color:#374151;background:#fbfbfe;border-left:3px solid var(--bronze);padding:8px 12px;border-radius:0 8px 8px 0;line-height:1.75;}
+.tpl-explain b{color:#92400e;}
+
+footer{border-top:1px solid var(--border);margin-top:50px;padding:30px 0;color:var(--muted);font-size:13.5px;}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.to-top{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;background:var(--bronze);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 12px 26px rgba(180,83,9,.35);opacity:0;pointer-events:none;transition:.2s;z-index:60;}
+.to-top.show{opacity:1;pointer-events:auto;}
+@media(max-width:860px){.header-inner{flex-wrap:wrap;}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="logo">U</span><span>USACO 备考营<span class="sub">2026–2027 · AI 辅助备考</span></span></a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="plan.html">备考计划</a>
+      <a href="ai-method.html">AI 辅助备考</a>
+      <a href="problems.html">真题精讲</a>
+    </nav>
+  </div>
+  <div class="wrap langbar">
+    <span class="lang-label">铜级：</span>
+    <a class="lbtn" href="bronze-java.html">Java</a>
+    <a class="lbtn on" href="bronze-python.html">Python</a>
+    <a class="lbtn" href="bronze-cpp.html">C++</a>
+    <span class="lang-sep"></span>
+    <span class="lang-label">银级：</span>
+    <a class="lbtn" href="silver-java.html">Java</a>
+    <a class="lbtn" href="silver-python.html">Python</a>
+    <a class="lbtn" href="silver-cpp.html">C++</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="page-head">
+    <span class="kicker">🥉 铜级 Bronze · Python 版 · 零基础起步</span>
+    <h1>Python 基础知识，<span class="accent">小学生也能看懂</span></h1>
+    <p class="lead">这一页用 Python 把 USACO 铜级要用的知识拆成 10 节小课。每一节都从生活里的小比方讲起，每个新词都解释清楚，最后再用一道真正的 USACO 真题，把学到的所有东西串成一个完整程序。Python 最大的优点是语法简单、整数不会溢出，特别适合入门。</p>
+  </div>
+
+  <section class="map-section">
+    <div class="sec-head"><h2>目录</h2><span class="en">点一下，跳到那一课</span></div>
+    <div class="map">
+      <a href="#l0"><span class="n">0</span>什么是程序</a>
+      <a href="#l1"><span class="n">1</span>第一个程序</a>
+      <a href="#l2"><span class="n">2</span>变量</a>
+      <a href="#l3"><span class="n">3</span>输入输出</a>
+      <a href="#l4"><span class="n">4</span>算术运算</a>
+      <a href="#l5"><span class="n">5</span>判断</a>
+      <a href="#l6"><span class="n">6</span>循环</a>
+      <a href="#l7"><span class="n">7</span>列表(数组)</a>
+      <a href="#l8"><span class="n">8</span>字符串</a>
+      <a href="#l9"><span class="n">9</span>函数(方法)</a>
+      <a href="#l10"><span class="n">10</span>真题实战</a>
+      <a href="#tpl"><span class="n">★</span>模板速查</a>
+      <a href="#while"><span class="n">★</span>while 应用</a>
+    </div>
+  </section>
+
+  <!-- 第 0 课 -->
+  <section class="lesson" id="l0">
+    <div class="lesson-head"><span class="lesson-num">0</span><h2>什么是程序？让电脑听你的话<span class="en">What is a program?</span></h2></div>
+    <p>先不急着写代码。我们先弄明白一件事：<span class="hl">程序</span>到底是什么。</p>
+    <div class="callout fun"><b>打个比方：机器人</b>电脑就像一个特别听话、算得特别快的机器人。它不会自己思考，只会照着你的指令一步一步做。你写下来交给它的那份"指令清单"，就叫<span class="hl">程序</span>。</div>
+    <p>机器人只听得懂一种很死板的语言，所以我们发明了一种介于人话和机器话之间的语言——<span class="hl">编程语言</span>。Python 就是其中一种，也是 USACO 官方允许用的三种语言之一（另外两种是 C++ 和 Java）。</p>
+    <p>几个你会反复看到的新词，先在这里认识一下：</p>
+    <table class="word-table">
+      <thead><tr><th>新词</th><th>它是什么意思</th></tr></thead>
+      <tbody>
+        <tr><td><code>程序</code></td><td>交给电脑的一份指令清单，电脑照着一步步做。</td></tr>
+        <tr><td><code>代码</code></td><td>程序里一行一行的文字，就是"指令"本身。</td></tr>
+        <tr><td><code>编程</code></td><td>写程序这件事。</td></tr>
+        <tr><td><code>语句</code></td><td>一条完整的指令，就像作文里的"一句话"。</td></tr>
+        <tr><td><code>运行</code></td><td>让电脑真的去执行你的程序。</td></tr>
+        <tr><td><code>缩进</code></td><td>Python 里用"每行开头的空格"来表示哪些代码属于同一段，非常看重对齐。</td></tr>
+      </tbody>
+    </table>
+    <div class="callout tip"><b>记住一句话</b>编程就是"把你想让电脑做的事，用电脑听得懂的话，一条一条写清楚"。写得越清楚，电脑做得越对。</div>
+  </section>
+
+  <!-- 第 1 课 -->
+  <section class="lesson" id="l1">
+    <div class="lesson-head"><span class="lesson-num">1</span><h2>第一个程序：让电脑说"你好"<span class="en">Your First Program</span></h2></div>
+    <p>下面这段代码，是几乎所有 Python 初学者写的第一段程序。它做的事只有一件：在屏幕上打印出 <code>Hello USACO!</code> 这行字。Python 的语法特别简洁，一行就够。</p>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>第一个程序</span></div><pre><code><span class="cm"># 第一个程序：打印一句话</span>
+<span class="fn">print</span>(<span class="s">"Hello USACO!"</span>)</code></pre></div>
+    <div class="line-explain">
+      <h4>逐词讲解</h4>
+      <ol>
+        <li>开头 <code>#</code> 是<b>注释</b>：电脑会完全忽略它，它是写给人看的说明文字。</li>
+        <li><code>print</code> 是一个<b>函数</b>（一个已经准备好的工具），它的作用是"把东西打印到屏幕上"。</li>
+        <li>括号里的 <code>"Hello USACO!"</code> 就是要打印的文字，一对引号 <code>" "</code> 表示"这是一串文字，别当数字算"。</li>
+      </ol>
+    </div>
+    <div class="callout tip"><b>Python 的省心之处</b>其他语言（如 Java、C++）写第一个程序要写很多"骨架"（类、main 函数），而 Python 一行 <code>print</code> 就能跑起来，特别适合初学者入门。</div>
+  </section>
+
+  <!-- 第 2 课 -->
+  <section class="lesson" id="l2">
+    <div class="lesson-head"><span class="lesson-num">2</span><h2>变量：给数据起个名字<span class="en">Variables</span></h2></div>
+    <p>程序里经常要"记住"一些数字和文字，比如奶牛的个数、一场比赛的分数。我们用一个<span class="hl">变量</span>来存它们。</p>
+    <div class="callout fun"><b>打个比方：贴了标签的盒子</b>变量就是一个<b>贴了标签的小盒子</b>，标签是它的名字，盒子里放的是数据。比如一个盒子叫 <code>n</code>，里面放数字 <code>5</code>，以后只要喊 <code>n</code>，电脑就知道是 <code>5</code>。</div>
+    <div class="fig">
+      <svg viewBox="0 0 560 120" width="560" role="img" aria-label="变量盒子示意">
+        <rect x="200" y="40" width="160" height="60" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+        <text x="280" y="68" text-anchor="middle" font-size="22" font-weight="900" fill="#92400e">5</text>
+        <text x="280" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="#b45309">n</text>
+        <text x="400" y="72" font-size="14" fill="#667085">盒子名 = 标签</text>
+        <text x="400" y="95" font-size="14" fill="#667085">盒子里 = 数据</text>
+      </svg>
+      <div class="cap">图：变量 n 是一个盒子，里面装着数字 5</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>创建变量</span></div><pre><code>n = <span class="s">5</span>          <span class="cm"># 造一个变量 n，装 5（Python 不用写类型）</span>
+m = <span class="s">10</span>          <span class="cm"># 再造一个 m</span>
+n = n + <span class="s">1</span>      <span class="cm"># 把 n 加 1 再放回 n（n 变成 6）</span>
+pi = <span class="s">3.14</span>       <span class="cm"># 小数</span>
+ok = <span class="c">True</span>       <span class="cm"># 布尔：真</span>
+c = <span class="s">'A'</span>         <span class="cm"># 一个字符</span>
+big = <span class="s">100000</span> * <span class="s">100000</span>   <span class="cm"># 100 亿，Python 的整数可以无限大，不会溢出！</span></code></pre></div>
+    <div class="line-explain">
+      <h4>逐句讲解</h4>
+      <ol>
+        <li>Python 里"造变量"不需要写类型，直接 <code>名字 = 值</code> 就行，电脑会自动判断类型。</li>
+        <li><code>n = n + 1</code>：这里的 <code>=</code> 是"赋值"，意思是"把右边算出来的结果放进左边盒子"，不是数学里的"等于"。</li>
+        <li>常见类型：<b>整数</b> int（如 5）、<b>小数</b> float（如 3.14）、<b>布尔</b> bool（True/False）、<b>字符串</b> str（如 'A'、"usaco"）。</li>
+      </ol>
+    </div>
+    <div class="callout warn"><b>Python 的一大优点</b>整数 <code>int</code> 在 Python 里可以无限大（比如 100 亿、100 的 100 次方都不会溢出），这是 Java、C++ 都没有的方便。不过计算非常非常大的数时会变慢，铜级题目完全够用。</div>
+  </section>
+
+  <!-- 第 3 课 -->
+  <section class="lesson" id="l3">
+    <div class="lesson-head"><span class="lesson-num">3</span><h2>输入和输出：让电脑和你对话<span class="en">Input &amp; Output</span></h2></div>
+    <p>比赛题目会给你一串数字，你要把这些数字<b>读进程序</b>，算完再把答案<b>打印出去</b>。Python 读数据用 <code>input()</code>，打印用 <code>print()</code>。</p>
+    <div class="callout fun"><b>打个比方：点菜</b>输入就像你在菜单上勾菜，电脑把你勾的内容记下来；输出就像厨师把做好的菜端到你面前。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输入输出</span></div><pre><code>n = <span class="fn">int</span>(<span class="fn">input</span>())            <span class="cm"># 读一个整数（input 读的是文字，int 转成数字）</span>
+s = <span class="fn">input</span>()                   <span class="cm"># 读一整行文字</span>
+a, b = <span class="fn">map</span>(<span class="c">int</span>, <span class="fn">input</span>().split())   <span class="cm"># 读一行里的两个整数，空格分开</span>
+
+<span class="fn">print</span>(n)                      <span class="cm"># 打印并换行</span>
+<span class="fn">print</span>(s, end=<span class="s">''</span>)              <span class="cm"># 打印但不换行（end 指定结尾字符）</span></code></pre></div>
+    <div class="line-explain">
+      <h4>逐句讲解</h4>
+      <ol>
+        <li><code>input()</code> 会读入"一整行"文字（字符串）。要得到数字，就用 <code>int(...)</code> 把它转成整数。</li>
+        <li><code>input().split()</code> 把这一行按空格切成几段，<code>map(int, ...)</code> 再把每一段都转成整数，最后 <code>a, b = ...</code> 分别装进两个变量。</li>
+        <li><code>print()</code> 默认打印完换行；想不换行就加 <code>end=''</code>。</li>
+      </ol>
+    </div>
+    <div class="callout pit"><b>常见坑</b>输入数字时忘了 <code>int()</code>，直接 <code>n = input()</code> 得到的是字符串，做加法会出错。要记住：<code>input()</code> 读进来永远是文字，数字必须 <code>int()</code> 转换。</div>
+  </section>
+
+  <!-- 第 4 课 -->
+  <section class="lesson" id="l4">
+    <div class="lesson-head"><span class="lesson-num">4</span><h2>加减乘除和取余<span class="en">Arithmetic &amp; Modulo</span></h2></div>
+    <p>程序最常干的事就是算数。加减乘除之外，还有一个特别重要的运算叫<span class="hl">取余</span>，符号是 <code>%</code>，它算出"除完之后还剩几"。</p>
+    <div class="callout fun"><b>打个比方：分糖</b>7 颗糖分给 2 个人：<code>7 // 2 = 3</code>（每人分到 3 颗），<code>7 % 2 = 1</code>（分完还剩 1 颗）。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>算术运算</span></div><pre><code>a, b = <span class="s">7</span>, <span class="s">2</span>
+a + b    <span class="cm"># 9  加</span>
+a - b    <span class="cm"># 5  减</span>
+a * b    <span class="cm"># 14 乘</span>
+a // b   <span class="cm"># 3  整数除法（注意是两个斜杠 //）</span>
+a / b    <span class="cm"># 3.5 普通除法（结果是小数）</span>
+a % b    <span class="cm"># 1  取余</span></code></pre></div>
+    <div class="callout pit"><b>最容易错的地方</b>Python 里 <code>//</code> 才是整数除法（丢掉小数），<code>/</code> 会得到小数。竞赛里要"整数除法"时，一定用两个斜杠 <code>//</code>，别写成一个。</div>
+    <p>取余在竞赛里特别有用，记住三个最常见的用法：</p>
+    <div class="example"><b>① 判断奇偶</b><code>x % 2 == 0</code> 就是偶数，<code>x % 2 == 1</code> 就是奇数。</div>
+    <div class="example"><b>② 循环转圈（环形）</b>一圈人，从第 0 个开始数，位置公式是 <code>(pos + k) % n</code>。</div>
+    <div class="example"><b>③ 取某个数位</b>个位是 <code>x % 10</code>，十位可以先 <code>x // 10</code> 再 <code>% 10</code>。</div>
+  </section>
+
+  <!-- 第 5 课 -->
+  <section class="lesson" id="l5">
+    <div class="lesson-head"><span class="lesson-num">5</span><h2>判断：让电脑会"分情况"<span class="en">if / elif / else</span></h2></div>
+    <p>程序不能只会一条道走到黑，得会根据不同情况走不同的路。这就是<span class="hl">判断（分支）</span>，用 <code>if</code> 来实现。</p>
+    <div class="callout fun"><b>打个比方：过马路看红绿灯</b>"如果（if）是绿灯，就过马路；否则（else）就等着。"</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>判断</span></div><pre><code>score = <span class="s">92</span>
+
+<span class="c">if</span> score &gt;= <span class="s">90</span>:            <span class="cm"># 如果分数 &gt;= 90（注意末尾冒号）</span>
+    <span class="fn">print</span>(<span class="s">"优秀"</span>)        <span class="cm"># 就打印"优秀"（注意前面要缩进 4 个空格）</span>
+<span class="c">elif</span> score &gt;= <span class="s">60</span>:          <span class="cm"># 否则，如果分数 &gt;= 60</span>
+    <span class="fn">print</span>(<span class="s">"及格"</span>)
+<span class="c">else</span>:                      <span class="cm"># 否则</span>
+    <span class="fn">print</span>(<span class="s">"加油"</span>)</code></pre></div>
+    <div class="line-explain">
+      <h4>逐句讲解</h4>
+      <ol>
+        <li><code>if 条件:</code> 表示"如果条件成立"，行尾必须写<b>冒号</b> <code>:</code>。</li>
+        <li>冒号下面的代码要<b>缩进</b>（空 4 格）。缩进就是告诉电脑"这几行属于这个 if"，这是 Python 最特别的地方。</li>
+        <li><code>elif</code> 是"否则如果"，<code>else</code> 是"否则"，从上到下谁先满足就执行谁。</li>
+      </ol>
+    </div>
+    <p>判断条件里用到的比较符号：</p>
+    <table class="word-table">
+      <thead><tr><th>符号</th><th>意思</th><th>符号</th><th>意思</th></tr></thead>
+      <tbody>
+        <tr><td><code>==</code></td><td>等于</td><td><code>!=</code></td><td>不等于</td></tr>
+        <tr><td><code>&gt;</code></td><td>大于</td><td><code>&lt;</code></td><td>小于</td></tr>
+        <tr><td><code>&gt;=</code></td><td>大于等于</td><td><code>&lt;=</code></td><td>小于等于</td></tr>
+        <tr><td><code>and</code></td><td>并且</td><td><code>or</code></td><td>或者</td></tr>
+        <tr><td><code>not</code></td><td>取反</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="callout pit"><b>两个坑</b>① 判断相等用 <code>==</code>（两个等号），一个 <code>=</code> 是赋值；② Python 用 <code>and</code> / <code>or</code> / <code>not</code> 表示"并且/或者/取反"，不是别的语言里的 <code>&amp;&amp;</code>、<code>||</code>。</div>
+  </section>
+
+  <!-- 第 6 课 -->
+  <section class="lesson" id="l6">
+    <div class="lesson-head"><span class="lesson-num">6</span><h2>循环：让电脑重复干活<span class="en">for &amp; while</span></h2></div>
+    <p>电脑最大的本事就是"不厌其烦地重复"。要它把一件事做 100 次，不用写 100 遍，一个<span class="hl">循环</span>就搞定。</p>
+    <div class="callout fun"><b>打个比方：跑圈</b><code>for</code> 循环像"绕着操场跑 10 圈"——你知道要跑几圈，数着跑。<code>while</code> 循环像"一直跑到天黑"——你只知道一个停下来的条件。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>循环</span></div><pre><code><span class="cm"># for：把 1 到 100 全部加起来</span>
+sum = <span class="s">0</span>
+<span class="c">for</span> i <span class="c">in</span> <span class="fn">range</span>(<span class="s">1</span>, <span class="s">101</span>):    <span class="cm"># i 从 1 数到 100（range 不含右边的 101）</span>
+    sum = sum + i
+<span class="fn">print</span>(sum)              <span class="cm"># 5050</span>
+
+<span class="cm"># while：只要 x &gt; 0 就一直除以 2</span>
+x = <span class="s">64</span>
+<span class="c">while</span> x &gt; <span class="s">0</span>:
+    x = x // <span class="s">2</span>
+
+<span class="cm"># 嵌套循环：扫过一张 n×m 的表格</span>
+<span class="c">for</span> i <span class="c">in</span> <span class="fn">range</span>(n):
+    <span class="c">for</span> j <span class="c">in</span> <span class="fn">range</span>(m):
+        grid[i][j] = i * j</code></pre></div>
+    <div class="line-explain">
+      <h4>逐句讲解</h4>
+      <ol>
+        <li><code>range(1, 101)</code> 会依次产生 1、2、3……100 这些数（<b>不含 101</b>），<code>for i in ...</code> 让 i 每次取一个。</li>
+        <li><code>for i in range(n)</code> 等价于 i 从 0 数到 n-1（Python 习惯从 0 开始）。</li>
+        <li><code>while 条件:</code> 只要条件成立就一直跑，注意别写成"永远成立"导致死循环。</li>
+        <li>循环里套循环叫嵌套循环，外层管行、内层管列，常用来扫二维表格。</li>
+      </ol>
+    </div>
+    <div class="callout tip"><b>循环的第二种写法：直接遍历元素</b>当你只想"把列表里的每个元素都看一遍"，不关心是第几个，可以更简洁：</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>for x in a</span></div><pre><code>sum = <span class="s">0</span>
+<span class="c">for</span> x <span class="c">in</span> a:        <span class="cm"># 读作：从列表 a 里，每次取出一个交给 x</span>
+    sum += x</code></pre></div>
+    <div class="line-explain">
+      <h4>for x in a 逐词讲解</h4>
+      <ol>
+        <li><code>x</code> —— 一个"临时变量"，用来装每次取出来的那个元素，名字随便起（x、v、num 都行）。</li>
+        <li><code>in</code> —— 读作"从……里面"，表示"遍历"。</li>
+        <li><code>a</code> —— 要被遍历的列表（或字符串、range 等）。</li>
+        <li>整句意思：<b>让 x 依次等于 a 的第 1 个、第 2 个……直到最后一个，每取一个就执行一次缩进里的代码。</b></li>
+        <li>它等价于 <code>for i in range(len(a)): x = a[i] ...</code>，只是更短。注意：这样写拿不到下标 i，改 x 也不会改原列表。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 第 7 课 -->
+  <section class="lesson" id="l7">
+    <div class="lesson-head"><span class="lesson-num">7</span><h2>列表：一排小抽屉<span class="en">Lists (Arrays)</span></h2></div>
+    <p>当你要同时记住很多个数（比如 100 头奶牛的重量），用<span class="hl">列表（list）</span>——它是一排连在一起的小抽屉，每个抽屉放一个数，用"编号"来找。编号从 <code>0</code> 开始。</p>
+    <div class="callout fun"><b>打个比方：储物柜</b>列表就是走廊上一排编号的储物柜。柜子编号从 <code>0</code> 开始（不是 1！）。第一个柜子是 0 号，第二个是 1 号……要拿 3 号柜子里的东西，就写 <code>a[3]</code>。</div>
+    <div class="fig">
+      <svg viewBox="0 0 620 110" width="620" role="img" aria-label="列表储物柜">
+        <text x="10" y="26" font-size="13" fill="#667085">a = [3, 1, 4, 1, 5] —— 编号从 0 开始：</text>
+        <g font-size="15" font-weight="800">
+          <rect x="20" y="42" width="90" height="50" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="65" y="73" text-anchor="middle" fill="#5b21b6">3</text>
+          <rect x="112" y="42" width="90" height="50" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="157" y="73" text-anchor="middle" fill="#5b21b6">1</text>
+          <rect x="204" y="42" width="90" height="50" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="249" y="73" text-anchor="middle" fill="#5b21b6">4</text>
+          <rect x="296" y="42" width="90" height="50" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="341" y="73" text-anchor="middle" fill="#5b21b6">1</text>
+          <rect x="388" y="42" width="90" height="50" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="433" y="73" text-anchor="middle" fill="#92400e">5</text>
+        </g>
+        <g font-size="12" fill="#667085">
+          <text x="65" y="106" text-anchor="middle">0</text><text x="157" y="106" text-anchor="middle">1</text><text x="249" y="106" text-anchor="middle">2</text><text x="341" y="106" text-anchor="middle">3</text><text x="433" y="106" text-anchor="middle">4</text>
+        </g>
+        <text x="500" y="73" font-size="13" fill="#b45309" font-weight="700">a[4] = 5</text>
+      </svg>
+      <div class="cap">图：列表有 5 个格子，编号 0～4，最后一个元素是 a[4]</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>列表常用操作</span></div><pre><code>a = [<span class="s">0</span>] * n         <span class="cm"># 造 n 个 0 的列表</span>
+a[<span class="s">0</span>] = <span class="s">7</span>            <span class="cm"># 给 0 号格子放 7</span>
+v = a[<span class="s">0</span>]             <span class="cm"># 取出 0 号格子的值</span>
+a.append(x)           <span class="cm"># 在末尾追加一个元素</span>
+<span class="fn">len</span>(a)               <span class="cm"># 列表里一共有几个元素</span>
+
+a.sort()              <span class="cm"># 从小到大排序</span>
+a.sort(reverse=<span class="c">True</span>) <span class="cm"># 从大到小排序</span>
+
+<span class="cm"># 二维列表：r 行 c 列的表格</span>
+g = [[<span class="s">0</span>] * c <span class="c">for</span> _ <span class="c">in</span> <span class="fn">range</span>(r)]
+g[i][j] = <span class="s">0</span>          <span class="cm"># 第 i 行第 j 列</span></code></pre></div>
+    <div class="callout pit"><b>最容易错的坑</b>访问 <code>a[len(a)]</code> 会越界报错（列表最后一个的下标是 <code>len(a)-1</code>）。另外，造二维列表要写 <code>[[0]*c for _ in range(r)]</code>，不能写 <code>[[0]*c]*r</code>（那样每一行是同一个对象，改一行全变）。</div>
+  </section>
+
+  <!-- 第 8 课 -->
+  <section class="lesson" id="l8">
+    <div class="lesson-head"><span class="lesson-num">8</span><h2>字符串：文字怎么存<span class="en">Strings</span></h2></div>
+    <p>USACO 题目里到处是名字、DNA 序列、路线指令，这些都是<span class="hl">字符串</span>。Python 里用一对引号 <code>" "</code> 或 <code>' '</code> 包起来。</p>
+    <div class="callout fun"><b>打个比方：一串珠子</b>字符串就像一串珠子，每颗珠子是一个字符。你可以数它有几颗（<code>len</code>），看第 i 颗是什么（<code>s[i]</code>），或者剪一段下来（切片 <code>s[1:3]</code>）。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>字符串</span></div><pre><code>s = <span class="s">"usaco"</span>
+<span class="fn">len</span>(s)          <span class="cm"># 5   长度</span>
+s[<span class="s">0</span>]            <span class="cm"># 'u' 第 0 个字符</span>
+s[<span class="s">1</span>:<span class="s">3</span>]          <span class="cm"># "sa" 切片：取下标 1、2（不含 3）</span>
+s.find(<span class="s">"a"</span>)      <span class="cm"># 2   "a" 第一次出现的位置（找不到返回 -1）</span>
+s == t          <span class="cm"># 判断两个字符串内容是否相等（直接用 ==）</span>
+<span class="fn">list</span>(s)         <span class="cm"># 转成字符列表，方便一个个改</span>
+s.upper()       <span class="cm"># 全转大写</span>
+s[::-<span class="s">1</span>]         <span class="cm"># 反转字符串</span></code></pre></div>
+    <div class="callout tip"><b>Python 的省心之处</b>判断字符串相等直接用 <code>==</code> 就行，不像 Java 要用 <code>equals()</code>。切片 <code>s[a:b]</code> 取下标 a 到 b-1（左闭右开），比别的语言都简洁。</div>
+    <p>如果要在循环里不停拼字符串，用列表装起来，最后 <code>join</code> 更高效：</p>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>拼接字符串</span></div><pre><code>parts = []
+parts.append(<span class="fn">str</span>(x))    <span class="cm"># 把数字转成字符串再装进列表</span>
+ans = <span class="s">""</span>.join(parts)     <span class="cm"># 用空字符串把它们连起来</span></code></pre></div>
+  </section>
+
+  <!-- 第 9 课 -->
+  <section class="lesson" id="l9">
+    <div class="lesson-head"><span class="lesson-num">9</span><h2>函数：把常用步骤打包<span class="en">Functions (def)</span></h2></div>
+    <p>有一段代码要反复用很多次，就把它打包成一个<span class="hl">函数</span>，起个名字。以后只要喊这个名字，就能重复调用，代码又短又清楚。</p>
+    <div class="callout fun"><b>打个比方：代工厂</b>函数像一家"代工厂"：你给它原材料（叫<span class="hl">参数</span>），它按配方加工，再交回成品（叫<span class="hl">返回值</span>）。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>函数</span></div><pre><code><span class="c">def</span> <span class="fn">add</span>(a, b):        <span class="cm"># 定义函数：def + 名字 + (参数) + 冒号</span>
+    <span class="c">return</span> a + b    <span class="cm"># 把 a+b 交回去</span>
+
+result = <span class="fn">add</span>(<span class="s">3</span>, <span class="s">5</span>)   <span class="cm"># 调用：喊 add，给它 3 和 5，得到 8</span>
+<span class="fn">print</span>(result)         <span class="cm"># 8</span></code></pre></div>
+    <div class="line-explain">
+      <h4>逐词讲解</h4>
+      <ol>
+        <li><code>def</code> 是"定义函数"的关键字，后面跟函数名 <code>add</code> 和括号里的参数 <code>a, b</code>，行尾写冒号。</li>
+        <li><code>return a + b</code> 表示"返回"，把结果交回给调用它的人。</li>
+        <li><code>add(3, 5)</code> 调用函数，把 3 交给 a、5 交给 b，最后拿到 8。</li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 第 10 课 -->
+  <section class="lesson" id="l10">
+    <div class="lesson-head"><span class="lesson-num">10</span><h2>真题实战：完整的 Mixing Milk 程序<span class="en">A Real USACO Problem</span></h2></div>
+    <p>学到这里，你已经掌握了铜级的所有基本功。现在把它们串起来，看一道真正的 USACO 铜级真题——<span class="hl">Mixing Milk（混合牛奶）</span>，出自 USACO 2018 年 12 月月赛。</p>
+    <div class="callout warn"><b>题目大意</b>农场主有 3 个牛奶桶，每个桶有两个数字：<b>容量</b>（最多装多少）和<b>现在装了多少</b>。他要倒 100 次牛奶：第 1 次从 1 号桶倒进 2 号桶，第 2 次从 2 号桶倒进 3 号桶，第 3 次从 3 号桶倒进 1 号桶，如此循环。每次"尽量倒满"。最后输出 3 个桶里各剩多少奶。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Mixing Milk · Python 完整程序</span></div><pre><code>cap = [<span class="s">0</span>] * <span class="s">3</span>            <span class="cm"># 三个桶的容量</span>
+milk = [<span class="s">0</span>] * <span class="s">3</span>           <span class="cm"># 三个桶里现在的奶量</span>
+
+<span class="c">for</span> i <span class="c">in</span> <span class="fn">range</span>(<span class="s">3</span>):              <span class="cm"># 读入 3 组数据</span>
+    cap[i], milk[i] = <span class="fn">map</span>(<span class="c">int</span>, <span class="fn">input</span>().split())
+
+<span class="c">for</span> t <span class="c">in</span> <span class="fn">range</span>(<span class="s">100</span>):            <span class="cm"># 倒 100 次</span>
+    frm = t % <span class="s">3</span>               <span class="cm"># 倒出的桶：0,1,2,0,1,2... 循环</span>
+    to = (t + <span class="s">1</span>) % <span class="s">3</span>           <span class="cm"># 接住的桶：1,2,0,1,2,0... 循环</span>
+    <span class="cm"># 能倒多少 = 两者取小：倒出的奶量 和 目标桶还能装的量</span>
+    pour = <span class="fn">min</span>(milk[frm], cap[to] - milk[to])
+    milk[frm] -= pour         <span class="cm"># 倒出的桶减少</span>
+    milk[to] += pour          <span class="cm"># 接住的桶增加</span>
+
+<span class="c">for</span> m <span class="c">in</span> milk:                <span class="cm"># 输出答案</span>
+    <span class="fn">print</span>(m)</code></pre></div>
+    <div class="line-explain">
+      <h4>程序是怎么一步步想出来的（完整解析）</h4>
+      <ol>
+        <li><b>读入数据</b>：题目给 3 行、每行两个数。用两个列表 <code>cap</code>（容量）和 <code>milk</code>（现有奶量）存，循环 3 次读入。</li>
+        <li><b>模拟倒奶</b>：倒 100 次，写 <code>for t in range(100)</code>。第 t 次从哪倒到哪？观察规律：0→1、1→2、2→0、又回到 0→1……所以"倒出的桶" = <code>t % 3</code>，"接住的桶" = <code>(t + 1) % 3</code>。</li>
+        <li><b>每次倒多少</b>：最多倒 <code>milk[frm]</code>（倒出桶现有的奶），也最多倒 <code>cap[to] - milk[to]</code>（接住桶还差多少就满）。取两者较小值 <code>min(...)</code>。</li>
+        <li><b>更新两桶</b>：倒出的桶减掉 pour，接住的桶加上 pour。</li>
+        <li><b>输出答案</b>：用 <code>for m in milk</code> 把 3 个桶的奶量逐行打印。</li>
+      </ol>
+    </div>
+    <div class="example"><b>试着算一遍</b>输入 <code>10 3</code>、<code>11 4</code>、<code>12 5</code>。第一次：桶 1（3 升）往桶 2（还能装 7 升）倒 3 升。这样 100 次下来，最终输出 <code>0</code>、<code>10</code>、<code>2</code>。</div>
+    <div class="callout tip"><b>学完啦！</b>这道题只用到了列表、循环、取余、取小值、输入输出——全是前面 9 课学的东西。铜级的本质，就是"把题目描述的规则，照着用代码实现一遍"。</div>
+  </section>
+
+  <!-- 模板速查 -->
+  <section class="tpl-section" id="tpl">
+    <div class="sec-head"><h2>铜级常用程序模板 · 22 段速查（Python）</h2><span class="en">Bronze Templates</span></div>
+    <p style="color:var(--muted);font-size:14.5px;margin:0 0 18px;">这些是铜级竞赛里反复出现的"小套路"，背熟之后，看到题目直接套用，改几个变量就能跑。每段都可以点右上角"复制"。</p>
+    <div class="tpl-grid">
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">1</span><h3>for 循环求和</h3><span class="tpl-tag">循环</span></div>
+        <p class="tpl-desc">求 1 到 n 的和，或用内置 sum。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>求和</span></div><pre><code>total = <span class="s">0</span>
+<span class="c">for</span> i <span class="c">in</span> <span class="fn">range</span>(<span class="s">1</span>, n + <span class="s">1</span>):
+    total += i
+<span class="cm"># 更简单：total = sum(range(1, n + 1))</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>用一个累加器 total 逐项加；Python 也可以一行 <code>sum(range(1, n+1))</code> 搞定，但循环写法更通用、更易理解。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">2</span><h3>数数（统计个数）</h3><span class="tpl-tag">统计</span></div>
+        <p class="tpl-desc">统计列表里满足条件的元素个数。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>数数</span></div><pre><code>cnt = <span class="s">0</span>
+<span class="c">for</span> x <span class="c">in</span> a:
+    <span class="c">if</span> x &gt; <span class="s">0</span>:        <span class="cm"># 统计正数个数</span>
+        cnt += <span class="s">1</span>
+<span class="cm"># 更简单：cnt = sum(1 for x in a if x &gt; 0)</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>遍历每个元素，满足条件就计数加一。Python 还有一行写法 <code>sum(1 for x in a if x &gt; 0)</code>。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">3</span><h3>求最大值</h3><span class="tpl-tag">最值</span></div>
+        <p class="tpl-desc">内置 max，或手写循环理解原理。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>最大值</span></div><pre><code>maxv = a[<span class="s">0</span>]
+<span class="c">for</span> x <span class="c">in</span> a[<span class="s">1</span>:]:
+    <span class="c">if</span> x &gt; maxv:
+        maxv = x
+<span class="cm"># 更简单：maxv = max(a)</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>先假设第一个是最大，遇到更大的就更新。Python 直接 <code>max(a)</code> 即可，但理解循环原理对竞赛很重要。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">4</span><h3>求最小值</h3><span class="tpl-tag">最值</span></div>
+        <p class="tpl-desc">内置 min。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>最小值</span></div><pre><code>minv = <span class="fn">min</span>(a)      <span class="cm"># 直接取最小</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>Python 的 <code>min(a)</code> 一行搞定。手写的话用一个很大的初值再逐个比较。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">5</span><h3>求最大值及下标</h3><span class="tpl-tag">最值</span></div>
+        <p class="tpl-desc">用 enumerate 同时拿到值和下标。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>最大值+位置</span></div><pre><code>maxv, pos = a[<span class="s">0</span>], <span class="s">0</span>
+<span class="c">for</span> i, x <span class="c">in</span> <span class="fn">enumerate</span>(a):
+    <span class="c">if</span> x &gt; maxv:
+        maxv, pos = x, i
+<span class="cm"># pos 就是最大值所在的下标</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b><code>enumerate(a)</code> 会同时给出"下标 i 和元素 x"，一边更新最大值一边记住它的位置 pos。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">6</span><h3>求平均值</h3><span class="tpl-tag">统计</span></div>
+        <p class="tpl-desc">sum 除以个数，自动得到小数。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>平均值</span></div><pre><code>avg = <span class="fn">sum</span>(a) / <span class="fn">len</span>(a)   <span class="cm"># Python 的 / 会自动得到小数</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>Python 里 <code>/</code> 得到小数，所以直接 <code>sum(a)/len(a)</code> 就是平均值；要整数部分用 <code>//</code>。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">7</span><h3>交换两个变量</h3><span class="tpl-tag">基础</span></div>
+        <p class="tpl-desc">Python 一行就能交换。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>交换</span></div><pre><code>a, b = b, a   <span class="cm"># 一行交换，不需要临时变量</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>Python 独有的一行交换语法，背后的原理是"元组打包再解包"，比别的语言都省事。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">8</span><h3>判断质数</h3><span class="tpl-tag">数学</span></div>
+        <p class="tpl-desc">试除到根号 n。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>判断质数</span></div><pre><code><span class="c">def</span> <span class="fn">is_prime</span>(n):
+    <span class="c">if</span> n &lt; <span class="s">2</span>:
+        <span class="c">return</span> <span class="c">False</span>
+    <span class="c">for</span> i <span class="c">in</span> <span class="fn">range</span>(<span class="s">2</span>, <span class="fn">int</span>(n ** <span class="s">0.5</span>) + <span class="s">1</span>):
+        <span class="c">if</span> n % i == <span class="s">0</span>:
+            <span class="c">return</span> <span class="c">False</span>
+    <span class="c">return</span> <span class="c">True</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>只需试除到根号 n。Python 里根号 n 写 <code>int(n ** 0.5)</code>，循环上限要 +1 才能覆盖平方根本身。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">9</span><h3>求所有因数</h3><span class="tpl-tag">数学</span></div>
+        <p class="tpl-desc">从 1 试到 n。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>因数</span></div><pre><code><span class="c">for</span> i <span class="c">in</span> <span class="fn">range</span>(<span class="s">1</span>, n + <span class="s">1</span>):
+    <span class="c">if</span> n % i == <span class="s">0</span>:
+        <span class="cm"># i 就是 n 的一个因数</span>
+        <span class="c">pass</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>从 1 试到 n，能被整除的就是因数。优化：i 和 n//i 成对出现，只需试到根号 n。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">10</span><h3>最大公约数 gcd</h3><span class="tpl-tag">数学</span></div>
+        <p class="tpl-desc">递归写法，简洁直观。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>gcd（递归）</span></div><pre><code><span class="c">def</span> <span class="fn">gcd</span>(a, b):
+    <span class="c">if</span> b != <span class="s">0</span>:
+        <span class="c">return</span> <span class="fn">gcd</span>(b, a % b)
+    <span class="c">return</span> a</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>辗转相除的递归版：每次把 (a, b) 换成 (b, a % b)，直到 b 为 0，a 就是答案。Python 还有内置 <code>math.gcd(a, b)</code> 可直接用。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">11</span><h3>最小公倍数 lcm</h3><span class="tpl-tag">数学</span></div>
+        <p class="tpl-desc">先除后乘防溢出（Python 不会溢出，但习惯保留）。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>lcm</span></div><pre><code><span class="c">def</span> <span class="fn">lcm</span>(a, b):
+    <span class="c">return</span> a // <span class="fn">gcd</span>(a, b) * b</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>lcm = a / gcd(a,b) × b。Python 有 <code>math.lcm</code>，但了解公式更有利于理解。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">12</span><h3>数位拆分</h3><span class="tpl-tag">数学</span></div>
+        <p class="tpl-desc">反复取个位再除以 10。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>数位拆分</span></div><pre><code><span class="c">while</span> n &gt; <span class="s">0</span>:
+    d = n % <span class="s">10</span>     <span class="cm"># 当前个位</span>
+    n //= <span class="s">10</span>       <span class="cm"># 去掉个位</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b><code>n % 10</code> 取个位，<code>n //= 10</code> 抹掉个位（注意整数除法用 //），直到 n 变成 0。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">13</span><h3>判断回文数</h3><span class="tpl-tag">数学</span></div>
+        <p class="tpl-desc">转成字符串反转比较。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>回文数</span></div><pre><code><span class="c">def</span> <span class="fn">is_pal</span>(x):
+    s = <span class="fn">str</span>(x)            <span class="cm"># 数字转字符串</span>
+    <span class="c">return</span> s == s[::-<span class="s">1</span>]    <span class="cm"># 正着读 == 反着读</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>把数字转成字符串，再用切片 <code>s[::-1]</code> 反转比较。Python 一行就能判断回文。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">14</span><h3>判断回文字符串</h3><span class="tpl-tag">字符串</span></div>
+        <p class="tpl-desc">切片反转，最简洁。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>回文串</span></div><pre><code><span class="c">def</span> <span class="fn">is_pal</span>(s):
+    <span class="c">return</span> s == s[::-<span class="s">1</span>]</code></pre></div>
+        <div class="tpl-explain"><b>详解</b><code>s[::-1]</code> 就是反转字符串，判断它和原串是否相等即可。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">15</span><h3>反转列表</h3><span class="tpl-tag">数组</span></div>
+        <p class="tpl-desc">切片或原地 reverse。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>反转</span></div><pre><code>a.reverse()        <span class="cm"># 原地反转</span>
+<span class="cm"># 或 b = a[::-1] 生成反转后的新列表</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b><code>a.reverse()</code> 原地反转；<code>a[::-1]</code> 返回反转副本。竞赛里两种都很常用。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">16</span><h3>求阶乘</h3><span class="tpl-tag">数学</span></div>
+        <p class="tpl-desc">Python 有大整数，阶乘不会溢出。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>阶乘</span></div><pre><code><span class="c">import</span> math
+f = math.factorial(n)   <span class="cm"># 直接求 n!</span>
+<span class="cm"># 手写：f=1; for i in range(1,n+1): f*=i</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>Python 内置 <code>math.factorial</code>，且整数无限大不会溢出；手写循环也很好理解。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">17</span><h3>斐波那契第 n 项</h3><span class="tpl-tag">循环</span></div>
+        <p class="tpl-desc">两个变量滚动。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>斐波那契</span></div><pre><code>a, b = <span class="s">0</span>, <span class="s">1</span>
+<span class="c">for</span> _ <span class="c">in</span> <span class="fn">range</span>(n):
+    a, b = b, a + b
+<span class="cm"># 循环结束 b 就是第 n 项</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>用两个变量滚动更新，每次 a、b 同时替换。Python 的一行交换让写法特别简洁。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">18</span><h3>判断闰年</h3><span class="tpl-tag">数学</span></div>
+        <p class="tpl-desc">四年一闰，百年不闰，四百年再闰。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>闰年</span></div><pre><code><span class="c">def</span> <span class="fn">is_leap</span>(y):
+    <span class="c">return</span> (y % <span class="s">4</span> == <span class="s">0</span> <span class="c">and</span> y % <span class="s">100</span> != <span class="s">0</span>) <span class="c">or</span> y % <span class="s">400</span> == <span class="s">0</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>能被 4 整除但不能被 100 整除，或者能被 400 整除，就是闰年。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">19</span><h3>判断完全平方数</h3><span class="tpl-tag">数学</span></div>
+        <p class="tpl-desc">开方取整再平方比较。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>完全平方数</span></div><pre><code><span class="c">import</span> math
+<span class="c">def</span> <span class="fn">is_square</span>(n):
+    r = <span class="fn">int</span>(math.isqrt(n))   <span class="cm"># 整数平方根</span>
+    <span class="c">return</span> r * r == n</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>用 <code>math.isqrt</code> 求整数平方根，再平方看是否等于原数。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">20</span><h3>统计 26 个字母次数</h3><span class="tpl-tag">字符串</span></div>
+        <p class="tpl-desc">用 ord 相减映射下标。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>字母计数</span></div><pre><code>cnt = [<span class="s">0</span>] * <span class="s">26</span>
+<span class="c">for</span> ch <span class="c">in</span> s:
+    cnt[<span class="fn">ord</span>(ch) - <span class="fn">ord</span>(<span class="s">'a'</span>)] += <span class="s">1</span>   <span class="cm"># 'a'→0, 'b'→1 ...</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b><code>ord(ch)</code> 取字符的编码，减去 <code>ord('a')</code> 就把字母映射到 0～25 的下标。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">21</span><h3>手写选择排序</h3><span class="tpl-tag">排序</span></div>
+        <p class="tpl-desc">理解排序原理（平时用内置 sort）。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>选择排序</span></div><pre><code><span class="c">for</span> i <span class="c">in</span> <span class="fn">range</span>(<span class="fn">len</span>(a) - <span class="s">1</span>):
+    m = i
+    <span class="c">for</span> j <span class="c">in</span> <span class="fn">range</span>(i + <span class="s">1</span>, <span class="fn">len</span>(a)):
+        <span class="c">if</span> a[j] &lt; a[m]:
+            m = j
+    a[i], a[m] = a[m], a[i]</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>每轮找到未排序部分的最小值，换到最前面。竞赛里直接用 <code>a.sort()</code>，手写是为了理解排序原理。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">22</span><h3>二维列表遍历求和</h3><span class="tpl-tag">数组</span></div>
+        <p class="tpl-desc">两层循环扫过整张表格。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>二维求和</span></div><pre><code>total = <span class="s">0</span>
+<span class="c">for</span> row <span class="c">in</span> g:
+    total += <span class="fn">sum</span>(row)   <span class="cm"># 每行求和再累加</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>Python 遍历每行再用 <code>sum(row)</code>，两行搞定。也可以用 <code>sum(sum(row) for row in g)</code>。</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- while 应用 -->
+  <section class="tpl-section" id="while">
+    <div class="sec-head"><h2>while 循环 · 22 段竞赛应用（Python）</h2><span class="en">While Loop Patterns</span></div>
+    <p style="color:var(--muted);font-size:14.5px;margin:0 0 18px;">while 循环是竞赛里最灵活的循环。下面 22 段都是真题里反复出现的 while 用法，每段都配了详细的中文解释。</p>
+    <div class="tpl-grid">
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">1</span><h3>多组测试 while t</h3><span class="tpl-tag">读入</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>多组测试</span></div><pre><code>t = <span class="fn">int</span>(<span class="fn">input</span>())
+<span class="c">while</span> t:
+    <span class="cm"># 处理一组测试数据</span>
+    t -= <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>Python 里 <code>while t:</code> 表示"t 不为 0 就一直循环"，每次减 1，共循环 t 次。很多题第一行给 T 表示 T 组数据。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">2</span><h3>读到文件末尾</h3><span class="tpl-tag">读入</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>读到末尾</span></div><pre><code><span class="c">for</span> line <span class="c">in</span> sys.stdin:    <span class="cm"># 逐行读到文件结束</span>
+    <span class="cm"># 处理 line</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>Python 读"未知行数"最省事的是 <code>for line in sys.stdin</code>，会自动读到文件末尾停止。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">3</span><h3>数位拆分</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>数位拆分</span></div><pre><code><span class="c">while</span> n &gt; <span class="s">0</span>:
+    d = n % <span class="s">10</span>   <span class="cm"># 个位</span>
+    n //= <span class="s">10</span>      <span class="cm"># 去掉个位</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>取个位再除以 10，直到 n 为 0，从低位到高位逐位拆出。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">4</span><h3>求数位和</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>数位和</span></div><pre><code>total = <span class="s">0</span>
+<span class="c">while</span> n &gt; <span class="s">0</span>:
+    total += n % <span class="s">10</span>
+    n //= <span class="s">10</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>在数位拆分基础上把每位累加，得到数位和，判断能否被 3/9 整除常用。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">5</span><h3>十进制转二进制</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>转二进制</span></div><pre><code>bits = []
+<span class="c">while</span> n &gt; <span class="s">0</span>:
+    bits.append(<span class="fn">str</span>(n % <span class="s">2</span>))
+    n //= <span class="s">2</span>
+bin_s = <span class="s">''</span>.join(bits[::-<span class="s">1</span>])</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>反复除 2 取余，得到低位在前，最后反转拼接。Python 也有 <code>bin(n)</code> 可直接用。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">6</span><h3>求 log2(n)</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>log2</span></div><pre><code>k = <span class="s">0</span>
+<span class="c">while</span> n &gt; <span class="s">1</span>:
+    n //= <span class="s">2</span>
+    k += <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>n 是 2 的幂时，每次除以 2 并计数，直到 n=1，k 就是 log2(n)。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">7</span><h3>迭代版 gcd</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>迭代 gcd</span></div><pre><code><span class="c">while</span> b != <span class="s">0</span>:
+    a, b = b, a % b
+<span class="cm"># a 就是 gcd</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>辗转相除的迭代写法，Python 一行交换让代码极简，和递归版等价。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">8</span><h3>提取 2 的因子</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>提 2 因子</span></div><pre><code>cnt = <span class="s">0</span>
+<span class="c">while</span> n % <span class="s">2</span> == <span class="s">0</span>:
+    n //= <span class="s">2</span>
+    cnt += <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>只要 n 还能被 2 整除就不断除并计数，最后 cnt 是 2 的幂次，n 变成奇数。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">9</span><h3>双指针判断回文</h3><span class="tpl-tag">字符串</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>回文</span></div><pre><code>l, r = <span class="s">0</span>, <span class="fn">len</span>(s) - <span class="s">1</span>
+<span class="c">while</span> l &lt; r:
+    <span class="c">if</span> s[l] != s[r]:
+        <span class="c">return</span> <span class="c">False</span>
+    l += <span class="s">1</span>; r -= <span class="s">1</span>
+<span class="c">return</span> <span class="c">True</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>两端相向比较，不相等就返回 False，相等则向中间收。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">10</span><h3>二分查找</h3><span class="tpl-tag">二分</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>二分</span></div><pre><code>lo, hi = <span class="s">0</span>, <span class="fn">len</span>(a) - <span class="s">1</span>
+<span class="c">while</span> lo &lt;= hi:
+    mid = (lo + hi) // <span class="s">2</span>
+    <span class="c">if</span> a[mid] == target: <span class="c">break</span>
+    <span class="c">elif</span> a[mid] &lt; target: lo = mid + <span class="s">1</span>
+    <span class="c">else</span>: hi = mid - <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>每次取中点比较，命中就 break，否则砍半。Python 也可用 <code>bisect</code> 模块。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">11</span><h3>BFS 队列遍历</h3><span class="tpl-tag">图论</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>BFS</span></div><pre><code><span class="c">from</span> collections <span class="c">import</span> deque
+q = deque([start])
+<span class="c">while</span> q:
+    u = q.popleft()
+    <span class="c">for</span> v <span class="c">in</span> adj[u]:
+        <span class="c">if</span> <span class="c">not</span> vis[v]:
+            vis[v] = <span class="c">True</span>; q.append(v)</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>只要队列不空就出队、扩展。用 <code>collections.deque</code> 实现队列，一层层向外扩散。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">12</span><h3>单调栈</h3><span class="tpl-tag">数据结构</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>单调栈</span></div><pre><code>stk = []
+<span class="c">while</span> stk <span class="c">and</span> a[stk[-<span class="s">1</span>]] &lt; a[i]:
+    ans[stk.pop()] = i
+stk.append(i)</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>用列表当栈。只要栈顶比当前小就弹出记录，维持单调性。Python 的 list 天然能做栈。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">13</span><h3>滑动窗口收缩</h3><span class="tpl-tag">双指针</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>滑动窗口</span></div><pre><code>l, s = <span class="s">0</span>, <span class="s">0</span>
+<span class="c">for</span> r <span class="c">in</span> <span class="fn">range</span>(n):
+    s += a[r]
+    <span class="c">while</span> s &gt; S:
+        s -= a[l]; l += <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>右指针加元素，窗口和超了就用 while 弹左端直到合法。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">14</span><h3>3n+1 猜想</h3><span class="tpl-tag">模拟</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>3n+1</span></div><pre><code><span class="c">while</span> x != <span class="s">1</span>:
+    <span class="c">if</span> x % <span class="s">2</span> == <span class="s">0</span>:
+        x //= <span class="s">2</span>
+    <span class="c">else</span>:
+        x = x * <span class="s">3</span> + <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>偶数除 2、奇数乘 3 加 1，最终落到 1。是"不知道跑几步、只知道终点"的典型。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">15</span><h3>去掉末尾的 0</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>去末尾 0</span></div><pre><code><span class="c">while</span> x &gt; <span class="s">0</span> <span class="c">and</span> x % <span class="s">10</span> == <span class="s">0</span>:
+    x //= <span class="s">10</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>只要个位是 0 就除以 10。加 x&gt;0 防止 x=0 死循环。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">16</span><h3>无限读入 + break</h3><span class="tpl-tag">读入</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>while True</span></div><pre><code><span class="c">while</span> <span class="c">True</span>:
+    x = <span class="fn">int</span>(<span class="fn">input</span>())
+    <span class="c">if</span> x == <span class="s">0</span>:
+        <span class="c">break</span>       <span class="cm"># 读到 0 就结束</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>无限循环配合 break 在哨兵值处跳出。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">17</span><h3>计数排序展开</h3><span class="tpl-tag">排序</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>计数排序</span></div><pre><code>idx = <span class="s">0</span>
+<span class="c">for</span> v <span class="c">in</span> <span class="fn">range</span>(MAX + <span class="s">1</span>):
+    <span class="c">while</span> cnt[v] &gt; <span class="s">0</span>:
+        a[idx] = v; idx += <span class="s">1</span>
+        cnt[v] -= <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>把每个桶里的数按值从小到大倒出来，完成排序。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">18</span><h3>累加到够</h3><span class="tpl-tag">双指针</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>累加</span></div><pre><code><span class="c">while</span> total &lt; target:
+    total += a[i]; i += <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>只要累计和小于目标就继续往后加，常用于找"至少多长一段"。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">19</span><h3>模拟轮次</h3><span class="tpl-tag">模拟</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>模拟轮次</span></div><pre><code>turn = <span class="s">1</span>
+<span class="c">while</span> turn &lt;= N:
+    <span class="cm"># 模拟第 turn 轮</span>
+    turn += <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>用计数器模拟进行 N 轮的过程，等价于 for turn in range(1, N+1)。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">20</span><h3>提取质因子</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>质因子</span></div><pre><code>i = <span class="s">2</span>
+<span class="c">while</span> i * i &lt;= n:
+    <span class="c">while</span> n % i == <span class="s">0</span>:
+        <span class="cm"># i 是质因子</span>
+        n //= i
+    i += <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>外层枚举因子 i，内层 while 把 i 抽干，保证每个 i 只以质因子身份出现。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">21</span><h3>快速幂</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>快速幂</span></div><pre><code>res = <span class="s">1</span>
+<span class="c">while</span> b &gt; <span class="s">0</span>:
+    <span class="c">if</span> b &amp; <span class="s">1</span>:
+        res = res * a % mod
+    a = a * a % mod
+    b &gt;&gt;= <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>把指数看成二进制逐位累乘，O(log b) 求 a^b mod p。Python 也可用内置 <code>pow(a, b, mod)</code>。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">22</span><h3>模拟倒牛奶</h3><span class="tpl-tag">模拟</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>倒牛奶</span></div><pre><code>i, t = <span class="s">0</span>, <span class="s">100</span>
+<span class="c">while</span> t:
+    frm = i % <span class="s">3</span>; to = (i + <span class="s">1</span>) % <span class="s">3</span>
+    pour = <span class="fn">min</span>(milk[frm], cap[to] - milk[to])
+    milk[frm] -= pour; milk[to] += pour
+    i += <span class="s">1</span>; t -= <span class="s">1</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>真题 Mixing Milk 的 while 写法，用 t 计数倒 100 次，每次模拟一桶倒入另一桶。</div>
+      </div>
+
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>USACO 备考营 · 铜级 Python 基础知识</span>
+    <span>语言切换：<a href="bronze-java.html" style="color:var(--brand-dark);font-weight:700;">Java</a> · <a href="bronze-cpp.html" style="color:var(--brand-dark);font-weight:700;">C++</a></span>
+  </div>
+</footer>
+
+<a class="to-top" id="toTop" href="#top" title="回到顶部">↑</a>
+
+<script>
+document.querySelectorAll('.code').forEach(function(block){
+  var btn = document.createElement('button');
+  btn.className = 'copy';
+  btn.textContent = '复制';
+  btn.addEventListener('click', function(){
+    var code = block.querySelector('pre code').innerText;
+    navigator.clipboard.writeText(code).then(function(){
+      btn.textContent = '已复制 ✓';
+      setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+var toTop = document.getElementById('toTop');
+window.addEventListener('scroll', function(){
+  if (window.scrollY > 400) toTop.classList.add('show');
+  else toTop.classList.remove('show');
+});
+</script>
+
+</body>
+</html>

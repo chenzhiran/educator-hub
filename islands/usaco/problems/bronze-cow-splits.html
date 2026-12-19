@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COW 拆分 COW Splits · USACO 铜级真题精讲</title>
+<style>
+:root{--brand:#705cf6;--brand-dark:#5b4be8;--brand-warm:#8b7cff;--brand-soft:rgba(112,92,246,0.10);--bg:#ffffff;--text:#111827;--muted:#667085;--border:#e8eaf2;--surface-soft:#f7f6ff;--code-bg:#0f172a;--code-text:#e2e8f0;--ok:#16a34a;--danger:#dc2626;--warn:#d97706;--bronze:#b45309;}
+*{box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{margin:0;color:var(--text);background:radial-gradient(1000px 520px at 78% -4%,rgba(112,92,246,.09),transparent 66%),var(--bg);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.8;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+.wrap{width:min(1000px,calc(100% - 40px));margin:0 auto;}
+.site-header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--border);background:rgba(255,255,255,.9);backdrop-filter:saturate(140%) blur(10px);box-shadow:0 4px 20px rgba(17,24,39,.05);}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;}
+.brand{display:inline-flex;align-items:center;gap:11px;font-weight:900;font-size:18px;white-space:nowrap;}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand-warm));color:#fff;display:grid;place-items:center;font-weight:900;font-size:16px;box-shadow:0 8px 18px rgba(112,92,246,.30);}
+.brand .sub{font-size:12px;color:var(--muted);font-weight:600;display:block;line-height:1.1;}
+.nav{display:flex;gap:4px;flex-wrap:wrap;}
+.nav a{padding:8px 14px;border-radius:9px;font-size:14.5px;font-weight:700;color:var(--text);transition:.16s;}
+.nav a:hover{background:var(--brand-soft);color:var(--brand-dark);}
+.nav a.on{background:var(--brand);color:#fff;box-shadow:0 8px 18px rgba(112,92,246,.28);}
+.breadcrumb{font-size:13.5px;color:var(--muted);padding:22px 0 0;}
+.breadcrumb a{color:var(--brand-dark);font-weight:700;}
+.page-head{padding:14px 0 6px;}
+.lv{display:inline-flex;gap:6px;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:var(--bronze);}
+h1{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin:14px 0 6px;letter-spacing:-.5px;}
+.en{color:var(--muted);font-size:14.5px;font-weight:600;}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.chip{font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--surface-soft);color:#4338ca;border:1px solid #e5e0ff;}
+.section{padding:26px 0;}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;}
+.sec-head h2{font-size:22px;font-weight:900;margin:0;}
+.sec-head .en{font-size:13px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:24px;box-shadow:0 12px 30px rgba(17,24,39,.05);margin-bottom:18px;}
+.card h3{margin:0 0 10px;font-size:18px;font-weight:800;}
+.card p{margin:8px 0;}
+.card ul,.card ol{margin:8px 0;padding-left:22px;}
+.card li{margin:5px 0;}
+.problem-en{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:14px;padding:18px 20px;font-size:14.5px;color:#3b2f8f;}
+.problem-en p{margin:6px 0;}
+.callout{border-radius:14px;padding:16px 20px;border:1px solid;font-size:14.5px;margin:16px 0;}
+.callout.warn{background:#fff8eb;border-color:#f6d7a1;color:#7a4d0b;}
+.callout.info{background:var(--brand-soft);border-color:#ddd6ff;color:#3b2f8f;}
+.callout.ok{background:#f0fdf4;border-color:#bbf7d0;color:#14532d;}
+.callout b{display:block;margin-bottom:4px;}
+.steps{display:grid;gap:12px;}
+.step{position:relative;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px 16px 60px;box-shadow:0 8px 20px rgba(17,24,39,.04);}
+.step .n{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;}
+.step b{color:var(--text);}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;margin:14px 0;}
+.diagram .cap{font-size:13px;color:var(--muted);margin-top:8px;}
+pre{background:var(--code-bg);color:var(--code-text);padding:20px;border-radius:14px;overflow-x:auto;font-family:"JetBrains Mono","Consolas","Courier New",monospace;font-size:13.5px;line-height:1.65;margin:12px 0;}
+code.inline{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;color:#4338ca;}
+.lang{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#4338ca;padding:3px 10px;border-radius:6px;}
+.prev-next{display:flex;justify-content:space-between;gap:14px;margin-top:26px;}
+.pn{flex:1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px;transition:.16s;display:block;}
+.pn:hover{border-color:var(--brand);}
+.pn .lbl{font-size:12px;color:var(--muted);font-weight:700;}
+.pn b{display:block;font-size:15px;margin-top:2px;}
+.pn.next{text-align:right;}
+footer{border-top:1px solid var(--border);margin-top:40px;padding:30px 0;color:var(--muted);font-size:13.5px;}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+@media(max-width:760px){.header-inner{flex-wrap:wrap;}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html"><span class="logo">U</span><span>USACO 备考营<span class="sub">2026–2027 · AI 辅助备考</span></span></a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="../plan.html">备考计划</a>
+      <a href="../ai-method.html">AI 辅助备考</a>
+      <a class="on" href="../problems.html">真题精讲</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="breadcrumb"><a href="../problems.html">真题精讲</a> / 铜级 / COW 拆分</div>
+  <div class="page-head">
+    <span class="lv">🥉 青铜 Bronze</span>
+    <h1>COW 拆分</h1>
+    <div class="en">COW Splits · USACO 2026 First Contest · Bronze Problem 2</div>
+    <div class="meta">
+      <span class="chip">字符串</span><span class="chip">平方串</span><span class="chip">构造</span><span class="chip">O(N)</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="sec-head"><h2>一、题目</h2><span class="en">Problem</span></div>
+    <div class="problem-en">
+      <p><b>COW Splits</b> — Bessie is given a positive integer N and a string S of length 3N, generated by concatenating N strings of length 3, each of which is a cyclic shift of "COW"（即 "COW"、"OWC"、"WCO" 之一）.</p>
+      <p>A string X is a <b>square string</b> if and only if there exists a string Y such that X = Y + Y. For example, "COWCOW" and "CC" are squares, but "COWO" and "OC" are not.</p>
+      <p>In one operation, Bessie can remove any <b>subsequence</b> T from S where T is a square string. Determine whether S can be transformed into an empty string; if possible, output a construction. A parameter k (0 or 1) controls whether the number of operations M must be exactly the minimum (k=0) or may be minimum+1 (k=1).</p>
+    </div>
+    <div class="callout info"><b>📖 中文翻译</b>给定 N 和一个长 3N 的字符串 S，S 由 N 个「COW 的循环移位」块拼成（每块是 COW / OWC / WCO 之一）。若一个串 X 能写成 Y+Y，就叫「平方串」（如 "COWCOW"、"CC"）。每次操作可从 S 中删除一个「平方串」<b>子序列</b>。判断能否把 S 删空；能则输出方案：第一行操作次数 M，第二行 3N 个整数，第 i 个数表示第 i 个字符在第几次操作被删。k=0 时 M 必须取最小值，k=1 时可取最小值+1。</div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>二、题意理解（打个比方）</h2><span class="en">Understanding</span></div>
+    <div class="card">
+      <p>把字符串想成一排字母，你要分「几轮」把它们全部划掉，每轮划掉的字母连起来必须是一个「平方串」。</p>
+      <ul>
+        <li><b>子序列</b>：可以跳着删，不要求连续（比如删第 1、3、5 个字母也算一个子序列）。</li>
+        <li><b>平方串</b>：前半截和后半截一模一样，比如「ABAB」「CC」「COWCOW」。</li>
+      </ul>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 560 180" width="100%" role="img" aria-label="平方串示意">
+        <text x="280" y="28" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">什么是「平方串」？</text>
+        <g font-size="15" font-weight="700">
+          <rect x="40" y="50" width="34" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="57" y="73" text-anchor="middle" fill="#5b21b6">C</text>
+          <rect x="74" y="50" width="34" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="91" y="73" text-anchor="middle" fill="#5b21b6">O</text>
+          <rect x="108" y="50" width="34" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="125" y="73" text-anchor="middle" fill="#5b21b6">W</text>
+          <rect x="156" y="50" width="34" height="34" rx="6" fill="#dbeafe" stroke="#93c5fd"/><text x="173" y="73" text-anchor="middle" fill="#1d4ed8">C</text>
+          <rect x="190" y="50" width="34" height="34" rx="6" fill="#dbeafe" stroke="#93c5fd"/><text x="207" y="73" text-anchor="middle" fill="#1d4ed8">O</text>
+          <rect x="224" y="50" width="34" height="34" rx="6" fill="#dbeafe" stroke="#93c5fd"/><text x="241" y="73" text-anchor="middle" fill="#1d4ed8">W</text>
+        </g>
+        <text x="140" y="110" text-anchor="middle" font-size="14" fill="#16a34a" font-weight="700">Y="COW" 前半 = 后半 → 是平方串 ✓</text>
+        <g font-size="15" font-weight="700">
+          <rect x="340" y="50" width="34" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="357" y="73" text-anchor="middle" fill="#5b21b6">C</text>
+          <rect x="374" y="50" width="34" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="391" y="73" text-anchor="middle" fill="#5b21b6">O</text>
+          <rect x="408" y="50" width="34" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5"/><text x="425" y="73" text-anchor="middle" fill="#b91c1c">W</text>
+          <rect x="442" y="50" width="34" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5"/><text x="459" y="73" text-anchor="middle" fill="#b91c1c">O</text>
+        </g>
+        <text x="440" y="110" text-anchor="middle" font-size="14" fill="#dc2626" font-weight="700">"COWO" 前半≠后半 → 不是 ✗</text>
+        <text x="280" y="158" text-anchor="middle" font-size="13" fill="#64748b">（偶数长度的平方串，其每种字母个数也一定是偶数）</text>
+      </svg>
+      <div class="cap">图 1 · 平方串：X = Y + Y</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>三、思路分析</h2><span class="en">Approach</span></div>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><b>奇数长度直接无解。</b>每次操作删掉的是「平方串」（长度一定是偶数），所以删掉的字符数恒为偶数。3N 为奇数 ⇔ N 为奇数，此时永远删不空，输出 <code class="inline">-1</code>。</div>
+      <div class="step"><span class="n">2</span><b>先检查能不能 1 次删完（M=1）。</b>1 次删完意味着整个 S 本身是平方串，即 <span class="formula">前半段 == 后半段</span>。是则输出 M=1，所有字符标记为 1。</div>
+      <div class="step"><span class="n">3</span><b>关键结论：偶数长度时，M 最多只要 2！</b>这是本题最漂亮的地方。因为 N 是偶数时，C、O、W 每种字母都有偶数个，所以可以「先删所有 C，再删所有 O，再删所有 W」三次搞定；而事实上还能压到 2 次。</div>
+      <div class="step"><span class="n">4</span><b>2 次怎么删？用「配对」。</b>把 S 平分成左右两半（各 N/2 个块）。左半第 i 块和右半第 i 块配对。两个循环移位块之间，<b>必有一段长度 ≥ 2 的公共子串</b>：
+        <ul>
+          <li>"COW" 与 "WCO"：公共 "CO"（COW 前两字 = WCO 后两字）</li>
+          <li>"COW" 与 "OWC"：公共 "OW"（COW 后两字 = OWC 前两字）</li>
+        </ul>
+      </div>
+      <div class="step"><span class="n">5</span><b>公共子串归「第 1 次操作」，剩下的归「第 2 次操作」。</b>奇妙之处在于：每对块给第 1 次操作贡献相同的 2 个字符（左块贡献的 = 右块贡献的），给第 2 次操作贡献相同的 1 个字母。于是第 1 次操作 = 左半贡献 + 右半贡献 = 同一个串重复两遍 = 平方串；第 2 次同理。</div>
+      <div class="step"><span class="n">6</span><b>输出 M 和每个字符的归属。</b>若所有块都相等（其实等价于前半==后半，已被第 2 步拦下），否则一定产生 2 次操作。k=1 时也允许输出 2（2 ≤ 最小值+1），所以两种 k 都直接输出 2 即可。</div>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 560 210" width="100%" role="img" aria-label="两两配对构造示意">
+        <text x="280" y="26" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">配对构造：COW（左） 与 OWC（右）</text>
+        <g font-size="15" font-weight="700">
+          <rect x="60" y="48" width="34" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5"/><text x="77" y="71" text-anchor="middle" fill="#b91c1c">C</text>
+          <rect x="94" y="48" width="34" height="34" rx="6" fill="#dcfce7" stroke="#86efac"/><text x="111" y="71" text-anchor="middle" fill="#15803d">O</text>
+          <rect x="128" y="48" width="34" height="34" rx="6" fill="#dcfce7" stroke="#86efac"/><text x="145" y="71" text-anchor="middle" fill="#15803d">W</text>
+        </g>
+        <g font-size="15" font-weight="700">
+          <rect x="320" y="48" width="34" height="34" rx="6" fill="#dcfce7" stroke="#86efac"/><text x="337" y="71" text-anchor="middle" fill="#15803d">O</text>
+          <rect x="354" y="48" width="34" height="34" rx="6" fill="#dcfce7" stroke="#86efac"/><text x="371" y="71" text-anchor="middle" fill="#15803d">W</text>
+          <rect x="388" y="48" width="34" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5"/><text x="405" y="71" text-anchor="middle" fill="#b91c1c">C</text>
+        </g>
+        <text x="280" y="122" text-anchor="middle" font-size="14" fill="#15803d" font-weight="700">公共子串 "OW" 归第 1 次操作 → 贡献 "OWOW"（平方串）</text>
+        <text x="280" y="150" text-anchor="middle" font-size="14" fill="#b91c1c" font-weight="700">剩下两个 "C" 归第 2 次操作 → 贡献 "CC"（平方串）</text>
+        <text x="280" y="186" text-anchor="middle" font-size="13" fill="#64748b">左半 = 右半，所以两段操作各自都是平方串</text>
+      </svg>
+      <div class="cap">图 2 · 两两配对：公共子串进第 1 次，剩余进第 2 次</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>四、满分参考程序</h2><span class="en">Full Score Solution</span></div>
+    <p><span class="lang">Python</span></p>
+<pre>def is_square(s):
+    half = len(s) // 2
+    return s[:half] == s[half:]
+
+def solve():
+    import sys
+    data = sys.stdin.read().split()
+    t = int(data[0]); k = int(data[1])
+    idx = 2
+    out = []
+    for _ in range(t):
+        n = int(data[idx]); idx += 1
+        s = data[idx]; idx += 1
+        if n % 2 == 1:                 # 奇数长度 → 无解
+            out.append("-1")
+            continue
+        if is_square(s):               # 1 次就能删完
+            out.append("1")
+            out.append(" ".join(["1"] * len(s)))
+            continue
+        # M = 2 构造
+        ans = [1] * (n * 3)
+        for i in range(n // 2):
+            a = s[i*3 : i*3+3]
+            b = s[(i + n//2)*3 : (i + n//2)*3 + 3]
+            if a != b:
+                if a[:2] == b[1:]:     # 公共子串是 a 前两字 = b 后两字
+                    ans[i*3+2] = 2
+                    ans[(i+n//2)*3] = 2
+                else:                  # a[1:] == b[:2]
+                    ans[i*3] = 2
+                    ans[(i+n//2)*3+2] = 2
+        out.append(str(max(ans)))
+        out.append(" ".join(map(str, ans)))
+    print("\n".join(out))
+
+solve()</pre>
+    <p><span class="lang">C++</span></p>
+<pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+    int t, k; cin &gt;&gt; t &gt;&gt; k;
+    while (t--) {
+        int n; cin &gt;&gt; n;
+        string s; cin &gt;&gt; s;
+        int len = s.size();
+        if (n % 2 == 1) { cout &lt;&lt; -1 &lt;&lt; '\n'; continue; }
+        if (s.substr(0, len/2) == s.substr(len/2)) {   // 1 次删完
+            cout &lt;&lt; 1 &lt;&lt; '\n';
+            for (int i = 0; i &lt; len; i++) cout &lt;&lt; 1 &lt;&lt; (i == len-1 ? '\n' : ' ');
+            continue;
+        }
+        vector&lt;int&gt; ans(len, 1);        // M = 2 构造
+        for (int i = 0; i &lt; n/2; i++) {
+            string a = s.substr(i*3, 3);
+            string b = s.substr((i + n/2)*3, 3);
+            if (a != b) {
+                if (a.substr(0,2) == b.substr(1,2)) {
+                    ans[i*3+2] = 2;
+                    ans[(i+n/2)*3] = 2;
+                } else {
+                    ans[i*3] = 2;
+                    ans[(i+n/2)*3+2] = 2;
+                }
+            }
+        }
+        cout &lt;&lt; 2 &lt;&lt; '\n';
+        for (int i = 0; i &lt; len; i++) cout &lt;&lt; ans[i] &lt;&lt; (i == len-1 ? '\n' : ' ');
+    }
+    return 0;
+}</pre>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>五、程序逐段解释</h2><span class="en">Line by Line</span></div>
+    <div class="card">
+      <ul>
+        <li><b>n % 2 == 1 → -1</b>：长度 3N 是奇数，每次只能删偶数个字符，不可能删空。</li>
+        <li><b>is_square(s)</b>：判断前半是否等于后半，等于就能一次删完，输出全 1。</li>
+        <li><b>ans 数组</b>：初始全 1（表示都在第 1 次操作里删），遇到需要「拆到第 2 次」的字符就改成 2。</li>
+        <li><b>a[:2] == b[1:]</b>：左块前两字等于右块后两字（如 "COW" 对 "WCO"）。此时左块第 3 个字、右块第 1 个字是「剩下的同字母」，标记为 2；其余（公共子串）留在 1。</li>
+        <li><b>else（a[1:] == b[:2]）</b>：左块后两字等于右块前两字（如 "COW" 对 "OWC"）。左块第 1 个字、右块第 3 个字标记为 2。</li>
+        <li><b>max(ans)</b>：如果没有任何字符被标成 2，说明所有块都相等（即前半==后半，但已被第 2 步处理），否则是 2。输出 M 和整行归属。</li>
+      </ul>
+    </div>
+    <div class="callout warn"><b>⚠️ 易错点</b>
+      <ul style="margin:6px 0 0 18px;">
+        <li>别漏掉「奇数长度无解」：很多同学直接想构造，忘了 3N 奇偶这个最基础的条件。</li>
+        <li>「子序列」可以跳删，所以配对时不用管字符是否相邻，只看它们在原串里的顺序。</li>
+        <li>k=1 时 M 可以是最小值+1，但我们统一输出 2（=最小值），对两种 k 都合法。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>六、复杂度与总结</h2><span class="en">Complexity</span></div>
+    <div class="card">
+      <p><b>时间复杂度</b>：每个测试 O(N)（扫描配对），总 O(ΣN)。<b>空间复杂度</b>：O(N)。</p>
+      <p><b>一句话总结</b>：奇数无解；能一次删就一次；否则利用「任意两个循环移位块必有长 2 公共子串」，两两配对，公共子串进第一次、剩余进第二次，天然构成两个平方串。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>七、AI 辅助要点</h2><span class="en">AI-Assisted</span></div>
+    <div class="card">
+      <ul>
+        <li><b>读题（提示词 8）</b>：先弄懂「square string」「subsequence」两个核心概念，别把子序列当成连续子串。</li>
+        <li><b>引导（提示词 1）</b>：「删掉的一定是偶数长度，长度奇数会怎样？能不能 1 次删完？2 次呢？」</li>
+        <li><b>动画（提示词 4）</b>：让 AI 生成动画演示「平方串」和「配对构造」过程，直观理解为什么公共子串能配出两个平方串。</li>
+        <li><b>边界对拍（提示词 6）</b>：测 N=1（奇数无解）、N=2 各种块组合、全相同块、三种块混合等。</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="prev-next">
+    <a class="pn" href="bronze-chip-exchange.html"><span class="lbl">← 上一篇 · 铜级</span><b>筹码兑换</b></a>
+    <a class="pn next" href="bronze-photoshoot.html"><span class="lbl">下一篇 · 铜级</span><b>拍照 →</b></a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>USACO 备考营 · 2026–2027 赛季</span>
+    <span>题目出自 USACO 2026 First Contest（season26contest1）</span>
+  </div>
+</footer>
+
+</body>
+</html>

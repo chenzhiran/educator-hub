@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USACO 铜级 C++ 基础知识 · 小学生也能看懂</title>
+<style>
+:root{
+  --brand:#705cf6; --brand-dark:#5b4be8; --brand-warm:#8b7cff;
+  --brand-soft:rgba(112,92,246,0.10);
+  --bg:#ffffff; --text:#111827; --muted:#667085; --border:#e8eaf2;
+  --surface-soft:#f7f6ff; --code-bg:#0f172a; --code-text:#e2e8f0;
+  --ok:#16a34a; --warn:#d97706; --danger:#dc2626; --bronze:#b45309;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;color:var(--text);background:radial-gradient(1000px 520px at 78% -4%,rgba(112,92,246,.09),transparent 66%),var(--bg);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.85;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+.wrap{width:min(1120px,calc(100% - 40px));margin:0 auto;}
+.site-header{position:sticky;top:0;z-index:50;border-bottom:1px solid var(--border);background:rgba(255,255,255,.92);backdrop-filter:saturate(140%) blur(10px);box-shadow:0 4px 20px rgba(17,24,39,.05);}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 0;}
+.brand{display:inline-flex;align-items:center;gap:11px;font-weight:900;font-size:18px;white-space:nowrap;}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand-warm));color:#fff;display:grid;place-items:center;font-weight:900;font-size:16px;box-shadow:0 8px 18px rgba(112,92,246,.30);}
+.brand .sub{font-size:12px;color:var(--muted);font-weight:600;display:block;line-height:1.1;}
+.nav{display:flex;gap:4px;flex-wrap:wrap;}
+.nav a{padding:8px 14px;border-radius:9px;font-size:14.5px;font-weight:700;color:var(--text);transition:.16s;}
+.nav a:hover{background:var(--brand-soft);color:var(--brand-dark);}
+.nav a.on{background:var(--brand);color:#fff;box-shadow:0 8px 18px rgba(112,92,246,.28);}
+.langbar{display:flex;align-items:center;gap:6px;padding:7px 0 10px;flex-wrap:wrap;border-top:1px solid var(--border);}
+.lang-label{font-size:13px;font-weight:800;color:var(--muted);margin-right:2px;}
+.lbtn{padding:3px 11px;border-radius:999px;font-size:12.5px;font-weight:700;color:var(--text);border:1px solid var(--border);background:#fff;transition:.15s;}
+.lbtn:hover{border-color:var(--brand);color:var(--brand-dark);}
+.lbtn.on{background:var(--bronze);color:#fff;border-color:var(--bronze);}
+.lang-sep{width:1px;height:16px;background:var(--border);margin:0 6px;}
+.page-head{padding:40px 0 6px;}
+.kicker{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;background:#fef3c7;color:#92400e;font-weight:700;font-size:13px;}
+h1{font-size:clamp(28px,3.6vw,42px);font-weight:900;margin:16px 0 10px;letter-spacing:-.5px;line-height:1.3;}
+h1 .accent{color:var(--bronze);}
+.page-head .lead{color:var(--muted);font-size:16.5px;max-width:800px;margin:0;}
+.map-section{padding:28px 0 8px;}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;}
+.sec-head h2{font-size:22px;font-weight:900;margin:0;}
+.sec-head .en{color:var(--muted);font-size:13px;font-weight:600;}
+.map{display:flex;flex-wrap:wrap;gap:8px;}
+.map a{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;border:1px solid var(--border);background:#fff;font-size:13.5px;font-weight:700;color:var(--text);transition:.15s;}
+.map a:hover{border-color:var(--bronze);color:var(--bronze);background:#fef3c7;}
+.map a .n{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bronze);color:#fff;font-size:12px;font-weight:800;}
+.lesson{background:#fff;border:1px solid var(--border);border-radius:20px;padding:28px 30px;margin:20px 0;box-shadow:0 12px 30px rgba(17,24,39,.05);scroll-margin-top:120px;}
+.lesson-head{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-bottom:12px;}
+.lesson-num{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;background:var(--bronze);flex:none;}
+.lesson-head h2{margin:0;font-size:21px;font-weight:900;line-height:1.3;}
+.lesson-head h2 .en{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px;}
+.lesson > p{color:#374151;font-size:15.5px;margin:6px 0 14px;}
+.hl{color:var(--bronze);font-weight:800;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+@media(max-width:860px){.grid2{grid-template-columns:1fr;}}
+.code{position:relative;background:var(--code-bg);border-radius:14px;overflow:hidden;font-size:13.5px;margin:12px 0;}
+.code .bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#0b1224;border-bottom:1px solid #1e293b;}
+.code .bar i{width:11px;height:11px;border-radius:50%;display:block;}
+.code .bar span{color:#64748b;font-size:12px;margin-left:6px;font-weight:700;}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;color:var(--code-text);font-family:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;line-height:1.7;tab-size:2;}
+.code code{font-family:inherit;white-space:pre;}
+.copy{position:absolute;top:8px;right:12px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid #334155;border-radius:7px;padding:3px 10px;font-size:12px;cursor:pointer;font-weight:700;}
+.copy:hover{background:rgba(255,255,255,.16);color:#fff;}
+.c{color:#7dd3fc;} .s{color:#fbbf24;} .cm{color:#64748b;font-style:italic;} .fn{color:#c4b5fd;}
+.callout{border-radius:14px;padding:15px 18px;border:1px solid;font-size:14.5px;margin:14px 0;}
+.callout b{display:block;margin-bottom:3px;}
+.callout.fun{background:#f0fdf4;border-color:#bbf7d0;color:#166534;}
+.callout.fun b{color:#15803d;}
+.callout.pit{background:#fef2f2;border-color:#fecaca;color:#991b1b;}
+.callout.pit b{color:#b91c1c;}
+.callout.tip{background:var(--brand-soft);border-color:#ddd6ff;color:#3b2f8f;}
+.callout.tip b{color:var(--brand-dark);}
+.callout.warn{background:#fff8eb;border-color:#f6d7a1;color:#7a4d0b;}
+.callout.warn b{color:#b45309;}
+.word-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;font-size:14px;margin:14px 0;}
+.word-table th,.word-table td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}
+.word-table th{background:var(--surface-soft);font-weight:800;white-space:nowrap;}
+.word-table tr:last-child td{border-bottom:none;}
+.word-table code{background:#f1f5f9;color:#334155;padding:1px 6px;border-radius:5px;font-size:13px;font-family:Consolas,"Courier New",monospace;}
+.fig{border:1px dashed var(--border);border-radius:16px;padding:16px;margin:14px 0;background:#fbfbfe;text-align:center;}
+.fig svg{max-width:100%;height:auto;}
+.fig .cap{color:var(--muted);font-size:13px;margin-top:10px;}
+.example{border-left:4px solid var(--bronze);background:#fef3c7;border-radius:0 12px 12px 0;padding:14px 18px;margin:14px 0;font-size:14.5px;}
+.example b{color:#92400e;}
+.line-explain{background:var(--surface-soft);border-radius:14px;padding:16px 18px;margin:14px 0;}
+.line-explain h4{margin:0 0 10px;font-size:15px;font-weight:800;color:var(--brand-dark);}
+.line-explain ol{margin:0;padding-left:20px;color:#374151;font-size:14.5px;}
+.line-explain li{margin:8px 0;}
+.line-explain code{background:#fff;color:#b45309;padding:1px 6px;border-radius:5px;font-size:13px;font-family:Consolas,"Courier New",monospace;font-weight:700;}
+.tpl-section{padding:6px 0 4px;}
+.tpl-section .sec-head{margin-top:34px;}
+.tpl-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:860px){.tpl-grid{grid-template-columns:1fr;}}
+.tpl{background:#fff;border:1px solid var(--border);border-radius:16px;padding:16px 18px 6px;box-shadow:0 8px 22px rgba(17,24,39,.04);display:flex;flex-direction:column;}
+.tpl-head{display:flex;align-items:center;gap:10px;margin-bottom:2px;}
+.tpl-num{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:13px;color:#fff;background:var(--bronze);}
+.tpl-head h3{margin:0;font-size:16px;font-weight:800;}
+.tpl-tag{margin-left:auto;padding:2px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:var(--surface-soft);color:var(--brand-dark);white-space:nowrap;}
+.tpl-desc{margin:0 0 6px;color:var(--muted);font-size:13.5px;}
+.tpl .code{margin:6px 0 12px;font-size:12.5px;}
+.tpl-explain{margin:2px 0 14px;font-size:13px;color:#374151;background:#fbfbfe;border-left:3px solid var(--bronze);padding:8px 12px;border-radius:0 8px 8px 0;line-height:1.75;}
+.tpl-explain b{color:#92400e;}
+footer{border-top:1px solid var(--border);margin-top:50px;padding:30px 0;color:var(--muted);font-size:13.5px;}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+.to-top{position:fixed;right:22px;bottom:22px;width:46px;height:46px;border-radius:50%;background:var(--bronze);color:#fff;display:grid;place-items:center;font-size:20px;box-shadow:0 12px 26px rgba(180,83,9,.35);opacity:0;pointer-events:none;transition:.2s;z-index:60;}
+.to-top.show{opacity:1;pointer-events:auto;}
+@media(max-width:860px){.header-inner{flex-wrap:wrap;}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><span class="logo">U</span><span>USACO 备考营<span class="sub">2026–2027 · AI 辅助备考</span></span></a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="plan.html">备考计划</a>
+      <a href="ai-method.html">AI 辅助备考</a>
+      <a href="problems.html">真题精讲</a>
+    </nav>
+  </div>
+  <div class="wrap langbar">
+    <span class="lang-label">铜级：</span>
+    <a class="lbtn" href="bronze-java.html">Java</a>
+    <a class="lbtn" href="bronze-python.html">Python</a>
+    <a class="lbtn on" href="bronze-cpp.html">C++</a>
+    <span class="lang-sep"></span>
+    <span class="lang-label">银级：</span>
+    <a class="lbtn" href="silver-java.html">Java</a>
+    <a class="lbtn" href="silver-python.html">Python</a>
+    <a class="lbtn" href="silver-cpp.html">C++</a>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="page-head">
+    <span class="kicker">🥉 铜级 Bronze · C++ 版 · 零基础起步</span>
+    <h1>C++ 基础知识，<span class="accent">小学生也能看懂</span></h1>
+    <p class="lead">这一页用 C++ 把 USACO 铜级要用的知识拆成 10 节小课。每一节都从生活里的小比方讲起，每个新词都解释清楚，最后再用一道真正的 USACO 真题串成一个完整程序。C++ 运行速度最快，是 USACO 冲高级别的首选语言。</p>
+  </div>
+
+  <section class="map-section">
+    <div class="sec-head"><h2>目录</h2><span class="en">点一下，跳到那一课</span></div>
+    <div class="map">
+      <a href="#l0"><span class="n">0</span>什么是程序</a>
+      <a href="#l1"><span class="n">1</span>第一个程序</a>
+      <a href="#l2"><span class="n">2</span>变量</a>
+      <a href="#l3"><span class="n">3</span>输入输出</a>
+      <a href="#l4"><span class="n">4</span>算术运算</a>
+      <a href="#l5"><span class="n">5</span>判断</a>
+      <a href="#l6"><span class="n">6</span>循环</a>
+      <a href="#l7"><span class="n">7</span>数组</a>
+      <a href="#l8"><span class="n">8</span>字符串</a>
+      <a href="#l9"><span class="n">9</span>函数</a>
+      <a href="#l10"><span class="n">10</span>真题实战</a>
+      <a href="#tpl"><span class="n">★</span>模板速查</a>
+      <a href="#while"><span class="n">★</span>while 应用</a>
+    </div>
+  </section>
+
+  <section class="lesson" id="l0">
+    <div class="lesson-head"><span class="lesson-num">0</span><h2>什么是程序？让电脑听你的话<span class="en">What is a program?</span></h2></div>
+    <p>先不急着写代码。我们先弄明白一件事：<span class="hl">程序</span>到底是什么。</p>
+    <div class="callout fun"><b>打个比方：机器人</b>电脑就像一个特别听话、算得特别快的机器人。它不会自己思考，只会照着你的指令一步一步做。你写下来交给它的那份"指令清单"，就叫<span class="hl">程序</span>。</div>
+    <p>我们发明了一种介于人话和机器话之间的语言——<span class="hl">编程语言</span>。C++ 就是其中一种，也是 USACO 官方允许用的三种语言之一（另外两种是 Java 和 Python）。C++ 是竞赛里最主流的语言，因为跑得最快。</p>
+    <table class="word-table">
+      <thead><tr><th>新词</th><th>它是什么意思</th></tr></thead>
+      <tbody>
+        <tr><td><code>程序</code></td><td>交给电脑的一份指令清单。</td></tr>
+        <tr><td><code>代码</code></td><td>程序里一行行的文字。</td></tr>
+        <tr><td><code>编译</code></td><td>把代码翻译成机器能直接执行的程序。</td></tr>
+        <tr><td><code>运行</code></td><td>让电脑真正执行你的程序。</td></tr>
+        <tr><td><code>语法</code></td><td>写代码必须遵守的"书写规矩"。</td></tr>
+      </tbody>
+    </table>
+    <div class="callout tip"><b>记住一句话</b>编程就是"把你想让电脑做的事，用电脑听得懂的话，一条一条写清楚"。</div>
+  </section>
+
+  <section class="lesson" id="l1">
+    <div class="lesson-head"><span class="lesson-num">1</span><h2>第一个程序：让电脑说"你好"<span class="en">Your First Program</span></h2></div>
+    <p>下面这段 C++ 程序，做的事只有一件：在屏幕上打印出 <code>Hello USACO!</code>。它比 Python 多几行"骨架"，但这些骨架在每道题里都几乎一样，照着抄就行。</p>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>第一个程序</span></div><pre><code><span class="c">#include</span> &lt;bits/stdc++.h&gt;      <span class="cm">// 引入"万能头文件"，里面装满了常用工具</span>
+<span class="c">using namespace</span> std;           <span class="cm">// 少打几个字的前缀声明</span>
+
+<span class="c">int</span> <span class="fn">main</span>() {                    <span class="cm">// 程序的大门：main 函数</span>
+    cout &lt;&lt; <span class="s">"Hello USACO!"</span> &lt;&lt; endl;   <span class="cm">// 打印并换行</span>
+    <span class="c">return</span> <span class="s">0</span>;                      <span class="cm">// 告诉系统"程序正常结束"</span>
+}</code></pre></div>
+    <div class="line-explain">
+      <h4>逐词讲解</h4>
+      <ol>
+        <li><code>#include &lt;bits/stdc++.h&gt;</code> —— 引入一个"万能头文件"，把竞赛要用的工具一次全搬进来。竞赛专用，非常省事。</li>
+        <li><code>using namespace std;</code> —— 声明使用标准命名空间，这样写 <code>cout</code> 而不用写 <code>std::cout</code>。</li>
+        <li><code>int main() { ... }</code> —— 程序的大门，程序从这里开始执行。</li>
+        <li><code>cout &lt;&lt; "Hello USACO!" &lt;&lt; endl;</code> —— <code>cout</code> 是"输出"，<code>&lt;&lt;</code> 是"把后面的东西送进去"，<code>endl</code> 是"换行"。</li>
+        <li><code>return 0;</code> —— 程序正常结束。</li>
+      </ol>
+    </div>
+    <div class="callout pit"><b>新手最容易踩的坑</b>① 每一句末尾漏写分号 <code>;</code>；② 大括号 <code>{ }</code> 少写一个；③ 忘了 <code>return 0;</code> 或忘了 <code>#include</code>。</div>
+  </section>
+
+  <section class="lesson" id="l2">
+    <div class="lesson-head"><span class="lesson-num">2</span><h2>变量：给数据起个名字<span class="en">Variables &amp; Types</span></h2></div>
+    <p>程序里经常要"记住"数字和文字，我们用一个<span class="hl">变量</span>来存它们。</p>
+    <div class="callout fun"><b>打个比方：贴了标签的盒子</b>变量就是一个<b>贴了标签的小盒子</b>，标签是名字，盒子里放数据。C++ 的盒子要提前说好"装整数还是小数"——这叫<b>类型</b>。</div>
+    <table class="word-table">
+      <thead><tr><th>类型</th><th>能装什么</th><th>例子</th></tr></thead>
+      <tbody>
+        <tr><td><code>int</code></td><td>整数（约 -21 亿 到 21 亿）</td><td><code>int n = 5;</code></td></tr>
+        <tr><td><code>long long</code></td><td>更大的整数（竞赛首选，防溢出）</td><td><code>long long x = 3000000000LL;</code></td></tr>
+        <tr><td><code>double</code></td><td>小数</td><td><code>double pi = 3.14;</code></td></tr>
+        <tr><td><code>bool</code></td><td>真/假</td><td><code>bool ok = true;</code></td></tr>
+        <tr><td><code>char</code></td><td>一个字符</td><td><code>char c = 'A';</code></td></tr>
+      </tbody>
+    </table>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>创建变量</span></div><pre><code><span class="c">int</span> n = <span class="s">5</span>;                    <span class="cm">// 整数</span>
+<span class="c">long long</span> big = <span class="s">100000LL</span> * <span class="s">100000LL</span>;   <span class="cm">// 100 亿！必须用 long long</span>
+<span class="c">double</span> pi = <span class="s">3.14</span>;
+<span class="c">bool</span> ok = <span class="c">true</span>;
+<span class="c">char</span> c = <span class="s">'A'</span>;</code></pre></div>
+    <div class="callout warn"><b>关于溢出（非常重要）</b><code>int</code> 最多装约 21 亿。两个 int 相乘如果超过 21 亿，会"装不下而翻车"变成负数。所以竞赛里只要可能算出很大的数，<b>一律用 <code>long long</code></b>，字面量末尾加 <code>LL</code>。</div>
+  </section>
+
+  <section class="lesson" id="l3">
+    <div class="lesson-head"><span class="lesson-num">3</span><h2>输入和输出：让电脑和你对话<span class="en">Input &amp; Output</span></h2></div>
+    <p>读数据用 <code>cin</code>，打印用 <code>cout</code>。</p>
+    <div class="callout fun"><b>打个比方：点菜</b>输入就像你在菜单上勾菜，输出就像厨师把做好的菜端到你面前。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输入输出</span></div><pre><code><span class="c">int</span> n; <span class="c">long long</span> x;
+cin &gt;&gt; n &gt;&gt; x;                  <span class="cm">// 连续读入两个数（自动按空格/换行分隔）</span>
+string s; cin &gt;&gt; s;             <span class="cm">// 读一个词（到空格为止）</span>
+string line; getline(cin, line); <span class="cm">// 读一整行</span>
+
+cout &lt;&lt; n &lt;&lt; endl;             <span class="cm">// 打印并换行</span>
+cout &lt;&lt; s &lt;&lt; <span class="s">" "</span>;              <span class="cm">// 打印但不换行</span></code></pre></div>
+    <div class="line-explain">
+      <h4>逐句讲解</h4>
+      <ol>
+        <li><code>cin &gt;&gt; 变量</code> 是"读入"，方向箭头 <code>&gt;&gt;</code> 指向变量；<code>cout &lt;&lt; 内容</code> 是"输出"，箭头 <code>&lt;&lt;</code> 指向屏幕。</li>
+        <li>多个 <code>&gt;&gt;</code> 可以连起来一次读好几个，电脑会自动按空格或换行切分。</li>
+        <li><code>endl</code> 表示换行；不加就是接着上一行继续打印。</li>
+      </ol>
+    </div>
+    <div class="callout pit"><b>常见坑</b>读完 <code>cin &gt;&gt;</code> 马上读 <code>getline</code> 会先读到一个"空行"（上一行末尾的换行符）。需要先 <code>cin.ignore()</code> 把换行符吃掉。</div>
+  </section>
+
+  <section class="lesson" id="l4">
+    <div class="lesson-head"><span class="lesson-num">4</span><h2>加减乘除和取余<span class="en">Arithmetic &amp; Modulo</span></h2></div>
+    <p>程序最常干的事就是算数。整数相除会丢掉小数，<code>%</code> 是取余数。</p>
+    <div class="callout fun"><b>打个比方：分糖</b>7 颗糖分给 2 人：<code>7 / 2 = 3</code>（每人 3 颗），<code>7 % 2 = 1</code>（剩 1 颗）。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>算术运算</span></div><pre><code><span class="c">int</span> a = <span class="s">7</span>, b = <span class="s">2</span>;
+a + b;   <span class="cm">// 9</span>
+a - b;   <span class="cm">// 5</span>
+a * b;   <span class="cm">// 14</span>
+a / b;   <span class="cm">// 3   整数除法，小数直接丢掉</span>
+a % b;   <span class="cm">// 1   取余</span></code></pre></div>
+    <p>取余的三个常见用法：</p>
+    <div class="example"><b>① 判奇偶</b><code>x % 2 == 0</code> 是偶数，<code>x % 2 == 1</code> 是奇数。</div>
+    <div class="example"><b>② 环形</b>一圈人，位置公式 <code>(pos + k) % n</code>。</div>
+    <div class="example"><b>③ 取数位</b>个位 <code>x % 10</code>，十位 <code>x / 10 % 10</code>。</div>
+  </section>
+
+  <section class="lesson" id="l5">
+    <div class="lesson-head"><span class="lesson-num">5</span><h2>判断：让电脑会"分情况"<span class="en">if / else</span></h2></div>
+    <div class="callout fun"><b>打个比方：过马路看红绿灯</b>"如果（if）是绿灯，就过马路；否则（else）就等着。"</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>判断</span></div><pre><code><span class="c">int</span> score = <span class="s">92</span>;
+
+<span class="c">if</span> (score &gt;= <span class="s">90</span>) {              <span class="cm">// 如果分数 &gt;= 90</span>
+    cout &lt;&lt; <span class="s">"优秀"</span> &lt;&lt; endl;
+} <span class="c">else if</span> (score &gt;= <span class="s">60</span>) {     <span class="cm">// 否则，如果 &gt;= 60</span>
+    cout &lt;&lt; <span class="s">"及格"</span> &lt;&lt; endl;
+} <span class="c">else</span> {                        <span class="cm">// 否则</span>
+    cout &lt;&lt; <span class="s">"加油"</span> &lt;&lt; endl;
+}</code></pre></div>
+    <table class="word-table">
+      <thead><tr><th>符号</th><th>意思</th><th>符号</th><th>意思</th></tr></thead>
+      <tbody>
+        <tr><td><code>==</code></td><td>等于</td><td><code>!=</code></td><td>不等于</td></tr>
+        <tr><td><code>&gt;</code></td><td>大于</td><td><code>&lt;</code></td><td>小于</td></tr>
+        <tr><td><code>&gt;=</code></td><td>大于等于</td><td><code>&lt;=</code></td><td>小于等于</td></tr>
+        <tr><td><code>&amp;&amp;</code></td><td>并且</td><td><code>||</code></td><td>或者</td></tr>
+        <tr><td><code>!</code></td><td>取反</td><td></td><td></td></tr>
+      </tbody>
+    </table>
+    <div class="callout pit"><b>最容易错的坑</b>判断相等写 <code>==</code>（两个等号），一个 <code>=</code> 是赋值。写成 <code>if (a = b)</code> 是错的。</div>
+  </section>
+
+  <section class="lesson" id="l6">
+    <div class="lesson-head"><span class="lesson-num">6</span><h2>循环：让电脑重复干活<span class="en">for &amp; while</span></h2></div>
+    <div class="callout fun"><b>打个比方：跑圈</b><code>for</code> 像"绕操场跑 10 圈"；<code>while</code> 像"一直跑到天黑"。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>循环</span></div><pre><code><span class="c">int</span> sum = <span class="s">0</span>;
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">1</span>; i &lt;= <span class="s">100</span>; i++) {   <span class="cm">// i 从 1 到 100</span>
+    sum += i;
+}
+cout &lt;&lt; sum &lt;&lt; endl;               <span class="cm">// 5050</span>
+
+<span class="c">int</span> x = <span class="s">64</span>;
+<span class="c">while</span> (x &gt; <span class="s">0</span>) { x /= <span class="s">2</span>; }         <span class="cm">// 只要 x&gt;0 就一直除以 2</span>
+
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt; n; i++)        <span class="cm">// 嵌套循环</span>
+    <span class="c">for</span> (<span class="c">int</span> j = <span class="s">0</span>; j &lt; m; j++)
+        g[i][j] = i * j;</code></pre></div>
+    <div class="line-explain">
+      <h4>for 循环的四个零件</h4>
+      <ol>
+        <li><code>int i = 1</code> —— 起点；<code>i &lt;= 100</code> —— 条件；<code>i++</code> —— 每圈加 1；<code>{ }</code> —— 循环体。</li>
+      </ol>
+    </div>
+    <div class="callout tip"><b>增强 for 循环</b>只想"挨个看一遍"时，C++ 也有简洁写法：</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>for (int x : a)</span></div><pre><code><span class="c">int</span> sum = <span class="s">0</span>;
+<span class="c">for</span> (<span class="c">int</span> x : a) {     <span class="cm">// 从数组 a 里每次取出一个交给 x</span>
+    sum += x;
+}</code></pre></div>
+    <div class="line-explain">
+      <h4>for (int x : a) 逐词讲解</h4>
+      <ol>
+        <li><code>int x</code> —— 临时变量，类型要和数组元素一致；<code>:</code> 读作"从……里面"；<code>a</code> 是要遍历的数组。</li>
+        <li>整句意思：<b>让 x 依次等于 a[0]、a[1]……直到最后一个，每取一个执行一次循环体。</b></li>
+        <li>它等价于 <code>for (int i = 0; i &lt; n; i++) { int x = a[i]; ... }</code>，但拿不到下标 i。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="lesson" id="l7">
+    <div class="lesson-head"><span class="lesson-num">7</span><h2>数组：一排小抽屉<span class="en">Arrays &amp; vector</span></h2></div>
+    <p>C++ 有两种数组：固定大小的普通数组，和会自动管理的 <span class="hl">vector</span>（动态数组）。下标都从 <code>0</code> 开始。</p>
+    <div class="callout fun"><b>打个比方：储物柜</b>数组是一排编号的储物柜，编号从 <code>0</code> 开始，第一个柜子是 0 号。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>数组 / vector</span></div><pre><code>vector&lt;<span class="c">int</span>&gt; a(n);              <span class="cm">// 造 n 个格子的动态数组</span>
+a[<span class="s">0</span>] = <span class="s">7</span>;                       <span class="cm">// 给 0 号格子放 7</span>
+a.push_back(x);                 <span class="cm">// 在末尾追加</span>
+a.size();                       <span class="cm">// 元素个数</span>
+sort(a.begin(), a.end());       <span class="cm">// 从小到大排序</span>
+fill(a.begin(), a.end(), <span class="s">-1</span>);  <span class="cm">// 全部填 -1</span>
+
+<span class="c">int</span> g[<span class="s">1005</span>][<span class="s">1005</span>];           <span class="cm">// 二维数组：最多 1005×1005</span>
+g[i][j] = <span class="s">0</span>;</code></pre></div>
+    <div class="callout pit"><b>最容易错的坑</b>访问 <code>a[n]</code>（最后一个下标是 n-1）会越界。遍历要写 <code>i &lt; n</code>，没有等号。</div>
+  </section>
+
+  <section class="lesson" id="l8">
+    <div class="lesson-head"><span class="lesson-num">8</span><h2>字符串：文字怎么存<span class="en">string</span></h2></div>
+    <p>C++ 的字符串用 <code>string</code> 表示，用双引号 <code>" "</code> 包起来。</p>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>字符串</span></div><pre><code>string s = <span class="s">"usaco"</span>;
+s.size();              <span class="cm">// 5   长度</span>
+s[<span class="s">0</span>];                  <span class="cm">// 'u' 第 0 个字符</span>
+s.substr(<span class="s">1</span>, <span class="s">2</span>);           <span class="cm">// "sa" 从下标 1 取 2 个</span>
+s.find(<span class="s">"a"</span>);            <span class="cm">// 2   首次出现位置</span>
+s == t;                <span class="cm">// 判断内容相等（直接用 ==）</span>
+s += <span class="s">"x"</span>;              <span class="cm">// 拼接（比 Python 慢些，但够用）</span>
+reverse(s.begin(), s.end());   <span class="cm">// 反转</span></code></pre></div>
+    <div class="callout tip"><b>方便之处</b>C++ 比较字符串直接用 <code>==</code>，拼接直接 <code>+=</code>，比 Java 简洁。</div>
+  </section>
+
+  <section class="lesson" id="l9">
+    <div class="lesson-head"><span class="lesson-num">9</span><h2>函数：把常用步骤打包<span class="en">Functions</span></h2></div>
+    <div class="callout fun"><b>打个比方：代工厂</b>函数像一家代工厂：你给它原材料（参数），它加工后交回成品（返回值）。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>函数</span></div><pre><code><span class="c">int</span> <span class="fn">add</span>(<span class="c">int</span> a, <span class="c">int</span> b) {     <span class="cm">// 返回类型 + 名字 + (参数)</span>
+    <span class="c">return</span> a + b;         <span class="cm">// 把 a+b 交回去</span>
+}
+
+<span class="c">int</span> <span class="fn">main</span>() {
+    <span class="c">int</span> result = <span class="fn">add</span>(<span class="s">3</span>, <span class="s">5</span>);   <span class="cm">// 调用，得到 8</span>
+    cout &lt;&lt; result &lt;&lt; endl;
+}</code></pre></div>
+    <div class="line-explain">
+      <h4>逐词讲解</h4>
+      <ol>
+        <li><code>int add(int a, int b)</code> —— 前面的 <code>int</code> 是"返回值类型"，<code>add</code> 是函数名，括号里是两个参数。</li>
+        <li><code>return a + b;</code> —— 把结果返回。</li>
+        <li><code>add(3, 5)</code> —— 调用函数，把 3 交给 a、5 交给 b。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="lesson" id="l10">
+    <div class="lesson-head"><span class="lesson-num">10</span><h2>真题实战：完整的 Mixing Milk 程序<span class="en">A Real USACO Problem</span></h2></div>
+    <p>看一道真正的 USACO 铜级真题——<span class="hl">Mixing Milk（混合牛奶）</span>，USACO 2018 年 12 月月赛。</p>
+    <div class="callout warn"><b>题目大意</b>农场主有 3 个牛奶桶，每个桶有<b>容量</b>和<b>现有奶量</b>。倒 100 次牛奶：1→2→3→1 循环，每次"尽量倒满"。最后输出 3 个桶各剩多少奶。</div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Mixing Milk · C++ 完整程序</span></div><pre><code><span class="c">#include</span> &lt;bits/stdc++.h&gt;
+<span class="c">using namespace</span> std;
+
+<span class="c">int</span> <span class="fn">main</span>() {
+    <span class="c">int</span> cap[<span class="s">3</span>], milk[<span class="s">3</span>];          <span class="cm">// 三个桶的容量 / 奶量</span>
+    <span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt; <span class="s">3</span>; i++)           <span class="cm">// 读入 3 组数据</span>
+        cin &gt;&gt; cap[i] &gt;&gt; milk[i];
+
+    <span class="c">for</span> (<span class="c">int</span> t = <span class="s">0</span>; t &lt; <span class="s">100</span>; t++) {      <span class="cm">// 倒 100 次</span>
+        <span class="c">int</span> frm = t % <span class="s">3</span>;               <span class="cm">// 倒出的桶</span>
+        <span class="c">int</span> to = (t + <span class="s">1</span>) % <span class="s">3</span>;           <span class="cm">// 接住的桶</span>
+        <span class="c">int</span> pour = <span class="fn">min</span>(milk[frm], cap[to] - milk[to]);
+        milk[frm] -= pour;
+        milk[to] += pour;
+    }
+
+    <span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt; <span class="s">3</span>; i++)           <span class="cm">// 输出答案</span>
+        cout &lt;&lt; milk[i] &lt;&lt; endl;
+    <span class="c">return</span> <span class="s">0</span>;
+}</code></pre></div>
+    <div class="line-explain">
+      <h4>完整解析</h4>
+      <ol>
+        <li><b>读入</b>：用数组 <code>cap</code>、<code>milk</code> 存 3 组数据。</li>
+        <li><b>模拟</b>：<code>t % 3</code> 得到"倒出的桶"，<code>(t+1) % 3</code> 得到"接住的桶"，用取余做环形循环。</li>
+        <li><b>倒多少</b>：<code>min(倒出的奶, 目标桶还能装多少)</code>。</li>
+        <li><b>更新输出</b>：两桶分别减加，最后逐行输出。</li>
+      </ol>
+    </div>
+    <div class="example"><b>试着算一遍</b>输入 <code>10 3</code>、<code>11 4</code>、<code>12 5</code>，最终输出 <code>0</code>、<code>10</code>、<code>2</code>。</div>
+  </section>
+
+  <!-- 模板速查 -->
+  <section class="tpl-section" id="tpl">
+    <div class="sec-head"><h2>铜级常用程序模板 · 22 段速查（C++）</h2><span class="en">Bronze Templates</span></div>
+    <p style="color:var(--muted);font-size:14.5px;margin:0 0 18px;">这些是铜级竞赛里反复出现的"小套路"，背熟之后直接套用。每段都可点右上角"复制"。</p>
+    <div class="tpl-grid">
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">1</span><h3>for 循环求和</h3><span class="tpl-tag">循环</span></div>
+        <p class="tpl-desc">累加器逐项加。</p>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>求和</span></div><pre><code><span class="c">long long</span> sum = <span class="s">0</span>;
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">1</span>; i &lt;= n; i++)
+    sum += i;</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>用 long long 存和，防止累加溢出。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">2</span><h3>数数（统计个数）</h3><span class="tpl-tag">统计</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>数数</span></div><pre><code><span class="c">int</span> cnt = <span class="s">0</span>;
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt; n; i++)
+    <span class="c">if</span> (a[i] &gt; <span class="s">0</span>) cnt++;</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>满足条件就计数加一。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">3</span><h3>求最大值</h3><span class="tpl-tag">最值</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>最大值</span></div><pre><code><span class="c">int</span> maxv = a[<span class="s">0</span>];
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">1</span>; i &lt; n; i++)
+    <span class="c">if</span> (a[i] &gt; maxv) maxv = a[i];
+<span class="cm">// 或 int maxv = *max_element(a, a + n);</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>先假设第一个最大，遇到更大的就更新。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">4</span><h3>求最小值</h3><span class="tpl-tag">最值</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>最小值</span></div><pre><code><span class="c">int</span> minv = a[<span class="s">0</span>];
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">1</span>; i &lt; n; i++)
+    minv = <span class="fn">min</span>(minv, a[i]);</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>逐个比较取最小，C++ 有 <code>min</code> 函数。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">5</span><h3>求最大值及下标</h3><span class="tpl-tag">最值</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>最大值+位置</span></div><pre><code><span class="c">int</span> maxv = a[<span class="s">0</span>], pos = <span class="s">0</span>;
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">1</span>; i &lt; n; i++)
+    <span class="c">if</span> (a[i] &gt; maxv) { maxv = a[i]; pos = i; }</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>更新最大值的同时记住位置。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">6</span><h3>求平均值</h3><span class="tpl-tag">统计</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>平均值</span></div><pre><code><span class="c">double</span> avg = <span class="s">1.0</span> * sum / n;   <span class="cm">// 乘 1.0 转小数</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>整数相除会丢掉小数，先乘 1.0 转 double 才保留小数。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">7</span><h3>交换两个变量</h3><span class="tpl-tag">基础</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>交换</span></div><pre><code>swap(a, b);   <span class="cm">// 内置交换函数</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>C++ 有内置 <code>swap</code>，一行搞定。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">8</span><h3>判断质数</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>判断质数</span></div><pre><code><span class="c">bool</span> <span class="fn">isPrime</span>(<span class="c">int</span> n) {
+    <span class="c">if</span> (n &lt; <span class="s">2</span>) <span class="c">return false</span>;
+    <span class="c">for</span> (<span class="c">int</span> i = <span class="s">2</span>; <span class="s">1LL</span> * i * i &lt;= n; i++)
+        <span class="c">if</span> (n % i == <span class="s">0</span>) <span class="c">return false</span>;
+    <span class="c">return true</span>;
+}</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>试除到根号 n。<code>1LL * i * i</code> 防止 i*i 溢出。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">9</span><h3>求所有因数</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>因数</span></div><pre><code><span class="c">for</span> (<span class="c">int</span> i = <span class="s">1</span>; i &lt;= n; i++)
+    <span class="c">if</span> (n % i == <span class="s">0</span>) { <span class="cm">/* i 是因数 */</span> }</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>从 1 试到 n，能整除就是因数。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">10</span><h3>最大公约数 gcd</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>gcd（递归）</span></div><pre><code><span class="c">int</span> <span class="fn">gcd</span>(<span class="c">int</span> a, <span class="c">int</span> b) {
+    <span class="c">if</span> (b != <span class="s">0</span>)
+        <span class="c">return</span> <span class="fn">gcd</span>(b, a % b);
+    <span class="c">return</span> a;
+}
+<span class="cm">// 或直接用 __gcd(a, b)</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>辗转相除递归版，也可用内置 <code>__gcd</code>。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">11</span><h3>最小公倍数 lcm</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>lcm</span></div><pre><code><span class="c">long long</span> <span class="fn">lcm</span>(<span class="c">long long</span> a, <span class="c">long long</span> b) {
+    <span class="c">return</span> a / <span class="fn">gcd</span>(a, b) * b;   <span class="cm">// 先除后乘防溢出</span>
+}</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>先除后乘防止中间结果溢出。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">12</span><h3>数位拆分</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>数位拆分</span></div><pre><code><span class="c">while</span> (n &gt; <span class="s">0</span>) {
+    <span class="c">int</span> d = n % <span class="s">10</span>;
+    n /= <span class="s">10</span>;
+}</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>取个位再除以 10，逐位拆出。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">13</span><h3>判断回文数</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>回文数</span></div><pre><code><span class="c">bool</span> <span class="fn">isPal</span>(<span class="c">int</span> x) {
+    <span class="c">int</span> rev = <span class="s">0</span>, t = x;
+    <span class="c">while</span> (t &gt; <span class="s">0</span>) { rev = rev * <span class="s">10</span> + t % <span class="s">10</span>; t /= <span class="s">10</span>; }
+    <span class="c">return</span> rev == x;
+}</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>把数字倒过来，看是否相等。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">14</span><h3>判断回文字符串</h3><span class="tpl-tag">字符串</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>回文串</span></div><pre><code><span class="c">bool</span> <span class="fn">isPal</span>(string s) {
+    <span class="c">int</span> l = <span class="s">0</span>, r = s.size() - <span class="s">1</span>;
+    <span class="c">while</span> (l &lt; r)
+        <span class="c">if</span> (s[l++] != s[r--]) <span class="c">return false</span>;
+    <span class="c">return true</span>;
+}</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>双指针相向比较两端字符。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">15</span><h3>反转数组</h3><span class="tpl-tag">数组</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>反转</span></div><pre><code>reverse(a.begin(), a.end());   <span class="cm">// 内置反转</span></code></pre></div>
+        <div class="tpl-explain"><b>详解</b>C++ 有 <code>reverse</code> 函数，数组、字符串都能反转。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">16</span><h3>求阶乘</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>阶乘</span></div><pre><code><span class="c">long long</span> f = <span class="s">1</span>;
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">1</span>; i &lt;= n; i++) f *= i;</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>阶乘增长极快，用 long long，超过 20! 就装不下。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">17</span><h3>斐波那契第 n 项</h3><span class="tpl-tag">循环</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>斐波那契</span></div><pre><code><span class="c">long long</span> a = <span class="s">0</span>, b = <span class="s">1</span>;
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">1</span>; i &lt;= n; i++) {
+    <span class="c">long long</span> c = a + b; a = b; b = c;
+}</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>两个变量滚动，避免递归重复计算。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">18</span><h3>判断闰年</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>闰年</span></div><pre><code><span class="c">bool</span> <span class="fn">isLeap</span>(<span class="c">int</span> y) {
+    <span class="c">return</span> (y % <span class="s">4</span> == <span class="s">0</span> &amp;&amp; y % <span class="s">100</span> != <span class="s">0</span>) || y % <span class="s">400</span> == <span class="s">0</span>;
+}</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>四年一闰，百年不闰，四百年再闰。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">19</span><h3>判断完全平方数</h3><span class="tpl-tag">数学</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>完全平方数</span></div><pre><code><span class="c">bool</span> <span class="fn">isSquare</span>(<span class="c">int</span> n) {
+    <span class="c">int</span> r = <span class="fn">sqrt</span>(n);
+    <span class="c">return</span> r * r == n;
+}</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>开方取整再平方比较。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">20</span><h3>统计 26 个字母次数</h3><span class="tpl-tag">字符串</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>字母计数</span></div><pre><code><span class="c">int</span> cnt[<span class="s">26</span>] = {};
+<span class="c">for</span> (<span class="c">char</span> c : s)
+    cnt[c - <span class="s">'a'</span>]++;</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>字符相减把字母映射到 0～25。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">21</span><h3>手写选择排序</h3><span class="tpl-tag">排序</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>选择排序</span></div><pre><code><span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt; n - <span class="s">1</span>; i++) {
+    <span class="c">int</span> m = i;
+    <span class="c">for</span> (<span class="c">int</span> j = i + <span class="s">1</span>; j &lt; n; j++)
+        <span class="c">if</span> (a[j] &lt; a[m]) m = j;
+    swap(a[i], a[m]);
+}</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>每轮找最小换到前面。竞赛里用 <code>sort</code> 更快。</div>
+      </div>
+
+      <div class="tpl">
+        <div class="tpl-head"><span class="tpl-num">22</span><h3>二维数组遍历求和</h3><span class="tpl-tag">数组</span></div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>二维求和</span></div><pre><code><span class="c">long long</span> sum = <span class="s">0</span>;
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt; R; i++)
+    <span class="c">for</span> (<span class="c">int</span> j = <span class="s">0</span>; j &lt; C; j++)
+        sum += g[i][j];</code></pre></div>
+        <div class="tpl-explain"><b>详解</b>两层循环扫过整张表格。</div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- while 应用 -->
+  <section class="tpl-section" id="while">
+    <div class="sec-head"><h2>while 循环 · 22 段竞赛应用（C++）</h2><span class="en">While Loop Patterns</span></div>
+    <p style="color:var(--muted);font-size:14.5px;margin:0 0 18px;">while 循环是竞赛里最灵活的循环。下面 22 段都是真题里反复出现的 while 用法，每段都配了详细的中文解释。</p>
+    <div class="tpl-grid">
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">1</span><h3>多组测试 while(t--)</h3><span class="tpl-tag">读入</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>多组测试</span></div><pre><code><span class="c">int</span> t; cin &gt;&gt; t;
+<span class="c">while</span> (t--) {
+    <span class="cm">// 处理一组测试数据</span>
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b><code>t--</code> 先判断后减 1，共循环 t 次，是最常见的多组输入模板。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">2</span><h3>读到文件末尾</h3><span class="tpl-tag">读入</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>读到末尾</span></div><pre><code><span class="c">int</span> x;
+<span class="c">while</span> (cin &gt;&gt; x) {
+    <span class="cm">// 处理 x</span>
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b><code>cin &gt;&gt; x</code> 读到末尾会变成"假"，循环自动停，是读未知个数输入的惯用法。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">3</span><h3>数位拆分</h3><span class="tpl-tag">数学</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>数位拆分</span></div><pre><code><span class="c">while</span> (n &gt; <span class="s">0</span>) {
+    <span class="c">int</span> d = n % <span class="s">10</span>; n /= <span class="s">10</span>;
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>取个位再除以 10，逐位拆出。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">4</span><h3>求数位和</h3><span class="tpl-tag">数学</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>数位和</span></div><pre><code><span class="c">int</span> sum = <span class="s">0</span>;
+<span class="c">while</span> (n &gt; <span class="s">0</span>) { sum += n % <span class="s">10</span>; n /= <span class="s">10</span>; }</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>数位拆分的累加版。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">5</span><h3>十进制转二进制</h3><span class="tpl-tag">数学</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>转二进制</span></div><pre><code>string s = <span class="s">""</span>;
+<span class="c">while</span> (n &gt; <span class="s">0</span>) {
+    s += <span class="s">char</span>(<span class="s">'0'</span> + n % <span class="s">2</span>);
+    n /= <span class="s">2</span>;
+}
+reverse(s.begin(), s.end());</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>除 2 取余得到低位在前，最后反转。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">6</span><h3>求 log2(n)</h3><span class="tpl-tag">数学</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>log2</span></div><pre><code><span class="c">int</span> k = <span class="s">0</span>;
+<span class="c">while</span> (n &gt; <span class="s">1</span>) { n /= <span class="s">2</span>; k++; }</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>n 是 2 的幂时，数一数能除几次 2。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">7</span><h3>迭代版 gcd</h3><span class="tpl-tag">数学</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>迭代 gcd</span></div><pre><code><span class="c">while</span> (b != <span class="s">0</span>) {
+    <span class="c">int</span> t = a % b; a = b; b = t;
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>辗转相除迭代版，和递归版等价。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">8</span><h3>提取 2 的因子</h3><span class="tpl-tag">数学</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>提 2 因子</span></div><pre><code><span class="c">int</span> cnt = <span class="s">0</span>;
+<span class="c">while</span> (n % <span class="s">2</span> == <span class="s">0</span>) { n /= <span class="s">2</span>; cnt++; }</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>不断除 2 计数，得到 2 的幂次。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">9</span><h3>双指针判断回文</h3><span class="tpl-tag">字符串</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>回文</span></div><pre><code><span class="c">int</span> l = <span class="s">0</span>, r = s.size() - <span class="s">1</span>;
+<span class="c">while</span> (l &lt; r)
+    <span class="c">if</span> (s[l++] != s[r--]) <span class="c">return false</span>;</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>两端相向比较。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">10</span><h3>二分查找</h3><span class="tpl-tag">二分</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>二分</span></div><pre><code><span class="c">int</span> lo = <span class="s">0</span>, hi = n - <span class="s">1</span>;
+<span class="c">while</span> (lo &lt;= hi) {
+    <span class="c">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;
+    <span class="c">if</span> (a[mid] == target) <span class="c">break</span>;
+    <span class="c">else if</span> (a[mid] &lt; target) lo = mid + <span class="s">1</span>;
+    <span class="c">else</span> hi = mid - <span class="s">1</span>;
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>中点用 lo+(hi-lo)/2 防溢出。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">11</span><h3>BFS 队列遍历</h3><span class="tpl-tag">图论</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>BFS</span></div><pre><code>queue&lt;<span class="c">int</span>&gt; q;
+<span class="c">while</span> (!q.empty()) {
+    <span class="c">int</span> u = q.front(); q.pop();
+    <span class="c">for</span> (<span class="c">int</span> v : adj[u])
+        <span class="c">if</span> (!vis[v]) { vis[v] = <span class="c">true</span>; q.push(v); }
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>只要队列不空就出队、扩展邻居。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">12</span><h3>单调栈</h3><span class="tpl-tag">数据结构</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>单调栈</span></div><pre><code><span class="c">while</span> (!stk.empty() &amp;&amp; a[stk.top()] &lt; a[i]) {
+    ans[stk.top()] = i; stk.pop();
+}
+stk.push(i);</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>弹掉不满足单调性的栈顶。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">13</span><h3>滑动窗口收缩</h3><span class="tpl-tag">双指针</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>滑动窗口</span></div><pre><code><span class="c">int</span> l = <span class="s">0</span>, sum = <span class="s">0</span>;
+<span class="c">for</span> (<span class="c">int</span> r = <span class="s">0</span>; r &lt; n; r++) {
+    sum += a[r];
+    <span class="c">while</span> (sum &gt; S) { sum -= a[l]; l++; }
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>窗口和超了就收缩左端。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">14</span><h3>3n+1 猜想</h3><span class="tpl-tag">模拟</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>3n+1</span></div><pre><code><span class="c">while</span> (x != <span class="s">1</span>) {
+    <span class="c">if</span> (x % <span class="s">2</span> == <span class="s">0</span>) x /= <span class="s">2</span>;
+    <span class="c">else</span> x = x * <span class="s">3</span> + <span class="s">1</span>;
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>偶数除 2、奇数乘 3 加 1。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">15</span><h3>去掉末尾的 0</h3><span class="tpl-tag">数学</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>去末尾 0</span></div><pre><code><span class="c">while</span> (x &gt; <span class="s">0</span> &amp;&amp; x % <span class="s">10</span> == <span class="s">0</span>) x /= <span class="s">10</span>;</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>只要个位是 0 就除 10。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">16</span><h3>无限读入 + break</h3><span class="tpl-tag">读入</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>while(true)</span></div><pre><code><span class="c">while</span> (<span class="c">true</span>) {
+    <span class="c">int</span> x; cin &gt;&gt; x;
+    <span class="c">if</span> (x == <span class="s">0</span>) <span class="c">break</span>;
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>无限循环配合 break 在哨兵值跳出。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">17</span><h3>计数排序展开</h3><span class="tpl-tag">排序</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>计数排序</span></div><pre><code><span class="c">int</span> idx = <span class="s">0</span>;
+<span class="c">for</span> (<span class="c">int</span> v = <span class="s">0</span>; v &lt;= MAX; v++)
+    <span class="c">while</span> (cnt[v]--) a[idx++] = v;</code></pre></div>
+      <div class="tpl-explain"><b>详解</b><code>cnt[v]--</code> 先判断后减，把 v 重复输出 cnt[v] 次。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">18</span><h3>累加到够</h3><span class="tpl-tag">双指针</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>累加</span></div><pre><code><span class="c">while</span> (sum &lt; target) { sum += a[i]; i++; }</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>累计和不够就继续加。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">19</span><h3>模拟轮次</h3><span class="tpl-tag">模拟</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>模拟轮次</span></div><pre><code><span class="c">int</span> turn = <span class="s">1</span>;
+<span class="c">while</span> (turn &lt;= N) { <span class="cm">/* 模拟第 turn 轮 */</span> turn++; }</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>计数器模拟 N 轮过程。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">20</span><h3>提取质因子</h3><span class="tpl-tag">数学</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>质因子</span></div><pre><code><span class="c">for</span> (<span class="c">int</span> i = <span class="s">2</span>; <span class="s">1LL</span> * i * i &lt;= n; i++)
+    <span class="c">while</span> (n % i == <span class="s">0</span>) { <span class="cm">/* i 是质因子 */</span> n /= i; }</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>内层 while 把同一个因子抽干。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">21</span><h3>快速幂</h3><span class="tpl-tag">数学</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>快速幂</span></div><pre><code><span class="c">long long</span> res = <span class="s">1</span>;
+<span class="c">while</span> (b &gt; <span class="s">0</span>) {
+    <span class="c">if</span> (b &amp; <span class="s">1</span>) res = res * a % mod;
+    a = a * a % mod;
+    b &gt;&gt;= <span class="s">1</span>;
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>把指数看成二进制，逐位累乘。</div></div>
+
+      <div class="tpl"><div class="tpl-head"><span class="tpl-num">22</span><h3>模拟倒牛奶</h3><span class="tpl-tag">模拟</span></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>倒牛奶</span></div><pre><code><span class="c">int</span> i = <span class="s">0</span>, t = <span class="s">100</span>;
+<span class="c">while</span> (t--) {
+    <span class="c">int</span> frm = i % <span class="s">3</span>, to = (i + <span class="s">1</span>) % <span class="s">3</span>;
+    <span class="c">int</span> pour = <span class="fn">min</span>(milk[frm], cap[to] - milk[to]);
+    milk[frm] -= pour; milk[to] += pour;
+    i++;
+}</code></pre></div>
+      <div class="tpl-explain"><b>详解</b>真题 Mixing Milk 的 while 写法，倒 100 次。</div></div>
+
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>USACO 备考营 · 铜级 C++ 基础知识</span>
+    <span>语言切换：<a href="bronze-java.html" style="color:var(--brand-dark);font-weight:700;">Java</a> · <a href="bronze-python.html" style="color:var(--brand-dark);font-weight:700;">Python</a></span>
+  </div>
+</footer>
+
+<a class="to-top" id="toTop" href="#top" title="回到顶部">↑</a>
+
+<script>
+document.querySelectorAll('.code').forEach(function(block){
+  var btn = document.createElement('button');
+  btn.className = 'copy';
+  btn.textContent = '复制';
+  btn.addEventListener('click', function(){
+    var code = block.querySelector('pre code').innerText;
+    navigator.clipboard.writeText(code).then(function(){
+      btn.textContent = '已复制 ✓';
+      setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+var toTop = document.getElementById('toTop');
+window.addEventListener('scroll', function(){
+  if (window.scrollY > 400) toTop.classList.add('show');
+  else toTop.classList.remove('show');
+});
+</script>
+
+</body>
+</html>

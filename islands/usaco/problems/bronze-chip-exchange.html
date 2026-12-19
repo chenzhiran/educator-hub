@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>筹码兑换 Chip Exchange · USACO 铜级真题精讲</title>
+<style>
+:root{--brand:#705cf6;--brand-dark:#5b4be8;--brand-warm:#8b7cff;--brand-soft:rgba(112,92,246,0.10);--bg:#ffffff;--text:#111827;--muted:#667085;--border:#e8eaf2;--surface-soft:#f7f6ff;--code-bg:#0f172a;--code-text:#e2e8f0;--ok:#16a34a;--danger:#dc2626;--warn:#d97706;--bronze:#b45309;}
+*{box-sizing:border-box;}html{scroll-behavior:smooth;}
+body{margin:0;color:var(--text);background:radial-gradient(1000px 520px at 78% -4%,rgba(112,92,246,.09),transparent 66%),var(--bg);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.8;overflow-x:hidden;}
+a{color:inherit;text-decoration:none;}
+.wrap{width:min(1000px,calc(100% - 40px));margin:0 auto;}
+.site-header{position:sticky;top:0;z-index:40;border-bottom:1px solid var(--border);background:rgba(255,255,255,.9);backdrop-filter:saturate(140%) blur(10px);box-shadow:0 4px 20px rgba(17,24,39,.05);}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 0;}
+.brand{display:inline-flex;align-items:center;gap:11px;font-weight:900;font-size:18px;white-space:nowrap;}
+.brand .logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand-warm));color:#fff;display:grid;place-items:center;font-weight:900;font-size:16px;box-shadow:0 8px 18px rgba(112,92,246,.30);}
+.brand .sub{font-size:12px;color:var(--muted);font-weight:600;display:block;line-height:1.1;}
+.nav{display:flex;gap:4px;flex-wrap:wrap;}
+.nav a{padding:8px 14px;border-radius:9px;font-size:14.5px;font-weight:700;color:var(--text);transition:.16s;}
+.nav a:hover{background:var(--brand-soft);color:var(--brand-dark);}
+.nav a.on{background:var(--brand);color:#fff;box-shadow:0 8px 18px rgba(112,92,246,.28);}
+.breadcrumb{font-size:13.5px;color:var(--muted);padding:22px 0 0;}
+.breadcrumb a{color:var(--brand-dark);font-weight:700;}
+.page-head{padding:14px 0 6px;}
+.lv{display:inline-flex;gap:6px;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:800;color:#fff;background:var(--bronze);}
+h1{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin:14px 0 6px;letter-spacing:-.5px;}
+.en{color:var(--muted);font-size:14.5px;font-weight:600;}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;}
+.chip{font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;background:var(--surface-soft);color:#4338ca;border:1px solid #e5e0ff;}
+.section{padding:26px 0;}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin-bottom:16px;}
+.sec-head h2{font-size:22px;font-weight:900;margin:0;}
+.sec-head .en{font-size:13px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:24px;box-shadow:0 12px 30px rgba(17,24,39,.05);margin-bottom:18px;}
+.card h3{margin:0 0 10px;font-size:18px;font-weight:800;}
+.card p{margin:8px 0;}
+.card ul,.card ol{margin:8px 0;padding-left:22px;}
+.card li{margin:5px 0;}
+.problem-en{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:14px;padding:18px 20px;font-size:14.5px;color:#3b2f8f;}
+.problem-en p{margin:6px 0;}
+.callout{border-radius:14px;padding:16px 20px;border:1px solid;font-size:14.5px;margin:16px 0;}
+.callout.warn{background:#fff8eb;border-color:#f6d7a1;color:#7a4d0b;}
+.callout.info{background:var(--brand-soft);border-color:#ddd6ff;color:#3b2f8f;}
+.callout.ok{background:#f0fdf4;border-color:#bbf7d0;color:#14532d;}
+.callout.danger{background:#fef2f2;border-color:#fecaca;color:#991b1b;}
+.callout b{display:block;margin-bottom:4px;}
+.steps{display:grid;gap:12px;}
+.step{position:relative;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px 16px 60px;box-shadow:0 8px 20px rgba(17,24,39,.04);}
+.step .n{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;}
+.step b{color:var(--text);}
+.step .formula{display:inline-block;background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:8px;padding:2px 10px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13.5px;color:#4338ca;margin:2px 0;}
+.diagram{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;margin:14px 0;}
+.diagram .cap{font-size:13px;color:var(--muted);margin-top:8px;}
+pre{background:var(--code-bg);color:var(--code-text);padding:20px;border-radius:14px;overflow-x:auto;font-family:"JetBrains Mono","Consolas","Courier New",monospace;font-size:13.5px;line-height:1.65;margin:12px 0;}
+code.inline{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;color:#4338ca;}
+.lang{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#4338ca;padding:3px 10px;border-radius:6px;}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;font-size:14px;}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}
+th{background:var(--surface-soft);font-weight:800;}
+tr:last-child td{border-bottom:none;}
+.prev-next{display:flex;justify-content:space-between;gap:14px;margin-top:26px;}
+.pn{flex:1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px;transition:.16s;}
+.pn:hover{border-color:var(--brand);}
+.pn .lbl{font-size:12px;color:var(--muted);font-weight:700;}
+.pn b{display:block;font-size:15px;margin-top:2px;}
+.pn.next{text-align:right;}
+footer{border-top:1px solid var(--border);margin-top:40px;padding:30px 0;color:var(--muted);font-size:13.5px;}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+@media(max-width:760px){.header-inner{flex-wrap:wrap;}}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="../index.html"><span class="logo">U</span><span>USACO 备考营<span class="sub">2026–2027 · AI 辅助备考</span></span></a>
+    <nav class="nav">
+      <a href="../index.html">首页</a>
+      <a href="../plan.html">备考计划</a>
+      <a href="../ai-method.html">AI 辅助备考</a>
+      <a class="on" href="../problems.html">真题精讲</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="breadcrumb"><a href="../problems.html">真题精讲</a> / 铜级 / 筹码兑换</div>
+  <div class="page-head">
+    <span class="lv">🥉 青铜 Bronze</span>
+    <h1>筹码兑换</h1>
+    <div class="en">Chip Exchange · USACO 2026 First Contest · Bronze Problem 1</div>
+    <div class="meta">
+      <span class="chip">模拟</span><span class="chip">贪心</span><span class="chip">取模推导</span><span class="chip">64 位整数</span><span class="chip">O(1)</span>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="sec-head"><h2>一、题目</h2><span class="en">Problem</span></div>
+    <div class="problem-en">
+      <p><b>Chip Exchange</b> — Bessie the cow has in her possession <b>A</b> chips of type A and <b>B</b> chips of type B (0 ≤ A, B ≤ 10⁹). She can perform the following operation as many times as she likes:</p>
+      <p>If she has at least <b>cB</b> chips of type B, exchange <b>cB</b> chips of type B for <b>cA</b> chips of type A (1 ≤ cA, cB ≤ 10⁹).</p>
+      <p>Determine the minimum non-negative integer <b>x</b> such that: after receiving <b>x</b> additional <i>random</i> chips, it is guaranteed that Bessie can end up with at least <b>fA</b> chips of type A (0 ≤ fA ≤ 10⁹).</p>
+    </div>
+    <div class="callout info"><b>📖 中文翻译</b>奶牛 Bessie 手里有 <b>A</b> 个「A 型筹码」和 <b>B</b> 个「B 型筹码」。她可以无限次执行操作：只要 B 型筹码 ≥ cB 个，就用 cB 个 B 型筹码换成 cA 个 A 型筹码。求最小的非负整数 <b>x</b>，使得在额外收到 x 个「随机」筹码后，能保证 Bessie 最终拥有至少 fA 个 A 型筹码。</div>
+    <div class="card">
+      <h3>输入 / 输出格式</h3>
+      <ul>
+        <li>第一行 T（1 ≤ T ≤ 10⁴），测试组数；接下来 T 行，每行 5 个整数 A, B, cA, cB, fA。</li>
+        <li>每组输出一行答案。注意数值可能极大，需用 64 位整数（<code class="inline">long long</code>）。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>二、题意理解（打个比方）</h2><span class="en">Understanding</span></div>
+    <div class="card">
+      <p>把「A 型筹码」想成<b>红色玻璃珠</b>，「B 型筹码」想成<b>蓝色玻璃珠</b>。</p>
+      <ul>
+        <li>你手里现在有 <b>A</b> 颗红珠、<b>B</b> 颗蓝珠。</li>
+        <li>规则：<b>cB 颗蓝珠可以换 cA 颗红珠</b>（只要蓝珠够 cB 颗，想换多少次都行）。</li>
+        <li>有一个「捣蛋鬼」会随机塞给你 x 颗珠子——可能是红的也可能是蓝的，但总数正好 x 颗。</li>
+        <li>问：x 最小是几，才能保证——<b>不管捣蛋鬼怎么分配红蓝</b>，你都能通过兑换，最终手里红珠 ≥ fA 颗？</li>
+      </ul>
+      <p style="color:var(--muted);">关键点是「保证」两个字：我们要防的是<b>最坏情况</b>，而不是平均水平。</p>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 560 170" width="100%" role="img" aria-label="兑换操作示意图">
+        <text x="60" y="38" font-size="16" fill="#334155" font-weight="700">兑换前（蓝珠多）</text>
+        <circle cx="80" cy="95" r="16" fill="#3b82f6"/><circle cx="120" cy="95" r="16" fill="#3b82f6"/><circle cx="160" cy="95" r="16" fill="#3b82f6"/>
+        <text x="80" y="100" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">B</text>
+        <text x="120" y="100" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">B</text>
+        <text x="160" y="100" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">B</text>
+        <text x="240" y="103" font-size="30" fill="#705cf6" font-weight="900">→</text>
+        <circle cx="340" cy="95" r="16" fill="#ef4444"/><circle cx="380" cy="95" r="16" fill="#ef4444"/>
+        <text x="340" y="100" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">A</text>
+        <text x="380" y="100" text-anchor="middle" fill="#fff" font-size="13" font-weight="700">A</text>
+        <text x="280" y="150" text-anchor="middle" font-size="14" fill="#64748b">例：cB=3 颗蓝珠 → 换 cA=2 颗红珠，蓝少红多</text>
+      </svg>
+      <div class="cap">图 1 · 兑换操作：cB 颗蓝 → cA 颗红</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>三、思路分析</h2><span class="en">Approach</span></div>
+    <div class="steps">
+      <div class="step"><span class="n">1</span><b>先看 x = 0 行不行。</b>把手里蓝珠尽量全换成红珠，最多能凑出的红珠数是 <span class="formula">init = A + ⌊B / cB⌋ · cA</span>。若 <span class="formula">init ≥ fA</span>，什么都不用补，答案就是 0。</div>
+      <div class="step"><span class="n">2</span><b>否则 x &gt; 0，改求「最坏情况」。</b>设捣蛋鬼塞了 nA 颗红、nB 颗蓝（nA + nB = y，最后答案 x = y + 1）。我们要找「凑不够 fA」时 y 的最大值。凑不够的判定是 <span class="formula">⌊(B + nB)/cB⌋ · cA + A + nA &lt; fA</span>。</div>
+      <div class="step"><span class="n">3</span><b>关键观察：最亏的塞法，蓝珠一定「差 1 颗就多换一次」。</b>即 B + nB 对 cB 取模必须等于 cB − 1。为什么？若余数是别的值，再多塞 1 颗蓝珠也不会跨过 cB 的倍数、兑换次数不变，仍凑不够，却让 y 更大——说明还没到最坏。于是 nB 起点是 <span class="formula">nB₀ = cB − 1 − (B mod cB)</span>，之后每多塞 cB 颗蓝算一档：<span class="formula">nB = nB₀ + i·cB</span>。</div>
+      <div class="step"><span class="n">4</span><b>蓝珠定在 nB₀ 时，红珠最多能塞多少？</b>此时兑换次数和 x=0 时一样，最多塞 <span class="formula">nA₀ = fA − 1 − init</span> 颗红（再多 1 颗红就够 fA 了）。</div>
+      <div class="step"><span class="n">5</span><b>每多塞 cB 颗蓝（i 加 1），就多换出 cA 颗红，红珠额度减 cA。</b>即 nA = nA₀ − i·cA。总和 y = nA + nB = <span class="formula">nA₀ + nB₀ + i·(cB − cA)</span>。分两种：
+        <ul>
+          <li><b>cA ≥ cB</b>：蓝换红「不划算」，塞蓝越多 y 越小，取 i = 0，<span class="formula">y = nA₀ + nB₀</span>。</li>
+          <li><b>cA &lt; cB</b>：蓝换红「划算」，塞蓝越多 y 越大，i 尽量大；受 nA ≥ 0 限制，最大 i = ⌊nA₀ / cA⌋，此时 <span class="formula">y = nB₀ + ⌊nA₀/cA⌋·cB + (nA₀ mod cA)</span>。</li>
+        </ul>
+      </div>
+      <div class="step"><span class="n">6</span><b>最终答案 x = y + 1。</b>最坏情况下塞 y 颗还凑不够，塞 y+1 颗就无论如何都够了。</div>
+    </div>
+    <div class="diagram">
+      <svg viewBox="0 0 560 165" width="100%" role="img" aria-label="最坏情况取模示意">
+        <text x="280" y="28" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">蓝珠按 cB 个一组分组（例：cB = 4）</text>
+        <rect x="30" y="52" width="82" height="42" rx="8" fill="#dbeafe" stroke="#93c5fd"/><text x="71" y="78" text-anchor="middle" font-size="13" fill="#334155">第 0 组</text>
+        <rect x="124" y="52" width="82" height="42" rx="8" fill="#dbeafe" stroke="#93c5fd"/><text x="165" y="78" text-anchor="middle" font-size="13" fill="#334155">第 1 组</text>
+        <rect x="218" y="52" width="82" height="42" rx="8" fill="#dbeafe" stroke="#93c5fd"/><text x="259" y="78" text-anchor="middle" font-size="13" fill="#334155">第 2 组</text>
+        <rect x="312" y="52" width="82" height="42" rx="8" fill="#fee2e2" stroke="#fca5a5"/><text x="353" y="78" text-anchor="middle" font-size="13" fill="#b91c1c">缺 1 个满组</text>
+        <text x="30" y="125" font-size="13" fill="#64748b">每组满 cB 颗就多换 1 次红珠</text>
+        <text x="30" y="147" font-size="13" fill="#b91c1c" font-weight="700">最坏情况：蓝珠塞到「差 1 颗就凑满下一组」→ B + nB ≡ cB − 1 (mod cB)</text>
+      </svg>
+      <div class="cap">图 2 · 最坏情况的取模解释</div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>四、满分参考程序</h2><span class="en">Full Score Solution</span></div>
+    <p><span class="lang">Python</span></p>
+<pre>def solve(A, B, cA, cB, fA):
+    # x = 0 时，把蓝筹码全部换成红筹码后，红筹码总数
+    init = B // cB * cA + A
+    if init &gt;= fA:
+        return 0            # 已经够，不用补
+
+    # nA0：蓝筹码塞到「最亏」位置时，最多还能塞几个红筹码
+    nA0 = fA - 1 - init
+    # nB0：让 B + nB 对 cB 取余等于 cB-1 的最小蓝筹码数
+    nB0 = cB - 1 - B % cB
+
+    if cA &gt;= cB:
+        y = nB0 + nA0                     # 蓝换红不划算 → i = 0
+    else:
+        y = nB0 + nA0 // cA * cB + nA0 % cA   # 蓝换红划算 → i 取最大
+    return y + 1
+
+def main():
+    import sys
+    data = sys.stdin.read().split()
+    t = int(data[0])
+    idx = 1
+    out = []
+    for _ in range(t):
+        A = int(data[idx]); B = int(data[idx+1])
+        cA = int(data[idx+2]); cB = int(data[idx+3]); fA = int(data[idx+4])
+        idx += 5
+        out.append(str(solve(A, B, cA, cB, fA)))
+    print("\n".join(out))
+
+if __name__ == "__main__":
+    main()</pre>
+    <p><span class="lang">C++</span></p>
+<pre>#include &lt;bits/stdc++.h&gt;
+using namespace std;
+using ll = long long;
+
+ll solve(ll A, ll B, ll cA, ll cB, ll fA) {
+    // x = 0 时，把蓝筹码全部换成红筹码后，红筹码总数
+    ll init = B / cB * cA + A;
+    if (init &gt;= fA) return 0;   // 已经够，不用补
+
+    // nA0：蓝筹码塞到「最亏」位置时，最多还能塞几个红筹码
+    ll nA0 = fA - 1 - init;
+    // nB0：让 B + nB 对 cB 取余等于 cB-1 的最小蓝筹码数
+    ll nB0 = cB - 1 - B % cB;
+
+    ll y;
+    if (cA &gt;= cB) {
+        y = nB0 + nA0;                       // 蓝换红不划算 → i = 0
+    } else {
+        y = nB0 + nA0 / cA * cB + nA0 % cA;  // 蓝换红划算 → i 取最大
+    }
+    return y + 1;
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int T;
+    cin &gt;&gt; T;
+    while (T--) {
+        ll A, B, cA, cB, fA;
+        cin &gt;&gt; A &gt;&gt; B &gt;&gt; cA &gt;&gt; cB &gt;&gt; fA;
+        cout &lt;&lt; solve(A, B, cA, cB, fA) &lt;&lt; '\n';
+    }
+    return 0;
+}</pre>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>五、程序逐段解释</h2><span class="en">Line by Line</span></div>
+    <div class="card">
+      <ul>
+        <li><b>init = B / cB * cA + A</b>：B / cB 是整除（能换几次），乘以 cA 得到换出的红筹码数，加上本来就有的 A，就是「不额外拿筹码时红筹码的最大值」。</li>
+        <li><b>if init ≥ fA: return 0</b>：如果本来就能凑够 fA 个红筹码，那 x = 0 即可，直接返回。</li>
+        <li><b>nA0 = fA - 1 - init</b>：当蓝筹码塞到「最亏」位置（兑换次数和 x=0 一样）时，红筹码最多还能塞 nA0 个而不够 fA（因为 init + nA0 = fA - 1，再多 1 个就到 fA）。</li>
+        <li><b>nB0 = cB - 1 - B % cB</b>：让「蓝筹码总数 B + nB 对 cB 取余 = cB - 1」所需补的蓝筹码数。这是「最亏」的蓝筹码塞法起点——差 1 颗就多换一次。</li>
+        <li><b>分情况 y</b>：
+          <ul>
+            <li>若 cA ≥ cB（换得不划算，甚至可能换少），每多塞 cB 颗蓝反而让总「亏的量」变小，所以 i = 0 最大，y = nA0 + nB0。</li>
+            <li>若 cA &lt; cB（换得划算），尽量多塞蓝，i = nA0 / cA（整除，即最多能抵消掉的「档数」），剩余红珠 nA0 % cA，蓝珠贡献 nA0 / cA * cB，再加上起点 nB0。</li>
+          </ul>
+        </li>
+        <li><b>return y + 1</b>：y 是「最坏情况下还能凑不够」的最大筹码数，加 1 就是保证凑够的临界值。</li>
+      </ul>
+    </div>
+    <div class="callout warn"><b>⚠️ 易错点</b>
+      <ul style="margin:6px 0 0 18px;">
+        <li>要用 <b>64 位整数</b>（C++ 的 <code class="inline">long long</code> / Python 的 int 自动大整数）。fA、cA、cB 都能到 10⁹，相乘会到 10¹⁸ 量级，用 int 会溢出。</li>
+        <li>「最坏情况」不是「平均情况」——别去算期望，要盯着「保证」两个字想最坏的塞法。</li>
+        <li>别忘了先判 x = 0：很多组答案直接就是 0。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>六、复杂度与总结</h2><span class="en">Complexity</span></div>
+    <div class="card">
+      <p><b>时间复杂度</b>：每组 O(1)，总 O(T)。<b>空间复杂度</b>：O(1)。</p>
+      <p><b>一句话总结</b>：先看 0 行不行；不行就找「最坏塞法」——蓝珠塞到「差 1 颗换一次」，再根据「换得划不划算」决定多塞蓝还是多塞红。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>七、AI 辅助要点</h2><span class="en">AI-Assisted</span></div>
+    <div class="card">
+      <ul>
+        <li><b>读题（提示词 8）</b>：把英文题翻译成中文，抓住「exchange cB B 换 cA A」「guaranteed 保证」「minimum x」三个关键点。</li>
+        <li><b>引导（提示词 1）</b>：「先想 x=0 行不行？不行的话，为什么多拿 1 个可能不够？拿多少个蓝珠最『亏』？」</li>
+        <li><b>边界对拍（提示词 6）</b>：测 <code class="inline">A=0, B=0</code>、<code class="inline">cA=1, cB=10⁹</code>、<code class="inline">fA=0</code>、<code class="inline">cA=cB</code>、极大值等。</li>
+        <li><b>无 AI 复现（提示词 5）</b>：关掉 AI，限时独立重写一遍，确认真的掌握了取模推导。</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="prev-next">
+    <div class="pn"><span class="lbl">← 铜级</span><b>已是最前一题</b></div>
+    <a class="pn next" href="bronze-cow-splits.html"><span class="lbl">下一篇 · 铜级</span><b>COW 拆分 →</b></a>
+  </div>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>USACO 备考营 · 2026–2027 赛季</span>
+    <span>题目出自 USACO 2026 First Contest（season26contest1）</span>
+  </div>
+</footer>
+
+</body>
+</html>

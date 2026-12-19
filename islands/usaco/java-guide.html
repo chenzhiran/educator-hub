@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USACO Java 知识点全攻略 · 铜级 + 银级</title>
+<style>
+:root{
+  --brand:#705cf6; --brand-dark:#5b4be8; --brand-warm:#8b7cff;
+  --brand-soft:rgba(112,92,246,0.10);
+  --bg:#ffffff; --text:#111827; --muted:#667085; --border:#e8eaf2;
+  --surface-soft:#f7f6ff; --code-bg:#0f172a; --code-text:#e2e8f0;
+  --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+  --bronze:#b45309; --bronze-soft:#fef3c7; --silver:#64748b; --silver-soft:#e2e8f0;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; color:var(--text);
+  background:
+    radial-gradient(1000px 520px at 78% -4%, rgba(112,92,246,.09), transparent 66%),
+    var(--bg);
+  font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.75; overflow-x:hidden;
+}
+a{color:inherit; text-decoration:none;}
+.wrap{width:min(1180px,calc(100% - 40px)); margin:0 auto;}
+
+/* 顶栏 */
+.site-header{position:sticky; top:0; z-index:50; border-bottom:1px solid var(--border); background:rgba(255,255,255,.92); backdrop-filter:saturate(140%) blur(10px); box-shadow:0 4px 20px rgba(17,24,39,.05);}
+.header-inner{display:flex; align-items:center; justify-content:space-between; gap:18px; padding:14px 0;}
+.brand{display:inline-flex; align-items:center; gap:11px; font-weight:900; font-size:18px; white-space:nowrap;}
+.brand .logo{width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--brand),var(--brand-warm)); color:#fff; display:grid; place-items:center; font-weight:900; font-size:16px; box-shadow:0 8px 18px rgba(112,92,246,.30);}
+.brand .sub{font-size:12px; color:var(--muted); font-weight:600; display:block; line-height:1.1;}
+.nav{display:flex; gap:4px; flex-wrap:wrap;}
+.nav a{padding:8px 14px; border-radius:9px; font-size:14.5px; font-weight:700; color:var(--text); transition:.16s;}
+.nav a:hover{background:var(--brand-soft); color:var(--brand-dark);}
+.nav a.on{background:var(--brand); color:#fff; box-shadow:0 8px 18px rgba(112,92,246,.28);}
+
+/* 页头 */
+.page-head{padding:44px 0 6px;}
+.kicker{display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:var(--brand-soft); color:var(--brand-dark); font-weight:700; font-size:13px;}
+h1{font-size:clamp(28px,3.6vw,44px); font-weight:900; margin:16px 0 10px; letter-spacing:-.5px; line-height:1.25;}
+h1 .accent{color:var(--brand);}
+.page-head .lead{color:var(--muted); font-size:16.5px; max-width:780px; margin:0;}
+.head-stats{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-top:26px;}
+.stat{background:#fff; border:1px solid var(--border); border-radius:16px; padding:16px 18px; box-shadow:0 10px 26px rgba(17,24,39,.05);}
+.stat b{font-size:24px; font-weight:900; display:block; line-height:1.2;}
+.stat span{font-size:12.5px; color:var(--muted);}
+.stat.b{color:var(--bronze);} .stat.s{color:var(--silver);} .stat.p{color:var(--brand);}
+
+/* 阅读地图 */
+.map-section{padding:30px 0 10px;}
+.sec-head{display:flex; align-items:baseline; gap:12px; margin-bottom:16px;}
+.sec-head h2{font-size:22px; font-weight:900; margin:0;}
+.sec-head .en{color:var(--muted); font-size:13px; font-weight:600;}
+.map{display:flex; flex-wrap:wrap; gap:8px;}
+.map a{display:inline-flex; align-items:center; gap:7px; padding:7px 13px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:13.5px; font-weight:700; color:var(--text); transition:.15s;}
+.map a:hover{border-color:var(--brand); color:var(--brand-dark); background:var(--brand-soft);}
+.map a .dot{width:8px; height:8px; border-radius:50%;}
+.map a.br .dot{background:var(--bronze);} .map a.sv .dot{background:var(--silver);}
+
+/* 分组标题 */
+.div-banner{display:flex; align-items:center; gap:12px; margin:44px 0 8px; padding:16px 20px; border-radius:16px; font-weight:900; font-size:20px; color:#fff;}
+.div-banner .sub{font-size:13px; font-weight:700; opacity:.9; display:block; line-height:1.2;}
+.div-banner.bronze{background:linear-gradient(120deg,#b45309,#d97706);}
+.div-banner.silver{background:linear-gradient(120deg,#64748b,#94a3b8);}
+.div-banner .ico{font-size:26px;}
+
+/* 主题卡片 */
+.topic{background:#fff; border:1px solid var(--border); border-radius:20px; padding:26px 28px; margin:20px 0; box-shadow:0 12px 30px rgba(17,24,39,.05); scroll-margin-top:90px;}
+.topic-head{display:flex; align-items:center; gap:13px; flex-wrap:wrap; margin-bottom:12px;}
+.num{width:44px; height:44px; border-radius:12px; display:grid; place-items:center; font-weight:900; font-size:17px; color:#fff; flex:none;}
+.num.b{background:var(--bronze);} .num.s{background:var(--silver);}
+.topic-head h2{margin:0; font-size:21px; font-weight:900; line-height:1.3;}
+.topic-head h2 .en{display:block; font-size:12.5px; color:var(--muted); font-weight:600; margin-top:2px;}
+.pill{margin-left:auto; padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800;}
+.pill.easy{background:#dcfce7; color:#15803d;} .pill.mid{background:#fef9c3; color:#854d0e;} .pill.hard{background:#fee2e2; color:#b91c1c;}
+.topic > p{color:#374151; font-size:15.5px; margin:6px 0 14px;}
+.topic b.hl{color:var(--brand-dark);}
+
+/* 双栏 */
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:20px; align-items:start;}
+@media(max-width:860px){.grid2{grid-template-columns:1fr;}}
+
+/* 代码块 */
+.code{position:relative; background:var(--code-bg); border-radius:14px; overflow:hidden; font-size:13.5px; margin:12px 0;}
+.code .bar{display:flex; align-items:center; gap:6px; padding:9px 14px; background:#0b1224; border-bottom:1px solid #1e293b;}
+.code .bar i{width:11px; height:11px; border-radius:50%; display:block;}
+.code .bar span{color:#64748b; font-size:12px; margin-left:6px; font-weight:700;}
+.code pre{margin:0; padding:16px 18px; overflow-x:auto; color:var(--code-text); font-family:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace; line-height:1.6; tab-size:2;}
+.code code{font-family:inherit; white-space:pre;}
+.copy{position:absolute; top:8px; right:12px; background:rgba(255,255,255,.08); color:#cbd5e1; border:1px solid #334155; border-radius:7px; padding:3px 10px; font-size:12px; cursor:pointer; font-weight:700;}
+.copy:hover{background:rgba(255,255,255,.16); color:#fff;}
+.c{color:#7dd3fc;} /* 关键字 */ .s{color:#fbbf24;} /* 字符串/数字 */ .cm{color:#64748b; font-style:italic;} /* 注释 */
+
+/* 提示框 */
+.callout{border-radius:14px; padding:15px 18px; border:1px solid; font-size:14px; margin:14px 0;}
+.callout b{display:block; margin-bottom:3px;}
+.callout.fun{background:#f0fdf4; border-color:#bbf7d0; color:#166534;}
+.callout.fun b{color:#15803d;}
+.callout.pit{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+.callout.pit b{color:#b91c1c;}
+.callout.tip{background:var(--brand-soft); border-color:#ddd6ff; color:#3b2f8f;}
+.callout.tip b{color:var(--brand-dark);}
+.callout.mn{background:#fff8eb; border-color:#f6d7a1; color:#7a4d0b;}
+.callout.mn b{color:#b45309;}
+
+/* 图解 */
+.fig{border:1px dashed var(--border); border-radius:16px; padding:16px; margin:14px 0; background:#fbfbfe; text-align:center;}
+.fig svg{max-width:100%; height:auto;}
+.fig .cap{color:var(--muted); font-size:13px; margin-top:10px;}
+
+/* 例子卡 */
+.example{border-left:4px solid var(--brand); background:var(--surface-soft); border-radius:0 12px 12px 0; padding:14px 18px; margin:14px 0; font-size:14.5px;}
+.example b{color:var(--brand-dark);}
+
+/* 小结清单 */
+.checklist{background:#fff; border:1px solid var(--border); border-radius:18px; padding:24px 26px; margin:26px 0; box-shadow:0 10px 26px rgba(17,24,39,.05);}
+.checklist h3{margin:0 0 12px; font-size:18px; font-weight:900;}
+table{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--border); border-radius:14px; overflow:hidden; font-size:14px;}
+th,td{padding:10px 13px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top;}
+th{background:var(--surface-soft); font-weight:800; white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+.tag-mini{display:inline-block; padding:2px 9px; border-radius:999px; font-size:11.5px; font-weight:800; color:#fff;}
+.tag-mini.b{background:var(--bronze);} .tag-mini.s{background:var(--silver);}
+
+/* 页脚 */
+footer{border-top:1px solid var(--border); margin-top:50px; padding:30px 0; color:var(--muted); font-size:13.5px;}
+footer .wrap{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+
+/* 返回顶部 */
+.to-top{position:fixed; right:22px; bottom:22px; width:46px; height:46px; border-radius:50%; background:var(--brand); color:#fff; display:grid; place-items:center; font-size:20px; box-shadow:0 12px 26px rgba(112,92,246,.35); opacity:0; pointer-events:none; transition:.2s; z-index:60;}
+.to-top.show{opacity:1; pointer-events:auto;}
+
+@media(max-width:860px){
+  .head-stats{grid-template-columns:1fr 1fr;}
+  .header-inner{flex-wrap:wrap;}
+  .pill{margin-left:0;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="logo">U</span>
+      <span>USACO 备考营<span class="sub">2026–2027 · AI 辅助备考</span></span>
+    </a>
+    <nav class="nav">
+      <a href="index.html">首页</a>
+      <a href="plan.html">备考计划</a>
+      <a href="ai-method.html">AI 辅助备考</a>
+      <a href="problems.html">真题精讲</a>
+      <a class="on" href="java-guide.html">Java 知识点</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="page-head">
+    <span class="kicker">☕ Java 语言 · 铜级 + 银级全覆盖</span>
+    <h1>USACO 用到的 <span class="accent">Java 知识点</span>全攻略</h1>
+    <p class="lead">这是给初学者的「Java 语言速查 + 图解」地图。我们不讲玄乎的理论，只用「打个比方 + 一张图 + 一段能跑的代码」的方式，把 USACO 铜级（Bronze）和银级（Silver）会用到的一切 Java 语法与常用库讲透。</p>
+    <div class="head-stats">
+      <div class="stat b"><b>10 个</b><span>铜级 Bronze 语言点</span></div>
+      <div class="stat s"><b>14 个</b><span>银级 Silver 语言点</span></div>
+      <div class="stat p"><b>24 段</b><span>可复制运行的代码</span></div>
+      <div class="stat"><b>N 张</b><span>手绘风格图解</span></div>
+    </div>
+  </div>
+
+  <section class="map-section">
+    <div class="sec-head"><h2>阅读地图</h2><span class="en">点一下，直接跳过去</span></div>
+    <div class="map">
+      <a class="br" href="#b1"><span class="dot"></span>程序骨架</a>
+      <a class="br" href="#b2"><span class="dot"></span>输入输出</a>
+      <a class="br" href="#b3"><span class="dot"></span>数据类型</a>
+      <a class="br" href="#b4"><span class="dot"></span>运算符</a>
+      <a class="br" href="#b5"><span class="dot"></span>分支结构</a>
+      <a class="br" href="#b6"><span class="dot"></span>循环结构</a>
+      <a class="br" href="#b7"><span class="dot"></span>数组</a>
+      <a class="br" href="#b8"><span class="dot"></span>字符串</a>
+      <a class="br" href="#b9"><span class="dot"></span>方法(函数)</a>
+      <a class="br" href="#b10"><span class="dot"></span>暴力枚举</a>
+      <a class="sv" href="#s1"><span class="dot"></span>快速输入输出</a>
+      <a class="sv" href="#s2"><span class="dot"></span>ArrayList</a>
+      <a class="sv" href="#s3"><span class="dot"></span>HashMap / HashSet</a>
+      <a class="sv" href="#s4"><span class="dot"></span>TreeMap / TreeSet</a>
+      <a class="sv" href="#s5"><span class="dot"></span>栈与队列</a>
+      <a class="sv" href="#s6"><span class="dot"></span>排序进阶</a>
+      <a class="sv" href="#s7"><span class="dot"></span>自定义类排序</a>
+      <a class="sv" href="#s8"><span class="dot"></span>前缀和与差分</a>
+      <a class="sv" href="#s9"><span class="dot"></span>双指针</a>
+      <a class="sv" href="#s10"><span class="dot"></span>二分查找</a>
+      <a class="sv" href="#s11"><span class="dot"></span>贪心</a>
+      <a class="sv" href="#s12"><span class="dot"></span>递归与回溯</a>
+      <a class="sv" href="#s13"><span class="dot"></span>图与遍历</a>
+      <a class="sv" href="#s14"><span class="dot"></span>位运算与数学</a>
+    </div>
+  </section>
+
+  <!-- ============ 铜级 BRONZE ============ -->
+  <div class="div-banner bronze"><span class="ico">🥉</span><span>铜级 Bronze · Java 语言基础<span class="sub">目标是「把题目描述的流程照着写出来」</span></span></div>
+
+  <!-- B1 -->
+  <section class="topic" id="b1">
+    <div class="topic-head">
+      <span class="num b">B1</span>
+      <h2>程序的骨架：类与 <code>main</code> 方法<span class="en">Class &amp; the main method</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>Java 的每个程序都住在一个「类（class）」的房子里，房子的大门叫 <b class="hl">main 方法</b>。程序运行时，只会从 <code>main</code> 这扇门进去，别的门一律不开。所以 USACO 每一题的答案，都是一个完整的类 + 一个 main。</p>
+    <div class="grid2">
+      <div>
+        <div class="callout fun"><b>打个比方</b>把 Java 程序想象成一栋楼：类（class）是楼，main 是唯一的大门。你写再多的工具方法，都得有人从 main 门口喊一声，才会被叫进去干活。</div>
+        <div class="callout tip"><b>USACO 注意</b>提交的类名通常写 <code>Main</code>（或题目指定的名字），并且整个文件只能有一个 public 类。</div>
+      </div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Main.java</span></div><pre><code><span class="cm">// 一个最小的 USACO 可提交程序</span>
+<span class="c">import</span> java.util.*;   <span class="cm">// 引入工具包</span>
+
+<span class="c">public class</span> Main {
+    <span class="c">public static void</span> main(String[] args) {
+        System.out.println(<span class="s">"Hello USACO!"</span>);
+    }
+}</code></pre></div>
+    </div>
+  </section>
+
+  <!-- B2 -->
+  <section class="topic" id="b2">
+    <div class="topic-head">
+      <span class="num b">B2</span>
+      <h2>输入输出：<code>Scanner</code> 够用就好<span class="en">Reading Input &amp; Writing Output</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>题目会给你一堆数字，你要读进来算一算，再把答案打印出去。铜级数据量不大，用 <b class="hl">Scanner</b> 就足够快、足够顺手。它像一台「读字机」，帮你把输入拆成一个一个的词。</p>
+    <div class="grid2">
+      <div>
+        <div class="callout fun"><b>打个比方</b><code>Scanner</code> 是一台自动切菜机：你喂它一整行文本，它能按「空格 / 换行」把菜切成一节节，再按你要的类型（整数、字符串…）装盘。</div>
+        <div class="callout pit"><b>常见坑</b><code>nextLine()</code> 会和 <code>nextInt()</code> 「抢行」——读完数字后剩下的那个换行符会被 <code>nextLine()</code> 当成空行吞掉。需要多读一次空行清掉它。</div>
+      </div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Scanner 读写</span></div><pre><code>Scanner sc = <span class="c">new</span> Scanner(System.in);
+
+<span class="c">int</span> n = sc.nextInt();     <span class="cm">// 读一个整数</span>
+<span class="c">long</span> x = sc.nextLong();   <span class="cm">// 读一个长整数</span>
+<span class="c">double</span> d = sc.nextDouble();<span class="cm">// 读一个小数</span>
+String s = sc.next();       <span class="cm">// 读一个词（到空格为止）</span>
+String line = sc.nextLine();<span class="cm">// 读一整行</span>
+
+System.out.println(n);      <span class="cm">// 打印并换行</span>
+System.out.print(s);        <span class="cm">// 打印但不换行</span></code></pre></div>
+    </div>
+  </section>
+
+  <!-- B3 -->
+  <section class="topic" id="b3">
+    <div class="topic-head">
+      <span class="num b">B3</span>
+      <h2>数据类型：小口袋与大口袋<span class="en">Primitive Types &amp; Overflow</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>Java 给数字准备了不同大小的「口袋」。放得下就没事，放不下就会<b class="hl">溢出</b>——比如 <code>int</code> 装 21 亿就到顶了，USACO 很多题目的乘积、和会超过它，此时必须用 <code>long</code>。</p>
+    <div class="fig">
+      <svg viewBox="0 0 680 150" width="680" role="img" aria-label="数据类型大小对比">
+        <defs><linearGradient id="dtype" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs>
+        <rect x="10" y="40" width="90" height="34" rx="9" fill="#e0e7ff" stroke="#6366f1"/>
+        <text x="55" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#3730a3">byte</text>
+        <rect x="120" y="40" width="120" height="34" rx="9" fill="#e0e7ff" stroke="#6366f1"/>
+        <text x="180" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="#3730a3">short</text>
+        <rect x="260" y="40" width="170" height="34" rx="9" fill="url(#dtype)" stroke="#6d28d9"/>
+        <text x="345" y="62" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">int ≈ 21 亿</text>
+        <rect x="450" y="40" width="220" height="34" rx="9" fill="#7c3aed" stroke="#6d28d9"/>
+        <text x="560" y="62" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">long ≈ 9×10¹⁸</text>
+        <text x="10" y="100" font-size="12" fill="#667085">byte 8 位</text>
+        <text x="120" y="100" font-size="12" fill="#667085">short 16 位</text>
+        <text x="260" y="100" font-size="12" fill="#667085">int 32 位（USACO 主力）</text>
+        <text x="450" y="100" font-size="12" fill="#667085">long 64 位（防溢出首选）</text>
+        <text x="10" y="130" font-size="13" fill="#b45309" font-weight="700">口诀：求和、求积、求面积，一律先想到 long！</text>
+      </svg>
+      <div class="cap">图：数据类型就是大小不同的口袋，装不下的数字会「溢出来」</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>溢出示例</span></div><pre><code><span class="c">int</span> a = <span class="s">100000</span>;
+<span class="c">int</span> b = <span class="s">100000</span>;
+<span class="c">int</span> c = a * b;             <span class="cm">// 100 亿！int 装不下 → 溢出成负数</span>
+<span class="c">long</span> d = (<span class="c">long</span>) a * b;    <span class="cm">// 正确：先把一个转成 long</span>
+<span class="c">long</span> e = <span class="s">2000000000L</span>;      <span class="cm">// 字面量末尾加 L 表示 long</span></code></pre></div>
+    <div class="example"><b>例子</b>奶牛每天产 <code>n</code> 升奶，问 <code>k</code> 天共产多少？若 <code>n = 10^9, k = 10^9</code>，乘积是 <code>10^18</code>，int 直接爆掉——答案必须用 <code>long</code> 存。</div>
+  </section>
+
+  <!-- B4 -->
+  <section class="topic" id="b4">
+    <div class="topic-head">
+      <span class="num b">B4</span>
+      <h2>运算符：整除、取余与比较<span class="en">Arithmetic, Integer Division &amp; Modulo</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>两个整数相除，Java 会<b class="hl">丢掉小数部分</b>（向零取整）；<code>%</code> 是取余数。这两个是 USACO 里「分东西、数周期、判奇偶」的绝对主力。</p>
+    <div class="grid2">
+      <div>
+        <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>运算符</span></div><pre><code><span class="c">int</span> a = <span class="s">7</span>, b = <span class="s">2</span>;
+a / b;      <span class="cm">// 3   整数除法，抹掉小数</span>
+a % b;      <span class="cm">// 1   取余数</span>
+a * b;      <span class="cm">// 14</span>
+a + b;      <span class="cm">// 9</span>
+a &gt; b;     <span class="cm">// true  比较</span>
+a == b;     <span class="cm">// false 相等判断</span>
+a != b;     <span class="cm">// true  不等</span>
+x &gt; <span class="s">0</span> &amp;&amp; x &lt; <span class="s">10</span>;  <span class="cm">// 与：两边都真</span>
+x &lt; <span class="s">0</span> || x &gt; <span class="s">100</span>; <span class="cm">// 或：一边真即可</span>
+!ok;        <span class="cm">// 非：取反</span></code></pre></div>
+      </div>
+      <div>
+        <div class="callout fun"><b>打个比方</b><code>/</code> 是「分到几个完整的大饼」，<code>%</code> 是「分完还剩下几个渣」。7 块糖分给 2 人：每人 3 块（<code>7/2</code>），剩 1 块（<code>7%2</code>）。</div>
+        <div class="callout mn"><b>判奇偶口诀</b><code>x % 2 == 0</code> 是偶数，<code>x % 2 == 1</code> 是奇数。更快的写法是 <code>x &amp; 1</code>（见银级位运算）。</div>
+        <div class="callout tip"><b>小心负数</b>Java 的 <code>-7 / 2 = -3</code>（向零取整），和某些语言不同。涉及负数整除时要留个心眼。</div>
+      </div>
+    </div>
+    <div class="example"><b>例子</b>一圈奶牛编号 1..n，从某头开始数，问第 k 头是谁？常用 <code>(pos + k) % n</code> 来做「环形」计算。</div>
+  </section>
+
+  <!-- B5 -->
+  <section class="topic" id="b5">
+    <div class="topic-head">
+      <span class="num b">B5</span>
+      <h2>分支结构：让程序会「挑路走」<span class="en">if / else &amp; switch</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>程序不能只会一条道走到黑，得会根据情况「岔路」。<code>if / else</code> 是岔路口的路牌，<code>switch</code> 是「多选一」的电梯按钮。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>分支</span></div><pre><code><span class="c">if</span> (score &gt;= <span class="s">90</span>) {
+    System.out.println(<span class="s">"A"</span>);
+} <span class="c">else if</span> (score &gt;= <span class="s">80</span>) {
+    System.out.println(<span class="s">"B"</span>);
+} <span class="c">else</span> {
+    System.out.println(<span class="s">"C"</span>);
+}
+
+<span class="cm">// switch：多选一</span>
+<span class="c">switch</span> (dir) {
+    <span class="c">case</span> <span class="s">'N'</span>: y++; <span class="c">break</span>;
+    <span class="c">case</span> <span class="s">'S'</span>: y--; <span class="c">break</span>;
+    <span class="c">default</span>: <span class="c">break</span>;  <span class="cm">// 都不匹配时</span>
+}</code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b><code>if</code> 是「如果…就…」；<code>else</code> 是「否则」；<code>else if</code> 是「再不然，如果…」。从上到下，谁先满足就执行谁，执行完就走人。</div>
+        <div class="callout pit"><b>常见坑</b>写 <code>if (a = b)</code> 是赋值不是比较，会悄悄出 bug！判断相等一定写 <code>==</code>。还有 <code>switch</code> 漏写 <code>break</code> 会「穿透」到下一格。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- B6 -->
+  <section class="topic" id="b6">
+    <div class="topic-head">
+      <span class="num b">B6</span>
+      <h2>循环结构：重复劳动的发动机<span class="en">for / while / 嵌套循环</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>计算机最擅长「不厌其烦地重复」。循环就是这台重复发动机：<code>for</code> 适合「我知道要做多少次」，<code>while</code> 适合「一直做到某条件不成立」。嵌套循环 = 循环里套循环。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>循环</span></div><pre><code><span class="cm">// for：跑 n 次</span>
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">1</span>; i &lt;= n; i++) {
+    sum += i;
+}
+
+<span class="cm">// while：条件成立就一直跑</span>
+<span class="c">while</span> (x &gt; <span class="s">0</span>) {
+    x = x / <span class="s">2</span>;
+}
+
+<span class="cm">// 嵌套循环：打印 n×m 的表格</span>
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt; n; i++)
+    <span class="c">for</span> (<span class="c">int</span> j = <span class="s">0</span>; j &lt; m; j++)
+        grid[i][j] = i * j;
+
+<span class="c">break</span>;    <span class="cm">// 跳出整个循环</span>
+<span class="c">continue</span>; <span class="cm">// 跳过本轮，进入下一次</span></code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b><code>for</code> 像在操场跑规定圈数；<code>while</code> 像「只要还没到家就一直走」。嵌套循环就像 100 行 × 100 列的棋盘，一格一格扫过去。</div>
+        <div class="callout pit"><b>常见坑</b>小心 <b class="hl">死循环</b>：while 的条件永远为真、或 for 的变量忘了变化，程序就会卡死。另外嵌套循环层数太多，耗时指数增长，容易超时。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- B7 -->
+  <section class="topic" id="b7">
+    <div class="topic-head">
+      <span class="num b">B7</span>
+      <h2>数组：一排编号的储物柜<span class="en">1D &amp; 2D Arrays</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>数组是「一排从 0 开始编号的储物柜」，每个格子能放一个数。一维数组是一条线，二维数组是一张表格。Java 里下标从 <b class="hl">0</b> 开始，这是新手最容易数错的地方。</p>
+    <div class="fig">
+      <svg viewBox="0 0 620 120" width="620" role="img" aria-label="数组储物柜示意">
+        <text x="10" y="30" font-size="13" fill="#667085">int[] a = {3, 1, 4, 1, 5} —— 下标从 0 开始：</text>
+        <g font-size="15" font-weight="800">
+          <rect x="20" y="45" width="90" height="52" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="65" y="77" text-anchor="middle" fill="#5b21b6">3</text>
+          <rect x="112" y="45" width="90" height="52" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="157" y="77" text-anchor="middle" fill="#5b21b6">1</text>
+          <rect x="204" y="45" width="90" height="52" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="249" y="77" text-anchor="middle" fill="#5b21b6">4</text>
+          <rect x="296" y="45" width="90" height="52" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="341" y="77" text-anchor="middle" fill="#5b21b6">1</text>
+          <rect x="388" y="45" width="90" height="52" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="433" y="77" text-anchor="middle" fill="#92400e">5</text>
+        </g>
+        <g font-size="12" fill="#667085">
+          <text x="65" y="110" text-anchor="middle">下标 0</text>
+          <text x="157" y="110" text-anchor="middle">1</text>
+          <text x="249" y="110" text-anchor="middle">2</text>
+          <text x="341" y="110" text-anchor="middle">3</text>
+          <text x="433" y="110" text-anchor="middle">4</text>
+        </g>
+        <text x="500" y="77" font-size="13" fill="#b45309" font-weight="700">a[4] = 5</text>
+      </svg>
+      <div class="cap">图：数组 a 有 5 个格子，编号 0~4；最后一个元素是 a[4]，不是 a[5]</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>数组常用操作</span></div><pre><code><span class="c">int</span>[] a = <span class="c">new int</span>[n];       <span class="cm">// 建 n 个格子的数组</span>
+Arrays.fill(a, <span class="s">-1</span>);          <span class="cm">// 全部填成 -1</span>
+Arrays.sort(a);                 <span class="cm">// 从小到大排序</span>
+
+<span class="c">int</span>[][] g = <span class="c">new int</span>[r][c];    <span class="cm">// 二维：r 行 c 列</span>
+g[i][j] = <span class="s">0</span>;                  <span class="cm">// 第 i 行第 j 列</span>
+
+a.length;       <span class="cm">// 一维长度（元素个数）</span>
+g.length;       <span class="cm">// 二维的行数</span>
+g[<span class="s">0</span>].length;    <span class="cm">// 第 0 行的列数</span></code></pre></div>
+    <div class="callout pit"><b>常见坑</b>访问 <code>a[a.length]</code> 会越界报错 <code>ArrayIndexOutOfBoundsException</code>！循环遍历记得写 <code>i &lt; a.length</code>（没有等于号）。</div>
+  </section>
+
+  <!-- B8 -->
+  <section class="topic" id="b8">
+    <div class="topic-head">
+      <span class="num b">B8</span>
+      <h2>字符串：会「拼积木」的文字<span class="en">String &amp; StringBuilder</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>USACO 题目里到处是名字、DNA 序列、路线指令，全是字符串。<code>String</code> 是<b class="hl">不可变</b>的（一旦创建就不能改），频繁拼接时要用 <code>StringBuilder</code>，否则会特别慢。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>字符串操作</span></div><pre><code>String s = <span class="s">"usaco"</span>;
+s.length();            <span class="cm">// 5  长度</span>
+s.charAt(<span class="s">0</span>);           <span class="cm">// 'u' 第 0 个字符</span>
+s.substring(<span class="s">1</span>, <span class="s">3</span>);      <span class="cm">// "sa"  [1,3) 左闭右开</span>
+s.indexOf(<span class="s">"a"</span>);        <span class="cm">// 2  首次出现位置</span>
+s.equals(t);           <span class="cm">// 判断内容相等（别用 ==）</span>
+<span class="c">char</span>[] c = s.toCharArray(); <span class="cm">// 转成字符数组，方便改</span>
+
+<span class="cm">// 频繁拼接 → StringBuilder</span>
+StringBuilder sb = <span class="c">new</span> StringBuilder();
+sb.append(x);          <span class="cm">// 往后拼</span>
+sb.append(<span class="s">' '</span>);
+String ans = sb.toString();
+sb.reverse();          <span class="cm">// 反转</span></code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b><code>String</code> 是「写死在石头上的字」，改一次就得重新刻一块石头；<code>StringBuilder</code> 是「白板」，随便擦写。循环里拼 10 万次，一定要用 StringBuilder。</div>
+        <div class="callout pit"><b>两个大坑</b>① 比较字符串用 <code>equals</code>，<code>==</code> 比的是「是不是同一块石头」，不是内容；② <code>substring(1,3)</code> 是取下标 1、2，不包含 3（左闭右开）。</div>
+      </div>
+    </div>
+    <div class="example"><b>例子</b>把一行大写字母全转小写：<code>s.toLowerCase()</code>；判断一个字符串是否以某字符开头：<code>s.charAt(0) == 'M'</code>。</div>
+  </section>
+
+  <!-- B9 -->
+  <section class="topic" id="b9">
+    <div class="topic-head">
+      <span class="num b">B9</span>
+      <h2>方法（函数）：把重复步骤打包<span class="en">Static Methods</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>一段代码要重复用很多次，就把它打包成一个<b class="hl">方法</b>，起个名字，以后喊名字就能调用。这让代码又短又清晰，改起来只改一处。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>方法</span></div><pre><code><span class="c">public class</span> Main {
+    <span class="cm">// 返回值类型 + 名字 + (参数)</span>
+    <span class="c">static long</span> sum(<span class="c">int</span>[] a) {
+        <span class="c">long</span> s = <span class="s">0</span>;
+        <span class="c">for</span> (<span class="c">int</span> x : a) s += x;  <span class="cm">// 增强 for 循环</span>
+        <span class="c">return</span> s;                  <span class="cm">// 交回结果</span>
+    }
+
+    <span class="c">public static void</span> main(String[] args) {
+        <span class="c">int</span>[] arr = {<span class="s">1</span>, <span class="s">2</span>, <span class="s">3</span>};
+        <span class="c">long</span> total = sum(arr);      <span class="cm">// 调用</span>
+        System.out.println(total);
+    }
+}</code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b>方法像一家「代工厂」：你给它原材料（参数），它按配方（方法体）加工，再交回成品（返回值）。<code>void</code> 就是「只干活，不交成品」。</div>
+        <div class="callout tip"><b>USACO 习惯</b>在 <code>main</code> 里写一个 <code>static</code> 方法做解题逻辑，main 只负责读输入、调方法、打印。这样读题、调试都清爽。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- B10 -->
+  <section class="topic" id="b10">
+    <div class="topic-head">
+      <span class="num b">B10</span>
+      <h2>暴力枚举：把可能性「穷举」一遍<span class="en">Complete Search (Brute Force)</span></h2>
+      <span class="pill mid">铜级核心</span>
+    </div>
+    <p>铜级的最强武器就是<b class="hl">暴力枚举</b>：不知道更聪明的办法？那就把每一种可能性都试一遍！只要数据量不大，两层循环扫过去就能得分。</p>
+    <div class="fig">
+      <svg viewBox="0 0 620 150" width="620" role="img" aria-label="两数和枚举示意">
+        <text x="10" y="26" font-size="13" fill="#667085">问题：数组里找两个数，和为 10。枚举所有数对 (i, j)：</text>
+        <g font-size="15" font-weight="800" fill="#5b21b6">
+          <rect x="30" y="45" width="70" height="46" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="65" y="74" text-anchor="middle">3</text>
+          <rect x="130" y="45" width="70" height="46" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="165" y="74" text-anchor="middle" fill="#92400e">7</text>
+          <rect x="230" y="45" width="70" height="46" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="265" y="74" text-anchor="middle">2</text>
+          <rect x="330" y="45" width="70" height="46" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="365" y="74" text-anchor="middle">9</text>
+          <rect x="430" y="45" width="70" height="46" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="465" y="74" text-anchor="middle">1</text>
+        </g>
+        <g font-size="12" fill="#667085">
+          <text x="65" y="108" text-anchor="middle">0</text><text x="165" y="108" text-anchor="middle">1</text><text x="265" y="108" text-anchor="middle">2</text><text x="365" y="108" text-anchor="middle">3</text><text x="465" y="108" text-anchor="middle">4</text>
+        </g>
+        <path d="M 130 65 C 160 30, 140 30, 165 62" fill="none" stroke="#d97706" stroke-width="2" marker-end="none"/>
+        <text x="200" y="28" font-size="13" fill="#b45309" font-weight="700">3 + 7 = 10 ✓</text>
+        <text x="30" y="140" font-size="13" fill="#667085">第一层循环挑「第一个数」，第二层从它后面挑「第二个数」，避免重复。</text>
+      </svg>
+      <div class="cap">图：两数和问题，用两层循环枚举所有数对</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>两数和</span></div><pre><code><span class="cm">// 找两个不同的数，和为 target</span>
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt; n; i++)
+    <span class="c">for</span> (<span class="c">int</span> j = i + <span class="s">1</span>; j &lt; n; j++)   <span class="cm">// j 从 i+1 开始，避免重复</span>
+        <span class="c">if</span> (a[i] + a[j] == target) {
+            <span class="cm">// 找到了！</span>
+        }</code></pre></div>
+    <div class="callout tip"><b>复杂度意识</b>两层循环是 O(n²)。n = 10 万 会超时（要跑 100 亿次），但 n = 5000 以内通常没问题。铜级多数题 n 都不大，放心暴力。</div>
+  </section>
+
+  <!-- ============ 银级 SILVER ============ -->
+  <div class="div-banner silver"><span class="ico">🥈</span><span>银级 Silver · Java 进阶与常用库<span class="sub">目标是「选对算法 + 用对数据结构」，不让它超时</span></span></div>
+
+  <!-- S1 -->
+  <section class="topic" id="s1">
+    <div class="topic-head">
+      <span class="num s">S1</span>
+      <h2>快速输入输出：<code>BufferedReader</code><span class="en">Fast I/O</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>银级数据量一上去，<code>Scanner</code> 就可能拖后腿了。<b class="hl">BufferedReader</b> 像「成箱进货」而不是「一件一件买」，读几百万个数也飞快。配合 <code>PrintWriter</code> 批量输出。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>快读快写模板</span></div><pre><code><span class="c">import</span> java.io.*;
+<span class="c">import</span> java.util.*;
+
+<span class="c">public class</span> Main {
+    <span class="c">public static void</span> main(String[] args) <span class="c">throws</span> IOException {
+        BufferedReader br = <span class="c">new</span> BufferedReader(
+            <span class="c">new</span> InputStreamReader(System.in));
+        StringTokenizer st = <span class="c">new</span> StringTokenizer(br.readLine());
+        <span class="c">int</span> n = Integer.parseInt(st.nextToken());
+        <span class="c">long</span> x = Long.parseLong(st.nextToken());
+
+        PrintWriter out = <span class="c">new</span> PrintWriter(System.out);
+        out.println(n + x);
+        out.flush();   <span class="cm">// 别忘了 flush 才会真正输出！</span>
+    }
+}</code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b><code>Scanner</code> 是一趟趟跑小卖部，<code>BufferedReader</code> 是一次搬回一整箱。数据大到几十万行时，后者的优势就显现了。</div>
+        <div class="callout pit"><b>常见坑</b>① <code>main</code> 后面要加 <code>throws IOException</code>；② 读一行用 <code>readLine()</code>，再用 <code>StringTokenizer</code> 拆词；③ 忘写 <code>out.flush()</code> 输出会丢失。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S2 -->
+  <section class="topic" id="s2">
+    <div class="topic-head">
+      <span class="num s">S2</span>
+      <h2>动态数组：<code>ArrayList</code><span class="en">ArrayList</span></h2>
+      <span class="pill easy">必会</span>
+    </div>
+    <p>普通数组长度定死，<b class="hl">ArrayList</b> 是「会自动长个」的数组：随时往里塞、随时删，长度自动变化。银级建图、存答案时几乎离不开它。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>ArrayList</span></div><pre><code>ArrayList&lt;Integer&gt; list = <span class="c">new</span> ArrayList&lt;&gt;();
+list.add(<span class="s">5</span>);            <span class="cm">// 尾部添加</span>
+list.add(<span class="s">0</span>, <span class="s">3</span>);        <span class="cm">// 在 0 号位置插入 3</span>
+list.get(i);          <span class="cm">// 读第 i 个</span>
+list.set(i, v);       <span class="cm">// 改第 i 个</span>
+list.remove(i);       <span class="cm">// 删第 i 个</span>
+list.size();          <span class="cm">// 当前元素个数</span>
+list.contains(x);     <span class="cm">// 是否包含 x（慢，O(n)）</span>
+
+<span class="cm">// 二维 ArrayList：建图用</span>
+ArrayList&lt;Integer&gt;[] adj = <span class="c">new</span> ArrayList[n + <span class="s">1</span>];
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt;= n; i++) adj[i] = <span class="c">new</span> ArrayList&lt;&gt;();</code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b>数组是「固定 10 个格子的鞋柜」，ArrayList 是「能无限延伸的晾衣绳」，想挂多少挂多少。</div>
+        <div class="callout pit"><b>常见坑</b>泛型里写的是<b class="hl">包装类</b> <code>Integer</code>，不是基本类型 <code>int</code>；<code>get(i)</code> 读出的也是 <code>Integer</code>，做运算时会自动拆箱，但小心空值。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S3 -->
+  <section class="topic" id="s3">
+    <div class="topic-head">
+      <span class="num s">S3</span>
+      <h2>哈希表：<code>HashMap</code> 与 <code>HashSet</code><span class="en">HashMap &amp; HashSet</span></h2>
+      <span class="pill mid">高频</span>
+    </div>
+    <p><b class="hl">HashMap</b> 是「键 → 值」的查字典神器：给一个名字，瞬间查到它的分数，平均 O(1)。<b class="hl">HashSet</b> 是「去过没有」的签到本：判断一个数出现过没有。</p>
+    <div class="fig">
+      <svg viewBox="0 0 620 160" width="620" role="img" aria-label="HashMap 字典示意">
+        <text x="10" y="24" font-size="13" fill="#667085">HashMap&lt;String, Integer&gt;：名字 → 得分</text>
+        <g font-size="14" font-weight="700">
+          <rect x="20" y="40" width="170" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="105" y="65" text-anchor="middle" fill="#075985">"Bessie"</text>
+          <rect x="200" y="40" width="90" height="40" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="245" y="65" text-anchor="middle" fill="#166534">95</text>
+          <rect x="20" y="88" width="170" height="40" rx="8" fill="#e0f2fe" stroke="#0284c7"/><text x="105" y="113" text-anchor="middle" fill="#075985">"Elsie"</text>
+          <rect x="200" y="88" width="90" height="40" rx="8" fill="#f0fdf4" stroke="#16a34a"/><text x="245" y="113" text-anchor="middle" fill="#166534">88</text>
+        </g>
+        <text x="310" y="65" font-size="13" fill="#667085">键 Key</text>
+        <text x="310" y="113" font-size="13" fill="#667085">值 Value</text>
+        <text x="330" y="60" font-size="13" fill="#667085">← map.get("Bessie") = 95</text>
+        <text x="20" y="150" font-size="13" fill="#b45309" font-weight="700">口诀：HashMap 查「对应关系」，HashSet 查「出现过没」。</text>
+      </svg>
+      <div class="cap">图：HashMap 像一本词典，键是名字，值是分数</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>HashMap / HashSet</span></div><pre><code>HashMap&lt;String, Integer&gt; map = <span class="c">new</span> HashMap&lt;&gt;();
+map.put(<span class="s">"Bessie"</span>, <span class="s">95</span>);        <span class="cm">// 存入</span>
+map.get(<span class="s">"Bessie"</span>);             <span class="cm">// 95；不存在返回 null</span>
+map.getOrDefault(key, <span class="s">0</span>);     <span class="cm">// 不存在时给默认值 0</span>
+map.containsKey(key);         <span class="cm">// 是否有这个键</span>
+
+HashSet&lt;Integer&gt; set = <span class="c">new</span> HashSet&lt;&gt;();
+set.add(x);                   <span class="cm">// 加入（自动去重）</span>
+set.contains(x);              <span class="cm">// 是否已存在 → 判重神器</span>
+set.size();                   <span class="cm">// 去重后的个数</span></code></pre></div>
+    <div class="example"><b>例子</b>给一串数字，问有多少个不同值？<code>for (int x : a) set.add(x); 输出 set.size();</code> —— 三行搞定，比排序去重还简单。</div>
+  </section>
+
+  <!-- S4 -->
+  <section class="topic" id="s4">
+    <div class="topic-head">
+      <span class="num s">S4</span>
+      <h2>有序集合：<code>TreeMap</code> 与 <code>TreeSet</code><span class="en">TreeMap &amp; TreeSet</span></h2>
+      <span class="pill mid">高频</span>
+    </div>
+    <p>HashMap 不保证顺序，而 <b class="hl">TreeMap / TreeSet</b> 会<b class="hl">自动按大小排好序</b>。要「找最小 / 找最大 / 找第一个大于 x 的数」，用它们最省事（每次操作 O(log n)）。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>TreeMap / TreeSet</span></div><pre><code><span class="cm">// TreeSet：自动升序、去重</span>
+TreeSet&lt;Integer&gt; ts = <span class="c">new</span> TreeSet&lt;&gt;();
+ts.add(<span class="s">9</span>); ts.add(<span class="s">2</span>); ts.add(<span class="s">7</span>);
+ts.first();            <span class="cm">// 2  最小</span>
+ts.last();             <span class="cm">// 9  最大</span>
+ts.higher(<span class="s">5</span>);           <span class="cm">// 7  第一个 &gt; 5 的数</span>
+ts.floor(<span class="s">5</span>);            <span class="cm">// 2  第一个 &lt;= 5 的数</span>
+
+<span class="cm">// TreeMap：键自动排序的字典</span>
+TreeMap&lt;Integer, Integer&gt; tm = <span class="c">new</span> TreeMap&lt;&gt;();
+tm.put(key, val);
+tm.firstKey();         <span class="cm">// 最小的键</span>
+tm.lastKey();          <span class="cm">// 最大的键</span></code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b>HashMap 是把东西随手丢进大箱子（快，但乱）；TreeMap/TreeSet 是「自动整理的书架」，东西一放进去就按编号排好，找「第一个比它大的」一眼就看到。</div>
+        <div class="callout tip"><b>何时用谁</b>只要「查存在 / 查对应」→ HashMap/HashSet（更快）；需要「按顺序遍历 / 找前驱后继」→ TreeMap/TreeSet。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S5 -->
+  <section class="topic" id="s5">
+    <div class="topic-head">
+      <span class="num s">S5</span>
+      <h2>栈与队列：<code>ArrayDeque</code> 一肩双挑<span class="en">Stack &amp; Queue (Deque)</span></h2>
+      <span class="pill mid">高频</span>
+    </div>
+    <p><b class="hl">栈（Stack）</b>是「后进先出」，像一叠盘子；<b class="hl">队列（Queue）</b>是「先进先出」，像排队买票。Java 里用 <code>ArrayDeque</code> 能同时当栈和队列用，还比老式的 <code>Stack</code>/<code>LinkedList</code> 快。</p>
+    <div class="fig">
+      <svg viewBox="0 0 620 150" width="620" role="img" aria-label="栈与队列对比">
+        <text x="20" y="24" font-size="13" fill="#667085" font-weight="700">栈 Stack：后进先出（LIFO）—— 一叠盘子</text>
+        <rect x="60" y="100" width="140" height="30" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="130" y="120" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">3 盘子</text>
+        <rect x="60" y="70" width="140" height="30" rx="6" fill="#fde68a" stroke="#d97706"/><text x="130" y="90" text-anchor="middle" font-size="13" font-weight="700" fill="#92400e">2 盘子</text>
+        <rect x="60" y="40" width="140" height="30" rx="6" fill="#fbbf24" stroke="#b45309"/><text x="130" y="60" text-anchor="middle" font-size="13" font-weight="700" fill="#7c2d12">1 盘子</text>
+        <text x="30" y="145" font-size="12" fill="#667085">最后放进去的，最先被拿走</text>
+
+        <text x="320" y="24" font-size="13" fill="#667085" font-weight="700">队列 Queue：先进先出（FIFO）—— 排队</text>
+        <g font-size="12" font-weight="700">
+          <rect x="320" y="40" width="50" height="34" rx="6" fill="#e2e8f0" stroke="#64748b"/><text x="345" y="61" text-anchor="middle" fill="#334155">A</text>
+          <rect x="378" y="40" width="50" height="34" rx="6" fill="#e2e8f0" stroke="#64748b"/><text x="403" y="61" text-anchor="middle" fill="#334155">B</text>
+          <rect x="436" y="40" width="50" height="34" rx="6" fill="#cbd5e1" stroke="#475569"/><text x="461" y="61" text-anchor="middle" fill="#1e293b">C</text>
+        </g>
+        <text x="320" y="100" font-size="12" fill="#667085">← 队头先出（A 先走）</text>
+        <text x="560" y="100" font-size="12" fill="#667085">队尾进 →</text>
+      </svg>
+      <div class="cap">图：栈像叠盘子（后进先出），队列像排队（先进先出）</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>ArrayDeque</span></div><pre><code><span class="cm">// 当栈用</span>
+ArrayDeque&lt;Integer&gt; stk = <span class="c">new</span> ArrayDeque&lt;&gt;();
+stk.push(x);      <span class="cm">// 入栈</span>
+stk.pop();        <span class="cm">// 出栈（栈顶）</span>
+stk.peek();       <span class="cm">// 看栈顶，不弹出</span>
+
+<span class="cm">// 当队列用</span>
+ArrayDeque&lt;Integer&gt; q = <span class="c">new</span> ArrayDeque&lt;&gt;();
+q.add(x);         <span class="cm">// 入队（队尾）</span>
+q.poll();         <span class="cm">// 出队（队头）</span>
+q.peek();         <span class="cm">// 看队头，不移除</span>
+q.isEmpty();      <span class="cm">// 是否为空</span></code></pre></div>
+    <div class="example"><b>例子</b>判断括号串是否合法：遇到 <code>(</code> 就 <code>push</code>，遇到 <code>)</code> 就 <code>pop</code>，最后栈空且过程没出错就是合法。</div>
+  </section>
+
+  <!-- S6 -->
+  <section class="topic" id="s6">
+    <div class="topic-head">
+      <span class="num s">S6</span>
+      <h2>排序进阶：<code>Comparator</code> 自定义规则<span class="en">Arrays.sort with Comparator</span></h2>
+      <span class="pill mid">高频</span>
+    </div>
+    <p>银级大量题目是「排序后处理」。<code>Arrays.sort</code> 默认升序，用 <b class="hl">Comparator（比较器）</b> 就能自定义排序规则：降序、按某个字段、多关键字排序都可以。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Comparator</span></div><pre><code><span class="cm">// 基本类型 int[] 默认升序</span>
+Arrays.sort(a);
+
+<span class="cm">// 对象数组用 lambda 比较器</span>
+<span class="cm">// 升序：小的在前</span>
+Arrays.sort(arr, (a, b) -&gt; a - b);
+<span class="cm">// 降序：大的在前</span>
+Arrays.sort(arr, (a, b) -&gt; b - a);
+
+<span class="cm">// Integer[] 才能用 Comparator 降序</span>
+Integer[] box = {<span class="s">3</span>, <span class="s">1</span>, <span class="s">2</span>};
+Arrays.sort(box, (a, b) -&gt; b - a);
+
+<span class="cm">// 对 ArrayList 排序</span>
+Collections.sort(list, (a, b) -&gt; a - b);</code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b>比较器是一个「裁判」：它拿到两个元素 a、b，回答「a 该不该排在 b 前面」。返回负数 = a 在前，正数 = b 在前，0 = 无所谓。lambda <code>(a,b) -&gt; a-b</code> 就是在说「谁小谁在前」。</div>
+        <div class="callout pit"><b>常见坑</b><code>Arrays.sort(int[], comparator)</code> 会报错——基本类型数组不能直接用比较器降序，要先转成 <code>Integer[]</code>，或排序后再反转。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S7 -->
+  <section class="topic" id="s7">
+    <div class="topic-head">
+      <span class="num s">S7</span>
+      <h2>自定义类 + 对象排序：给「奶牛」排序<span class="en">Custom Class &amp; Object Sorting</span></h2>
+      <span class="pill mid">高频</span>
+    </div>
+    <p>一道题往往有多个属性（奶牛的编号、产奶量、体重）。把它们打包成一个<b class="hl">类（class）</b>，再按某个属性排序，代码瞬间清爽。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>自定义类排序</span></div><pre><code><span class="c">class</span> Cow {
+    <span class="c">int</span> id, milk;
+    Cow(<span class="c">int</span> id, <span class="c">int</span> milk) {
+        <span class="c">this</span>.id = id; <span class="c">this</span>.milk = milk;
+    }
+}
+
+Cow[] cows = <span class="c">new Cow</span>[n];
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt; n; i++)
+    cows[i] = <span class="c">new Cow</span>(id, milk);
+
+<span class="cm">// 按产奶量升序；产奶量相同再按编号升序</span>
+Arrays.sort(cows, (a, b) -&gt; {
+    <span class="c">if</span> (a.milk != b.milk) <span class="c">return</span> a.milk - b.milk;
+    <span class="c">return</span> a.id - b.id;   <span class="cm">// 多关键字：第二关键字</span>
+});</code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b>类是一张「奶牛档案卡」，上面印着编号、产奶量等字段。给一堆档案卡排序，只需告诉裁判「先比产奶量，一样再比编号」。</div>
+        <div class="callout tip"><b>多关键字排序口诀</b>先比最重要的字段，不相等就返回差值；相等就「掉进」下一个字段继续比。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S8 -->
+  <section class="topic" id="s8">
+    <div class="topic-head">
+      <span class="num s">S8</span>
+      <h2>前缀和与差分：区间查询/修改的加速器<span class="en">Prefix Sum &amp; Difference Array</span></h2>
+      <span class="pill hard">银级核心</span>
+    </div>
+    <p>要反复问「从第 L 到第 R 项的和是多少」？<b class="hl">前缀和</b>把「算一次 O(n)」变成「查一次 O(1)」。要反复给「区间整体加一个数」？<b class="hl">差分</b>数组让你只改两头。</p>
+    <div class="fig">
+      <svg viewBox="0 0 620 150" width="620" role="img" aria-label="前缀和示意">
+        <text x="10" y="24" font-size="13" fill="#667085">前缀和：pre[i] = 前 i 项之和，则 a[L..R] 的和 = pre[R+1] - pre[L]</text>
+        <g font-size="15" font-weight="800" fill="#5b21b6">
+          <rect x="20" y="45" width="80" height="46" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="60" y="74" text-anchor="middle">3</text>
+          <rect x="110" y="45" width="80" height="46" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="150" y="74" text-anchor="middle">1</text>
+          <rect x="200" y="45" width="80" height="46" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="240" y="74" text-anchor="middle" fill="#92400e">4</text>
+          <rect x="290" y="45" width="80" height="46" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="330" y="74" text-anchor="middle" fill="#92400e">1</text>
+          <rect x="380" y="45" width="80" height="46" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="420" y="74" text-anchor="middle">5</text>
+        </g>
+        <g font-size="12" fill="#667085">
+          <text x="60" y="108" text-anchor="middle">0</text><text x="150" y="108" text-anchor="middle">1</text><text x="240" y="108" text-anchor="middle">2</text><text x="330" y="108" text-anchor="middle">3</text><text x="420" y="108" text-anchor="middle">4</text>
+        </g>
+        <path d="M 200 58 h 170" fill="none" stroke="#d97706" stroke-width="3"/>
+        <text x="240" y="135" text-anchor="middle" font-size="13" fill="#b45309" font-weight="700">区间 [2,3] 的和 = 4 + 1 = 5</text>
+      </svg>
+      <div class="cap">图：前缀和把「区间求和」变成一次减法</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>前缀和 / 差分</span></div><pre><code><span class="cm">// 前缀和（a 是 0 下标，pre 开 n+1 方便做减法）</span>
+<span class="c">long</span>[] pre = <span class="c">new long</span>[n + <span class="s">1</span>];
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">1</span>; i &lt;= n; i++)
+    pre[i] = pre[i - <span class="s">1</span>] + a[i - <span class="s">1</span>];
+<span class="cm">// 区间 [l, r]（0 下标）的和 = pre[r+1] - pre[l]</span>
+
+<span class="cm">// 差分：给 [l, r] 整体加 v</span>
+<span class="c">int</span>[] diff = <span class="c">new int</span>[n + <span class="s">1</span>];
+diff[l] += v;
+diff[r + <span class="s">1</span>] -= v;
+<span class="cm">// 最后求前缀和还原出每个位置的值</span></code></pre></div>
+    <div class="callout tip"><b>2D 前缀和</b>求矩形区域和也有对应公式：<code>S = pre[x2+1][y2+1] - pre[x1][y2+1] - pre[x2+1][y1] + pre[x1][y1]</code>（容斥原理，减两次加回一次）。</div>
+  </section>
+
+  <!-- S9 -->
+  <section class="topic" id="s9">
+    <div class="topic-head">
+      <span class="num s">S9</span>
+      <h2>双指针：两个手指在数轴上滑动<span class="en">Two Pointers</span></h2>
+      <span class="pill hard">银级核心</span>
+    </div>
+    <p>很多题可以放<b class="hl">两个指针（下标）</b>，一个从前往后、一个从后往前，或两个同向滑动，把 O(n²) 降到 O(n)。关键是「指针只会朝一个方向走，不回头」。</p>
+    <div class="fig">
+      <svg viewBox="0 0 620 120" width="620" role="img" aria-label="双指针示意">
+        <text x="10" y="24" font-size="13" fill="#667085">在升序数组里找两个数，和等于 target：一个指针在头，一个在尾</text>
+        <g font-size="15" font-weight="800" fill="#5b21b6">
+          <rect x="40" y="50" width="70" height="46" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="75" y="79" text-anchor="middle" fill="#92400e">1</text>
+          <rect x="130" y="50" width="70" height="46" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="165" y="79" text-anchor="middle">3</text>
+          <rect x="220" y="50" width="70" height="46" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="255" y="79" text-anchor="middle">4</text>
+          <rect x="310" y="50" width="70" height="46" rx="8" fill="#ede9fe" stroke="#8b5cf6"/><text x="345" y="79" text-anchor="middle">6</text>
+          <rect x="400" y="50" width="70" height="46" rx="8" fill="#fef3c7" stroke="#d97706"/><text x="435" y="79" text-anchor="middle" fill="#92400e">9</text>
+        </g>
+        <text x="75" y="34" text-anchor="middle" font-size="13" fill="#b45309" font-weight="700">l 左指针</text>
+        <text x="435" y="34" text-anchor="middle" font-size="13" fill="#b45309" font-weight="700">r 右指针</text>
+        <text x="75" y="118" text-anchor="middle" font-size="12" fill="#667085">和太小 → l++</text>
+        <text x="435" y="118" text-anchor="middle" font-size="12" fill="#667085">和太大 → r--</text>
+      </svg>
+      <div class="cap">图：两个指针相向而行，每步只移动一个，不回头</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>双指针</span></div><pre><code><span class="cm">// 升序数组找两数和 = target（相向双指针）</span>
+<span class="c">int</span> l = <span class="s">0</span>, r = n - <span class="s">1</span>;
+<span class="c">while</span> (l &lt; r) {
+    <span class="c">int</span> sum = a[l] + a[r];
+    <span class="c">if</span> (sum == target) { <span class="cm">/* 找到 */</span> }
+    <span class="c">else if</span> (sum &lt; target) l++;  <span class="cm">// 和太小，左指针右移</span>
+    <span class="c">else</span> r--;                    <span class="cm">// 和太大，右指针左移</span>
+}</code></pre></div>
+    <div class="callout fun"><b>打个比方</b>两个手指夹在数轴两端，根据「和太大还是太小」决定哪个手指移动。因为数组有序，手指永远朝一个方向收拢，所以总共只走 O(n) 步。</div>
+  </section>
+
+  <!-- S10 -->
+  <section class="topic" id="s10">
+    <div class="topic-head">
+      <span class="num s">S10</span>
+      <h2>二分查找：猜数字的必胜法<span class="en">Binary Search</span></h2>
+      <span class="pill hard">银级核心</span>
+    </div>
+    <p>「从 1 到 100 猜一个数，每次告诉大了还是小了」——最优策略就是<b class="hl">二分</b>，每次砍一半，O(log n) 就找到。二分查找在有序数组里找值，二分答案在答案区间里找最优解。</p>
+    <div class="fig">
+      <svg viewBox="0 0 620 140" width="620" role="img" aria-label="二分查找示意">
+        <text x="10" y="24" font-size="13" fill="#667085">在 1..100 里猜数：每次砍掉一半</text>
+        <g font-size="13" font-weight="700">
+          <rect x="20" y="40" width="560" height="26" rx="6" fill="#e2e8f0" stroke="#94a3b8"/><text x="300" y="58" text-anchor="middle" fill="#334155">1 …………… 100（猜 50）</text>
+          <rect x="300" y="74" width="280" height="26" rx="6" fill="#ede9fe" stroke="#8b5cf6"/><text x="440" y="92" text-anchor="middle" fill="#5b21b6">50 … 100（猜 75）</text>
+          <rect x="370" y="108" width="210" height="26" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="475" y="126" text-anchor="middle" fill="#92400e">75 … 100（猜 88）</text>
+        </g>
+        <text x="20" y="135" font-size="12" fill="#667085">每步范围减半：100 → 50 → 25 → 12 … 约 7 步锁定</text>
+      </svg>
+      <div class="cap">图：二分查找每次砍掉一半，范围指数级缩小</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>二分查找</span></div><pre><code><span class="cm">// 在升序数组 a 里找 target 的下标（找不到返回 -1）</span>
+<span class="c">int</span> lo = <span class="s">0</span>, hi = n - <span class="s">1</span>;
+<span class="c">while</span> (lo &lt;= hi) {
+    <span class="c">int</span> mid = lo + (hi - lo) / <span class="s">2</span>;  <span class="cm">// 防溢出的写法</span>
+    <span class="c">if</span> (a[mid] == target) <span class="c">return</span> mid;
+    <span class="c">else if</span> (a[mid] &lt; target) lo = mid + <span class="s">1</span>;
+    <span class="c">else</span> hi = mid - <span class="s">1</span>;
+}
+
+<span class="cm">// 偷懒：直接调库</span>
+<span class="c">int</span> idx = Arrays.binarySearch(a, target);  <span class="cm">// 找不到返回负数</span></code></pre></div>
+    <div class="callout pit"><b>两个大坑</b>① 中位写 <code>lo + (hi - lo) / 2</code> 而不是 <code>(lo + hi) / 2</code>，避免 <code>lo + hi</code> 溢出；② 区间更新必须「+1 / -1」把 mid 排除，否则会死循环。</div>
+  </section>
+
+  <!-- S11 -->
+  <section class="topic" id="s11">
+    <div class="topic-head">
+      <span class="num s">S11</span>
+      <h2>贪心：每一步都选「当下最优」<span class="en">Greedy</span></h2>
+      <span class="pill mid">高频</span>
+    </div>
+    <p><b class="hl">贪心</b>就是「走一步看一步，每步都挑眼前最好的」，希望一路局部最优最终拼出全局最优。它不一定总是对的，但 USACO 银级很多题（区间覆盖、排队、找硬币）贪心就是正解。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>经典贪心：区间选点</span></div><pre><code><span class="cm">// 有 n 个区间 [l, r]，问最少选几个点能覆盖所有区间</span>
+<span class="cm">// 贪心策略：按右端点排序，每次选当前最靠左的右端点</span>
+Arrays.sort(iv, (a, b) -&gt; a.r - b.r);
+<span class="c">int</span> cnt = <span class="s">0</span>, last = Integer.MIN_VALUE;
+<span class="c">for</span> (Interval it : iv) {
+    <span class="c">if</span> (it.l &gt; last) {   <span class="cm">// 上个点盖不住这个区间</span>
+        cnt++;             <span class="cm">// 再放一个点</span>
+        last = it.r;       <span class="cm">// 放在它的右端点</span>
+    }
+}
+System.out.println(cnt);</code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b>贪心像「攒零钱买最便宜的糖」：手里有几块钱就先买能买得起的，绝不赊账等以后。每步都最赚，通常也能全局最赚。</div>
+        <div class="callout pit"><b>必须警惕</b>贪心不是万能药！有些题贪心会「捡了芝麻丢西瓜」。关键要想清楚「局部最优能否推出全局最优」，想不通就用别的方法。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S12 -->
+  <section class="topic" id="s12">
+    <div class="topic-head">
+      <span class="num s">S12</span>
+      <h2>递归与回溯：函数自己叫自己<span class="en">Recursion &amp; Backtracking</span></h2>
+      <span class="pill mid">高频</span>
+    </div>
+    <p><b class="hl">递归</b>是函数在内部调用自己，用来把大问题拆成同构的小问题。<b class="hl">回溯</b>是「试探一步 → 递归 → 撤销这步」，用来穷举所有组合/排列。写递归要抓住两件事：终止条件 + 递推关系。</p>
+    <div class="grid2">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>递归 / 回溯</span></div><pre><code><span class="cm">// 斐波那契：f(n) = f(n-1) + f(n-2)</span>
+<span class="c">static int</span> fib(<span class="c">int</span> n) {
+    <span class="c">if</span> (n &lt;= <span class="s">1</span>) <span class="c">return</span> n;   <span class="cm">// 终止条件（地基）</span>
+    <span class="c">return</span> fib(n - <span class="s">1</span>) + fib(n - <span class="s">2</span>);
+}
+
+<span class="cm">// 回溯：生成 1..n 的全排列</span>
+<span class="c">static void</span> dfs(<span class="c">int</span> k) {
+    <span class="c">if</span> (k == n) { record(); <span class="c">return</span>; } <span class="cm">// 走到头，记录结果</span>
+    <span class="c">for</span> (<span class="c">int</span> v = <span class="s">1</span>; v &lt;= n; v++) {
+        <span class="c">if</span> (!used[v]) {
+            used[v] = <span class="c">true</span>; path[k] = v;
+            dfs(k + <span class="s">1</span>);          <span class="cm">// 试探下一层</span>
+            used[v] = <span class="c">false</span>;          <span class="cm">// 撤销，回溯</span>
+        }
+    }
+}</code></pre></div>
+      <div>
+        <div class="callout fun"><b>打个比方</b>递归像「俄罗斯套娃」，每一层娃娃里还套着更小的同款娃娃，直到最小那个（终止条件）。回溯像「走迷宫」：走到死路就退回上一步换条路。</div>
+        <div class="callout pit"><b>两个大坑</b>① 忘写终止条件会无限递归，爆栈（<code>StackOverflowError</code>）；② 回溯后一定要「撤销」现场（恢复 <code>used[v]</code>），否则会漏解。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- S13 -->
+  <section class="topic" id="s13">
+    <div class="topic-head">
+      <span class="num s">S13</span>
+      <h2>图与遍历：DFS / BFS / 洪水填充<span class="en">Graph, DFS, BFS &amp; Flood Fill</span></h2>
+      <span class="pill hard">银级核心</span>
+    </div>
+    <p>银级开始出现「图」。图用<b class="hl">邻接表</b>存（每个点挂一个邻居列表）。<b class="hl">DFS</b> 一条路走到黑（用递归/栈），<b class="hl">BFS</b> 层层扩散（用队列）。在二维网格上「染色」就叫<b class="hl">flood fill（洪水填充）</b>。</p>
+    <div class="fig">
+      <svg viewBox="0 0 620 140" width="620" role="img" aria-label="BFS 层层扩散示意">
+        <text x="10" y="24" font-size="13" fill="#667085">BFS 从起点层层扩散（数字 = 距离层数）</text>
+        <g font-size="13" font-weight="800" text-anchor="middle">
+          <rect x="260" y="40" width="44" height="34" rx="7" fill="#7c3aed"/><text x="282" y="62" fill="#fff">0</text>
+          <rect x="196" y="82" width="44" height="34" rx="7" fill="#a78bfa"/><text x="218" y="104" fill="#fff">1</text>
+          <rect x="326" y="82" width="44" height="34" rx="7" fill="#a78bfa"/><text x="348" y="104" fill="#fff">1</text>
+          <rect x="120" y="40" width="44" height="34" rx="7" fill="#ede9fe"/><text x="142" y="62" fill="#5b21b6">2</text>
+          <rect x="452" y="40" width="44" height="34" rx="7" fill="#ede9fe"/><text x="474" y="62" fill="#5b21b6">2</text>
+        </g>
+        <line x1="282" y1="74" x2="218" y2="82" stroke="#8b5cf6" stroke-width="2"/>
+        <line x1="282" y1="74" x2="348" y2="82" stroke="#8b5cf6" stroke-width="2"/>
+        <line x1="218" y1="98" x2="142" y2="74" stroke="#8b5cf6" stroke-width="2"/>
+        <line x1="348" y1="98" x2="474" y2="74" stroke="#8b5cf6" stroke-width="2"/>
+        <text x="520" y="52" font-size="12" fill="#667085">一层层</text>
+        <text x="520" y="70" font-size="12" fill="#667085">往外扩</text>
+      </svg>
+      <div class="cap">图：BFS 用队列，从起点一层层往外「涟漪」扩散</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>邻接表 + DFS flood fill</span></div><pre><code><span class="cm">// 邻接表存图</span>
+ArrayList&lt;Integer&gt;[] adj = <span class="c">new</span> ArrayList[n + <span class="s">1</span>];
+<span class="c">for</span> (<span class="c">int</span> i = <span class="s">0</span>; i &lt;= n; i++) adj[i] = <span class="c">new</span> ArrayList&lt;&gt;();
+adj[u].add(v); adj[v].add(u);   <span class="cm">// 无向边</span>
+
+<span class="cm">// 二维网格 flood fill：染色连通块</span>
+<span class="c">static void</span> fill(<span class="c">int</span> r, <span class="c">int</span> c) {
+    <span class="c">if</span> (r &lt; <span class="s">0</span> || r &gt;= R || c &lt; <span class="s">0</span> || c &gt;= C) <span class="c">return</span>;  <span class="cm">// 出界</span>
+    <span class="c">if</span> (vis[r][c] || grid[r][c] == <span class="s">0</span>) <span class="c">return</span>;            <span class="cm">// 已访问或障碍</span>
+    vis[r][c] = <span class="c">true</span>;
+    fill(r + <span class="s">1</span>, c); fill(r - <span class="s">1</span>, c);              <span class="cm">// 上下左右</span>
+    fill(r, c + <span class="s">1</span>); fill(r, c - <span class="s">1</span>);
+}</code></pre></div>
+    <div class="callout fun"><b>打个比方</b>flood fill 像往地上滴一滴墨水，墨水会向四周扩散，直到被墙挡住。DFS 是「一路钻到底再回头」，BFS 是「一圈圈往外荡」。</div>
+  </section>
+
+  <!-- S14 -->
+  <section class="topic" id="s14">
+    <div class="topic-head">
+      <span class="num s">S14</span>
+      <h2>位运算与大数：<code>Math</code> 工具箱 + <code>BigInteger</code><span class="en">Bitwise Ops, Math &amp; BigInteger</span></h2>
+      <span class="pill easy">工具</span>
+    </div>
+    <p>位运算直接操作二进制的每一位，速度快得离谱；<code>Math</code> 提供取大取小、开方等常用函数；遇到连 <code>long</code> 都装不下的超级大数，用 <code>BigInteger</code> 兜底。</p>
+    <div class="fig">
+      <svg viewBox="0 0 620 110" width="620" role="img" aria-label="位运算示意">
+        <text x="10" y="24" font-size="13" fill="#667085">数字 6 的二进制 = 110，每一位是一个「开关」：</text>
+        <g font-size="15" font-weight="800">
+          <rect x="120" y="40" width="60" height="46" rx="8" fill="#fbbf24" stroke="#b45309"/><text x="150" y="69" text-anchor="middle" fill="#7c2d12">1</text>
+          <rect x="190" y="40" width="60" height="46" rx="8" fill="#fbbf24" stroke="#b45309"/><text x="220" y="69" text-anchor="middle" fill="#7c2d12">1</text>
+          <rect x="260" y="40" width="60" height="46" rx="8" fill="#e2e8f0" stroke="#94a3b8"/><text x="290" y="69" text-anchor="middle" fill="#334155">0</text>
+        </g>
+        <g font-size="12" fill="#667085">
+          <text x="150" y="102" text-anchor="middle">2² = 4</text><text x="220" y="102" text-anchor="middle">2¹ = 2</text><text x="290" y="102" text-anchor="middle">2⁰ = 0</text>
+        </g>
+        <text x="360" y="62" font-size="13" fill="#667085">4 + 2 + 0 = 6</text>
+        <text x="360" y="86" font-size="13" fill="#667085">x &lt;&lt; 1 = 12（左移一位 = ×2）</text>
+      </svg>
+      <div class="cap">图：二进制每一位都是一个「开关」，位运算就是拨动这些开关</div>
+    </div>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>位运算 / Math / BigInteger</span></div><pre><code><span class="cm">// 位运算</span>
+x &amp; <span class="s">1</span>;          <span class="cm">// 判奇偶：1 奇 0 偶</span>
+x &gt;&gt; <span class="s">1</span>;         <span class="cm">// 除以 2（向下取整）</span>
+x &lt;&lt; <span class="s">1</span>;         <span class="cm">// 乘以 2</span>
+x &amp; (x - <span class="s">1</span>);    <span class="cm">// 去掉最低位的 1</span>
+x | (<span class="s">1</span> &lt;&lt; k);   <span class="cm">// 把第 k 位置 1</span>
+
+<span class="cm">// Math 工具箱</span>
+Math.max(a, b); Math.min(a, b); Math.abs(x);
+(<span class="c">long</span>) Math.sqrt(x);   <span class="cm">// 开方（返回 double，注意转 long）</span>
+
+<span class="cm">// 超大整数</span>
+BigInteger A = <span class="c">new</span> BigInteger(sc.next());
+BigInteger B = <span class="c">new</span> BigInteger(sc.next());
+BigInteger C = A.add(B);       <span class="cm">// 加法（不可变，要接收返回值）</span>
+BigInteger D = A.multiply(B);  <span class="cm">// 乘法</span></code></pre></div>
+    <div class="callout tip"><b>什么时候用 BigInteger</b>当答案位数可能超过 18 位（<code>long</code> 上限）时，比如大阶乘、大组合数。它几乎不会溢出，但比 <code>long</code> 慢很多，能不用就不用。</div>
+  </section>
+
+  <!-- 小结清单 -->
+  <section class="checklist" id="checklist">
+    <h3>📋 一张表带走：铜级 + 银级 Java 知识点清单</h3>
+    <table>
+      <thead><tr><th>编号</th><th>级别</th><th>知识点</th><th>核心用途</th><th>一句话口诀</th></tr></thead>
+      <tbody>
+        <tr><td>B1</td><td><span class="tag-mini b">铜</span></td><td>类与 main</td><td>程序骨架</td><td>程序从 main 大门进</td></tr>
+        <tr><td>B2</td><td><span class="tag-mini b">铜</span></td><td>Scanner 输入输出</td><td>读题数据、打印答案</td><td>铜级够用，银级换快读</td></tr>
+        <tr><td>B3</td><td><span class="tag-mini b">铜</span></td><td>数据类型与溢出</td><td>存数字</td><td>求和求积先想 long</td></tr>
+        <tr><td>B4</td><td><span class="tag-mini b">铜</span></td><td>运算符 / 整除 / 取余</td><td>计算、判奇偶、环形</td><td>除取整，余取模</td></tr>
+        <tr><td>B5</td><td><span class="tag-mini b">铜</span></td><td>if / switch</td><td>分支决策</td><td>谁先满足执行谁</td></tr>
+        <tr><td>B6</td><td><span class="tag-mini b">铜</span></td><td>for / while / 嵌套</td><td>重复、二维扫描</td><td>for 知次数，while 知条件</td></tr>
+        <tr><td>B7</td><td><span class="tag-mini b">铜</span></td><td>数组（1D/2D）</td><td>批量存数</td><td>下标从 0 开始</td></tr>
+        <tr><td>B8</td><td><span class="tag-mini b">铜</span></td><td>String / StringBuilder</td><td>处理文字、DNA、名字</td><td>拼字符串用 Builder</td></tr>
+        <tr><td>B9</td><td><span class="tag-mini b">铜</span></td><td>方法</td><td>代码复用</td><td>重复步骤打包</td></tr>
+        <tr><td>B10</td><td><span class="tag-mini b">铜</span></td><td>暴力枚举</td><td>穷举所有可能</td><td>想不出？那就全试一遍</td></tr>
+        <tr><td>S1</td><td><span class="tag-mini s">银</span></td><td>BufferedReader 快读</td><td>大数据输入</td><td>成箱进货才够快</td></tr>
+        <tr><td>S2</td><td><span class="tag-mini s">银</span></td><td>ArrayList</td><td>动态数组、建图</td><td>能自动长个的数组</td></tr>
+        <tr><td>S3</td><td><span class="tag-mini s">银</span></td><td>HashMap / HashSet</td><td>查对应、判重</td><td>字典查词，签到判重</td></tr>
+        <tr><td>S4</td><td><span class="tag-mini s">银</span></td><td>TreeMap / TreeSet</td><td>有序集合</td><td>自动排好序的书架</td></tr>
+        <tr><td>S5</td><td><span class="tag-mini s">银</span></td><td>栈 / 队列（ArrayDeque）</td><td>LIFO / FIFO</td><td>栈叠盘，队排队</td></tr>
+        <tr><td>S6</td><td><span class="tag-mini s">银</span></td><td>Comparator 排序</td><td>自定义排序规则</td><td>裁判说了算</td></tr>
+        <tr><td>S7</td><td><span class="tag-mini s">银</span></td><td>自定义类排序</td><td>多属性对象排序</td><td>先比主，再比次</td></tr>
+        <tr><td>S8</td><td><span class="tag-mini s">银</span></td><td>前缀和 / 差分</td><td>区间求和 / 区间加</td><td>前缀求区间，差分改两头</td></tr>
+        <tr><td>S9</td><td><span class="tag-mini s">银</span></td><td>双指针</td><td>O(n²) 降到 O(n)</td><td>两指滑动不回头</td></tr>
+        <tr><td>S10</td><td><span class="tag-mini s">银</span></td><td>二分查找</td><td>有序查找、二分答案</td><td>每步砍一半</td></tr>
+        <tr><td>S11</td><td><span class="tag-mini s">银</span></td><td>贪心</td><td>每步选最优</td><td>当下最优拼全局</td></tr>
+        <tr><td>S12</td><td><span class="tag-mini s">银</span></td><td>递归 / 回溯</td><td>分解问题、穷举</td><td>自己叫自己，试完要撤销</td></tr>
+        <tr><td>S13</td><td><span class="tag-mini s">银</span></td><td>图 / DFS / BFS / flood fill</td><td>连通块、最短路（无权）</td><td>DFS 钻到底，BFS 层层荡</td></tr>
+        <tr><td>S14</td><td><span class="tag-mini s">银</span></td><td>位运算 / Math / BigInteger</td><td>提速、大数</td><td>开关拨一拨，大数不用怕</td></tr>
+      </tbody>
+    </table>
+    <div class="callout tip" style="margin-top:16px;"><b>🎯 学习顺序建议</b>先按铜级 B1→B10 打地基，再攻银级 S1→S14。每学一个知识点，马上去做一两道对应真题巩固，比光看不练强十倍。</div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>USACO 备考营 · Java 知识点全攻略（铜级 + 银级）</span>
+    <span>配合 <a href="plan.html" style="color:var(--brand-dark);font-weight:700;">备考计划</a> 与 <a href="problems.html" style="color:var(--brand-dark);font-weight:700;">真题精讲</a> 一起食用效果更佳</span>
+  </div>
+</footer>
+
+<a class="to-top" id="toTop" href="#top" title="回到顶部">↑</a>
+
+<script>
+// 代码块加复制按钮
+document.querySelectorAll('.code').forEach(function(block){
+  var btn = document.createElement('button');
+  btn.className = 'copy';
+  btn.textContent = '复制';
+  btn.addEventListener('click', function(){
+    var code = block.querySelector('pre code').innerText;
+    navigator.clipboard.writeText(code).then(function(){
+      btn.textContent = '已复制 ✓';
+      setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+
+// 回到顶部按钮显隐
+var toTop = document.getElementById('toTop');
+window.addEventListener('scroll', function(){
+  if (window.scrollY > 400) toTop.classList.add('show');
+  else toTop.classList.remove('show');
+});
+</script>
+
+</body>
+</html>

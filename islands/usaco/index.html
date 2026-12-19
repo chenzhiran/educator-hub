@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>USACO 2026–2027 备考营 · AI 辅助备考</title>
+<style>
+:root{
+  --brand:#705cf6; --brand-dark:#5b4be8; --brand-warm:#8b7cff;
+  --brand-soft:rgba(112,92,246,0.10);
+  --bg:#ffffff; --text:#111827; --muted:#667085; --border:#e8eaf2;
+  --surface-soft:#f7f6ff; --code-bg:#0f172a; --code-text:#e2e8f0;
+  --ok:#16a34a; --warn:#d97706; --danger:#dc2626; --gold:#b45309;
+  --silver:#64748b; --bronze:#b45309;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0; color:var(--text);
+  background:
+    radial-gradient(1000px 520px at 78% -4%, rgba(112,92,246,.09), transparent 66%),
+    radial-gradient(760px 420px at 4% 8%, rgba(139,124,255,.06), transparent 70%),
+    var(--bg);
+  font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; line-height:1.75; overflow-x:hidden;
+}
+a{color:inherit; text-decoration:none;}
+.wrap{width:min(1180px,calc(100% - 40px)); margin:0 auto;}
+/* 顶栏 */
+.site-header{
+  position:sticky; top:0; z-index:40;
+  border-bottom:1px solid var(--border);
+  background:rgba(255,255,255,.9); backdrop-filter:saturate(140%) blur(10px);
+  box-shadow:0 4px 20px rgba(17,24,39,.05);
+}
+.header-inner{display:flex; align-items:center; justify-content:space-between; gap:18px; padding:14px 0;}
+.brand{display:inline-flex; align-items:center; gap:11px; font-weight:900; font-size:18px; white-space:nowrap;}
+.brand .logo{width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,var(--brand),var(--brand-warm)); color:#fff; display:grid; place-items:center; font-weight:900; font-size:16px; box-shadow:0 8px 18px rgba(112,92,246,.30);}
+.brand .sub{font-size:12px; color:var(--muted); font-weight:600; display:block; line-height:1.1;}
+.nav{display:flex; gap:4px; flex-wrap:wrap;}
+.nav a{padding:8px 14px; border-radius:9px; font-size:14.5px; font-weight:700; color:var(--text); transition:.16s;}
+.nav a:hover{background:var(--brand-soft); color:var(--brand-dark);}
+.nav a.on{background:var(--brand); color:#fff; box-shadow:0 8px 18px rgba(112,92,246,.28);}
+/* hero */
+.hero{padding:56px 0 36px;}
+.hero-grid{display:grid; grid-template-columns:1.15fr .85fr; gap:44px; align-items:center;}
+.kicker{display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:var(--brand-soft); color:var(--brand-dark); font-weight:700; font-size:13px;}
+h1{font-size:clamp(30px,3.6vw,50px); line-height:1.22; font-weight:900; margin:20px 0 14px; letter-spacing:-.5px;}
+h1 .accent{color:var(--brand);}
+.lead{color:var(--muted); font-size:17px; max-width:560px;}
+.cta-row{display:flex; gap:12px; flex-wrap:wrap; margin-top:26px;}
+.btn{display:inline-flex; align-items:center; gap:8px; min-height:48px; padding:0 22px; border-radius:11px; font-weight:800; font-size:15px; transition:.16s; border:1px solid transparent;}
+.btn-primary{background:var(--brand); color:#fff; box-shadow:0 12px 26px rgba(112,92,246,.30);}
+.btn-primary:hover{background:var(--brand-dark); transform:translateY(-1px);}
+.btn-ghost{border-color:var(--border); background:#fff; color:var(--text);}
+.btn-ghost:hover{border-color:var(--brand); color:var(--brand-dark);}
+.btn-sm{min-height:40px; padding:0 16px; font-size:13.5px; border-radius:9px;}
+.hero-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:36px;}
+.stat{background:#fff; border:1px solid var(--border); border-radius:16px; padding:18px; box-shadow:0 10px 26px rgba(17,24,39,.05);}
+.stat b{font-size:26px; font-weight:900; color:var(--brand); display:block; line-height:1.2;}
+.stat span{font-size:13px; color:var(--muted);}
+.hero-visual{background:linear-gradient(150deg,#f4f1ff,#fff); border:1px solid var(--border); border-radius:22px; padding:26px; box-shadow:0 24px 54px rgba(17,24,39,.10);}
+/* 上课顺序流程条 */
+.flow{display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin:26px 0;}
+.flow-item{position:relative; background:#fff; border:1px solid var(--border); border-radius:16px; padding:18px 16px 16px; box-shadow:0 10px 26px rgba(17,24,39,.05); transition:.18s;}
+.flow-item:hover{transform:translateY(-3px); border-color:var(--brand); box-shadow:0 16px 36px rgba(112,92,246,.16);}
+.flow-item .no{display:grid; place-items:center; width:30px; height:30px; border-radius:9px; background:var(--brand); color:#fff; font-weight:900; font-size:15px; margin-bottom:10px;}
+.flow-item b{display:block; font-size:16px; margin-bottom:4px;}
+.flow-item span{color:var(--muted); font-size:13px; line-height:1.55; display:block;}
+/* section 通用 */
+.section{padding:34px 0;}
+.sec-head{display:flex; align-items:baseline; gap:14px; margin-bottom:22px;}
+.sec-head h2{font-size:24px; font-weight:900; margin:0;}
+.sec-head .en{color:var(--muted); font-size:13px; font-weight:600;}
+.sec-head .more{margin-left:auto; color:var(--brand-dark); font-weight:700; font-size:14px;}
+.step-tag{display:inline-flex; align-items:center; gap:8px; padding:5px 14px; border-radius:999px; background:var(--brand); color:#fff; font-weight:800; font-size:13px; margin-bottom:14px;}
+/* 卡片网格 */
+.grid{display:grid; gap:18px;}
+.grid-2{grid-template-columns:repeat(2,1fr);}
+.grid-3{grid-template-columns:repeat(3,1fr);}
+.grid-4{grid-template-columns:repeat(4,1fr);}
+.card{background:#fff; border:1px solid var(--border); border-radius:18px; padding:24px; box-shadow:0 12px 30px rgba(17,24,39,.05); transition:.2s;}
+.card:hover{transform:translateY(-3px); box-shadow:0 18px 40px rgba(17,24,39,.09); border-color:#dcd6fb;}
+.card h3{margin:0 0 8px; font-size:18px; font-weight:800;}
+.card p{margin:0; color:var(--muted); font-size:14.5px;}
+.card .tag{display:inline-block; padding:3px 10px; border-radius:999px; font-size:12px; font-weight:700; margin-bottom:12px;}
+/* 语言卡片 */
+.lang-card{display:flex; flex-direction:column;}
+.lang-card .lang-row{display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+.lang-card .lang-badge{display:inline-flex; align-items:center; justify-content:center; min-width:34px; height:34px; padding:0 8px; border-radius:9px; font-weight:900; font-size:14px; color:#fff;}
+.lang-badge.java{background:#b45309;} .lang-badge.python{background:#0e7490;} .lang-badge.cpp{background:#334155;}
+.lang-card .lv-pill{font-size:12px; font-weight:800; padding:3px 11px; border-radius:999px; color:#fff;}
+.lv-pill.bronze{background:#b45309;} .lv-pill.silver{background:#64748b;}
+.lang-card .desc{color:var(--muted); font-size:14px; margin:0 0 16px; flex:1;}
+.lang-card .go{align-self:flex-start;}
+/* 表格 */
+table{width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--border); border-radius:14px; overflow:hidden; font-size:14.5px;}
+th,td{padding:12px 14px; text-align:left; border-bottom:1px solid var(--border); vertical-align:top;}
+th{background:var(--surface-soft); font-weight:800; white-space:nowrap;}
+tr:last-child td{border-bottom:none;}
+/* 提示框 */
+.callout{border-radius:14px; padding:18px 20px; border:1px solid; font-size:14.5px; margin:16px 0;}
+.callout.warn{background:#fff8eb; border-color:#f6d7a1; color:#7a4d0b;}
+.callout.info{background:var(--brand-soft); border-color:#ddd6ff; color:#3b2f8f;}
+.callout.danger{background:#fef2f2; border-color:#fecaca; color:#991b1b;}
+.callout.ok{background:#f0fdf4; border-color:#bbf7d0; color:#14532d;}
+.callout b{display:block; margin-bottom:4px;}
+/* 提示词块 */
+.prompt{background:#fff; border:1px solid var(--border); border-radius:14px; margin-bottom:16px; overflow:hidden; box-shadow:0 8px 20px rgba(17,24,39,.04);}
+.prompt .phead{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:13px 18px; background:var(--surface-soft); border-bottom:1px solid var(--border);}
+.prompt .phead b{font-size:15.5px;}
+.prompt .phead .badge{font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; background:var(--brand); color:#fff; white-space:nowrap;}
+.copy-btn{border:1px solid var(--border); background:#fff; color:var(--brand-dark); font-weight:700; font-size:12.5px; padding:5px 12px; border-radius:8px; cursor:pointer; white-space:nowrap; transition:.15s;}
+.copy-btn:hover{border-color:var(--brand); background:var(--brand-soft);}
+pre{background:var(--code-bg); color:var(--code-text); padding:18px; margin:0; overflow-x:auto; font-family:"JetBrains Mono","Consolas","Courier New",monospace; font-size:13px; line-height:1.65; white-space:pre-wrap; word-break:break-word; max-height:520px; overflow-y:auto;}
+/* 真题提示词小卡片 */
+.pcard{display:block; background:#fff; border:1px solid var(--border); border-radius:14px; padding:16px; box-shadow:0 8px 20px rgba(17,24,39,.04); transition:.16s;}
+.pcard:hover{transform:translateY(-2px); border-color:var(--brand); box-shadow:0 14px 30px rgba(112,92,246,.14);}
+.pcard .pno{display:inline-block; font-size:12px; font-weight:800; color:#fff; background:var(--brand); border-radius:7px; padding:2px 9px; margin-bottom:8px;}
+.pcard .pno.new{background:#16a34a;}
+.pcard b{display:block; font-size:15px; margin-bottom:4px;}
+.pcard span{color:var(--muted); font-size:13px; line-height:1.5; display:block;}
+/* 分级标签 */
+.lv{display:inline-flex; align-items:center; gap:6px; padding:3px 11px; border-radius:999px; font-size:12px; font-weight:800; color:#fff;}
+.lv-bronze{background:#b45309;} .lv-silver{background:#64748b;} .lv-gold{background:#ca8a04;} .lv-platinum{background:#6d28d9;}
+/* 页脚 */
+footer{border-top:1px solid var(--border); margin-top:50px; padding:30px 0; color:var(--muted); font-size:13.5px;}
+footer .wrap{display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;}
+@media(max-width:860px){
+  .hero-grid,.grid-2,.grid-3,.grid-4,.flow{grid-template-columns:1fr;}
+  .hero-stats{grid-template-columns:1fr 1fr;}
+  .header-inner{flex-wrap:wrap;}
+}
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html">
+      <span class="logo">U</span>
+      <span>USACO 备考营<span class="sub">2026–2027 · AI 辅助备考</span></span>
+    </a>
+    <nav class="nav">
+      <a class="on" href="index.html">首页</a>
+      <a href="plan.html">备考计划</a>
+      <a href="ai-method.html">AI 辅助备考</a>
+      <a href="problems.html">真题精讲</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="hero-grid">
+      <div>
+        <span class="kicker">USA Computing Olympiad · 美国计算机奥林匹克</span>
+        <h1>面向中学生的 <span class="accent">USACO</span><br>算法竞赛备考全攻略</h1>
+        <p class="lead">免费、逐级进阶、升学含金量高的全球中学生算法竞赛。本课程按四步上课顺序：先讲比赛信息，再学编程语言基础，接着用 AI 当"备考陪练"，最后用 2026 赛季真题练就"无 AI 独立作答"的真本事。</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#step1">从第一步开始 →</a>
+          <a class="btn btn-ghost" href="#step2">语言基础 6 页</a>
+          <a class="btn btn-ghost" href="#step4">直接刷真题</a>
+        </div>
+        <div class="hero-stats">
+          <div class="stat"><b>4 级</b><span>青铜 → 铂金 逐级晋升</span></div>
+          <div class="stat"><b>3 语言</b><span>Java · Python · C++</span></div>
+          <div class="stat"><b>4 步</b><span>上课顺序 一目了然</span></div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <svg viewBox="0 0 360 300" width="100%" role="img" aria-label="USACO 四级进阶图">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#b45309"/><stop offset="1" stop-color="#d97706"/>
+            </linearGradient>
+            <linearGradient id="g2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#94a3b8"/>
+            </linearGradient>
+            <linearGradient id="g3" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#ca8a04"/><stop offset="1" stop-color="#eab308"/>
+            </linearGradient>
+            <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#6d28d9"/><stop offset="1" stop-color="#8b5cf6"/>
+            </linearGradient>
+          </defs>
+          <rect x="20" y="18" rx="16" width="320" height="56" fill="url(#g4)"/>
+          <text x="180" y="52" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">🏆 铂金 Platinum</text>
+          <rect x="44" y="90" rx="16" width="272" height="56" fill="url(#g3)"/>
+          <text x="180" y="124" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">🥇 黄金 Gold</text>
+          <rect x="68" y="162" rx="16" width="224" height="56" fill="url(#g2)"/>
+          <text x="180" y="196" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">🥈 白银 Silver</text>
+          <rect x="92" y="234" rx="16" width="176" height="56" fill="url(#g1)"/>
+          <text x="180" y="268" text-anchor="middle" fill="#fff" font-size="19" font-weight="700">🥉 青铜 Bronze</text>
+        </svg>
+        <p style="text-align:center;color:var(--muted);font-size:13px;margin:10px 0 0;">所有人从青铜出发，逐级向上</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 上课顺序总览 -->
+  <section class="section" style="padding-top:0;">
+    <div class="sec-head"><h2>上课顺序（四步）</h2><span class="en">上课按 ① → ② → ③ → ④ 讲</span></div>
+    <div class="flow">
+      <a class="flow-item" href="#step1"><span class="no">①</span><b>比赛信息</b><span>USACO 是什么、赛程、组别、赛制变化</span></a>
+      <a class="flow-item" href="#step2"><span class="no">②</span><b>语言基础</b><span>铜级 / 银级 × Java / Python / C++ 共 6 页</span></a>
+      <a class="flow-item" href="#step3"><span class="no">③</span><b>AI 辅助备考</b><span>基础知识提示词 + 考试真题提示词</span></a>
+      <a class="flow-item" href="#step4"><span class="no">④</span><b>历年真题</b><span>2026 赛季铜级 + 银级真题精讲</span></a>
+    </div>
+  </section>
+
+  <!-- 第一步 比赛信息 -->
+  <section class="section" id="step1">
+    <span class="step-tag">第一步 · 比赛信息</span>
+    <div class="sec-head">
+      <h2>USACO 是什么</h2><span class="en">About USACO</span>
+      <a class="more" href="plan.html">完整备考计划 →</a>
+    </div>
+    <div class="grid grid-3">
+      <div class="card"><h3>🎯 美国计算机奥林匹克</h3><p>USACO（USA Computing Olympiad）是美国官方举办的中学生算法编程竞赛，面向全球中学生，完全免费。</p></div>
+      <div class="card"><h3>📈 逐级晋升</h3><p>分青铜、白银、黄金、铂金四级，每场达标即可晋级，升学（尤其美本 CS 方向）含金量高。</p></div>
+      <div class="card"><h3>🖥️ 支持三种语言</h3><p>官方支持 C++、Java、Python。本备考营铜级、银级均提供三种语言的完整基础课程。</p></div>
+    </div>
+
+    <div class="sec-head" style="margin-top:34px;">
+      <h2>2026–2027 赛季赛程</h2><span class="en">Contest Schedule（含北京时间）</span>
+    </div>
+    <div class="callout warn"><b>⚠️ 本季重大变化</b>本赛季没有 12 月月赛，首场在 1 月；全年 3 场线上月赛 + 邀请制 US Open。国内选手有效晋级机会 = 3 场月赛。考场严禁使用生成式 AI，违者终身禁赛。</div>
+    <table>
+      <thead>
+        <tr><th>场次</th><th>美东（ET）窗口</th><th>北京时间（+13h）</th><th>铂金统一开赛</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><b>第一场月赛</b></td><td>2027.1.8（五）– 1.11（一）</td><td>1.8（五）晚 – 1.12（二）凌晨</td><td>1.9（六）12:00 = 北京 1.10（日）01:00</td></tr>
+        <tr><td><b>第二场月赛</b></td><td>2027.1.29（五）– 2.1（一）</td><td>1.29（五）晚 – 2.2（二）凌晨</td><td>1.30（六）12:00 = 北京 1.31（日）01:00</td></tr>
+        <tr><td><b>第三场月赛</b></td><td>2027.2.19（五）– 2.22（一）</td><td>2.19（五）晚 – 2.23（二）凌晨</td><td>2.20（六）12:00 = 北京 2.21（日）01:00</td></tr>
+        <tr><td><b>US Open</b></td><td>2027.3.13（六）</td><td>3.13（六）– 3.14（日）</td><td>邀请制（仅美国顶尖选手）</td></tr>
+      </tbody>
+    </table>
+    <p style="color:var(--muted);font-size:13px;margin-top:10px;">时差口诀：北京时间 = 美东时间 + 13 小时，会"跨到次日"。青铜/白银/黄金在 4 天窗口内任选连续 4 小时作答。</p>
+
+    <div class="sec-head" style="margin-top:34px;"><h2>四大组别</h2><span class="en">Four Divisions</span></div>
+    <div class="grid grid-4">
+      <div class="card"><span class="tag" style="background:#fef3c7;color:#92400e;">🥉 青铜 Bronze</span><h3>入门 · 照做就能对</h3><p>基础语法、简单模拟、暴力枚举、排序。把题目描述的流程"照着写"出来。</p></div>
+      <div class="card"><span class="tag" style="background:#e2e8f0;color:#334155;">🥈 白银 Silver</span><h3>进阶 · 选对算法</h3><p>贪心、二分、前缀和、图遍历（BFS/DFS）、并查集。要"选对算法"才不超时。</p></div>
+      <div class="card"><span class="tag" style="background:#fef9c3;color:#854d0e;">🥇 黄金 Gold</span><h3>高级 · 设计复杂算法</h3><p>动态规划、最短路、最小生成树、高级数据结构。</p></div>
+      <div class="card"><span class="tag" style="background:#ede9fe;color:#4c1d95;">🏆 铂金 Platinum</span><h3>顶尖 · 综合难题</h3><p>线段树、网络流、博弈论、高阶建模。</p></div>
+    </div>
+  </section>
+
+  <!-- 第二步 语言基础 -->
+  <section class="section" id="step2">
+    <span class="step-tag">第二步 · 编程语言基础</span>
+    <div class="sec-head">
+      <h2>对应编程语言基础知识</h2><span class="en">6 页 · 铜级 / 银级 × Java / Python / C++</span>
+    </div>
+    <div class="callout info"><b>💡 老师怎么用</b>按学生基础选语言：起步/青铜用 Python 或 C++ 均可，冲 Silver+ 强烈建议 C++。铜级讲语法入门，银级讲算法，每页都带"一键复制"按钮，方便课堂投屏讲解。</div>
+
+    <div class="sec-head" style="margin-top:26px;"><h3 style="font-size:19px;">🥉 铜级 Bronze · 语法入门（面向小学生）</h3></div>
+    <div class="grid grid-3">
+      <div class="card lang-card">
+        <div class="lang-row"><span class="lang-badge java">J</span><span class="lv-pill bronze">铜级</span></div>
+        <h3>Java 版</h3>
+        <p class="desc">10 节基础课 + 22 段模板 + 22 段 while 应用，每个新词都详细解释。</p>
+        <a class="btn btn-ghost btn-sm go" href="bronze-java.html">打开 Java 版 →</a>
+      </div>
+      <div class="card lang-card">
+        <div class="lang-row"><span class="lang-badge python">Py</span><span class="lv-pill bronze">铜级</span></div>
+        <h3>Python 版</h3>
+        <p class="desc">10 节基础课 + 22 段模板 + 22 段 while 应用，语法简洁，最适合零基础。</p>
+        <a class="btn btn-ghost btn-sm go" href="bronze-python.html">打开 Python 版 →</a>
+      </div>
+      <div class="card lang-card">
+        <div class="lang-row"><span class="lang-badge cpp">C++</span><span class="lv-pill bronze">铜级</span></div>
+        <h3>C++ 版</h3>
+        <p class="desc">10 节基础课 + 22 段模板 + 22 段 while 应用，竞赛首选语言。</p>
+        <a class="btn btn-ghost btn-sm go" href="bronze-cpp.html">打开 C++ 版 →</a>
+      </div>
+    </div>
+
+    <div class="sec-head" style="margin-top:34px;"><h3 style="font-size:19px;">🥈 银级 Silver · 算法进阶（面向进阶）</h3></div>
+    <div class="grid grid-3">
+      <div class="card lang-card">
+        <div class="lang-row"><span class="lang-badge java">J</span><span class="lv-pill silver">银级</span></div>
+        <h3>Java 版</h3>
+        <p class="desc">11 节算法 + 22 段算法模板，丰富图解 + 逐段详细解析。</p>
+        <a class="btn btn-ghost btn-sm go" href="silver-java.html">打开 Java 版 →</a>
+      </div>
+      <div class="card lang-card">
+        <div class="lang-row"><span class="lang-badge python">Py</span><span class="lv-pill silver">银级</span></div>
+        <h3>Python 版</h3>
+        <p class="desc">11 节算法 + 22 段算法模板，图解清晰，讲透每个算法。</p>
+        <a class="btn btn-ghost btn-sm go" href="silver-python.html">打开 Python 版 →</a>
+      </div>
+      <div class="card lang-card">
+        <div class="lang-row"><span class="lang-badge cpp">C++</span><span class="lv-pill silver">银级</span></div>
+        <h3>C++ 版</h3>
+        <p class="desc">11 节算法 + 22 段算法模板，冲银级必读，配 STL 写法。</p>
+        <a class="btn btn-ghost btn-sm go" href="silver-cpp.html">打开 C++ 版 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 第三步 AI 辅助备考 -->
+  <section class="section" id="step3">
+    <span class="step-tag">第三步 · AI 辅助备考方法</span>
+    <div class="sec-head">
+      <h2>AI 辅助备考</h2><span class="en">AI-Assisted Preparation</span>
+      <a class="more" href="ai-method.html">完整方法页 →</a>
+    </div>
+    <div class="callout danger"><b>🚫 先划红线（官方规定）</b>USACO 明确规定：比赛中使用 Copilot、ChatGPT 等生成式 AI 一律禁止，违者终身禁赛。AI 只用在备考，绝不用在考场。</div>
+    <div class="callout ok"><b>✅ 一句话原则</b>"AI 用在备考，绝不用在考场。" 平时用 AI 练会，考场无 AI 也要能独立做出来。</div>
+
+    <div class="sec-head" style="margin-top:30px;">
+      <h3 style="font-size:19px;">📘 基础知识学习提示词（放在上面）</h3>
+      <span class="en">生成 / 学习铜级、银级基础知识用</span>
+    </div>
+    <div class="callout info"><b>💡 用法</b>这是"学习基础知识"用的提示词：老师把它复制给 AI，即可生成铜级、银级的完整基础课程；把里面"Java"换成"Python"或"C++"即可得到对应语言版本。</div>
+    <div class="prompt">
+      <div class="phead"><b>基础知识学习提示词（可复制）</b><button class="copy-btn" onclick="copyCode(this)">复制</button></div>
+<pre>你是一名资深青少年编程竞赛教练。请用简体中文，为"USACO 2026-2027 备考营"生成一个完整的学习网站，共 3 个互相链接的 HTML 文件。面向零基础初学者，语气像一位耐心有趣的老师，通俗易懂，每个知识点都配生活化比喻。
+
+【输出文件（3 个）】
+1. index.html —— 主页面（竞赛信息 + 导航入口）
+2. bronze-java.html —— 铜级 Java 基础知识页
+3. silver-java.html —— 银级算法知识页
+
+【全局硬性规范（三个文件都遵守）】
+- 视觉：主色紫色 #705cf6，浅色背景，圆角卡片；顶部固定导航栏（三个页面互相链接），底部页脚。
+- 代码块：深色背景 + 等宽字体，右上角带"复制"按钮（用一小段 JS 给所有 .code 块自动加复制按钮）。
+- 全文严禁出现直角引号以及法式书名号，一律用常规中文标点（双引号、单引号、逗号、句号、顿号、分号、冒号等）。
+- 图解：用内联 SVG 或 CSS 图形（数组=储物柜、前缀和=记账本、双指针=两根手指、二分=猜数字、栈=叠盘子、队列=排队、flood fill=墨水扩散、并查集=认老大等）。
+- 提示框四类：打个比方（绿色）、常见坑（红色）、口诀/技巧（橙色）、详解（蓝灰色）。
+- ★硬性要求：文件里出现的每一段程序片段，必须紧跟一段详细的中文文字解释，逐句讲清每行做什么、为什么、何时用。
+
+【index.html 主页面】
+- 简介：USACO 是什么（美国计算机奥林匹克、面向中学生、免费、逐级晋升、升学含金量高）。
+- 2026-2027 赛季信息：
+  · 赛程表（含北京时间）：第一场月赛 2027.1.8–1.11、第二场 1.29–2.1、第三场 2.19–2.22、US Open 3.13（邀请制）。
+  · 时差口诀：北京时间 = 美东时间 + 13 小时。
+  · 本季重大变化：① 没有 12 月月赛、首场在 1 月；② 全年 3 场线上月赛 + 邀请制 US Open；③ 比赛禁止使用生成式 AI，违者终身禁赛；④ 铂金组统一开赛时间。
+  · 语言选择：支持 C++、Java、Python，本课程讲 Java。
+- 四大组别卡片：青铜 Bronze（模拟/枚举/排序）、白银 Silver（贪心/二分/前缀和/图遍历/并查集）、黄金 Gold、铂金 Platinum，配四级进阶 SVG 图。
+- 放两个醒目的入口卡片，分别链到 bronze-java.html 和 silver-java.html，并说明各自适用人群。
+
+【bronze-java.html 铜级 Java 基础知识（面向小学生）】
+要求"每个新词都详细解释、每个知识点都举例子"。结构：
+- 目录（可点击跳转）。
+- 10 节基础课，每节含：生活化比方 → 逐词讲解 → 代码示例（每段配详细中文解释）→ 常见坑：
+  0 什么是程序（程序/代码/语句/语法等新词表）
+  1 第一个程序（逐词解释 public/class/static/void/main/String[]/System.out.println）
+  2 变量与数据类型（int/long/double/boolean/char、溢出、赋值=与相等==的区别）
+  3 输入输出（Scanner、nextInt/next/nextLine）
+  4 算术运算（整除 /、取余 %、判奇偶、环形）
+  5 判断 if/else（比较符、&amp;&amp;、||）
+  6 循环 for/while/嵌套 + 增强 for 循环（详细逐词解释 for (int x : a)：临时变量、冒号、数组，说明它等价于普通 for，以及拿不到下标、改 x 不改原数组两条限制）
+  7 数组（下标从 0 开始、一维/二维、Arrays.sort/fill、越界）
+  8 字符串（String、charAt/substring/equals、StringBuilder）
+  9 方法（static、参数、返回值 return）
+  10 真题实战：一道真实 USACO 铜级题（建议 Mixing Milk 混合牛奶，USACO 2018 Dec），给出完整可运行程序 + 逐段解析（读入→模拟倒奶→取余做环形→Math.min 取较小→输出）+ 手算样例。
+- 模板速查：至少 20 段铜级常用程序模板（for 循环求和、数数/统计、求最大值、求最小值、求最大值及下标、求平均值、交换两变量、判断质数、求因数、最大公约数 gcd【必须用递归写法：if (b != 0) return gcd(b, a % b); return a;】、最小公倍数 lcm、数位拆分、判断回文数/回文串、反转数组、求阶乘、斐波那契、判断闰年、判断完全平方数、统计 26 个字母次数、手写选择排序、二维数组求和）。每段模板配"一句话说明 + 详细中文解释"。
+- while 循环应用：至少 20 段竞赛中的 while 用法（while(t--)、while(sc.hasNext())、while(n&gt;0) 数位拆分、数位和、转二进制、求 log2、迭代 gcd、while(n%2==0) 提因子、while(l&lt;r) 回文、while(lo&lt;=hi) 二分、while(!q.isEmpty()) BFS、while(!stk.isEmpty()&amp;&amp;...) 单调栈、while(sum&gt;S) 滑动窗口、while(x!=1) 3n+1、while(x%10==0) 去末尾0、while(true)+break、while(cnt[v]--&gt;0) 计数排序、while(sum&lt;target) 累加、while(turn&lt;=N) 模拟、while(n%i==0) 提取质因子、while(b&gt;0) 快速幂、模拟倒牛奶）。每段配详细中文解释。
+
+【silver-java.html 银级算法知识（面向进阶）】
+要求"丰富图解 + 详细解析 + 每段程序完整文字解释"。结构：
+- 目录。
+- 算法讲解（约 11 节），每节固定结构：一句话定位 → 打个比方 → SVG 图解 → 代码 → 逐段详细中文解释 → 常见坑：
+  0 时间复杂度（Big-O，配复杂度曲线图，讲清 n=10 万时 O(n²) 为何超时）
+  1 前缀和（一维+二维，配区间求和图、容斥原理）
+  2 差分数组（配"两端改动"图）
+  3 双指针（相向+滑动窗口，配图）
+  4 二分查找与二分答案（配砍半图）
+  5 贪心（配区间选点示例）
+  6 排序与 Comparator（多关键字、lambda）
+  7 递归与回溯（配递归树、全排列/子集）
+  8 图与遍历（邻接表、DFS、BFS、flood fill，配 BFS 扩散图）
+  9 并查集（配森林图、路径压缩）
+  10 哈希表与集合（HashMap/HashSet/TreeSet，配字典图）
+  11 记忆化搜索（配重复计算图）
+- 算法模板速查：至少 20 段银级高频算法模板（一维/二维前缀和、差分、相向双指针、滑动窗口、二分 lower_bound、二分答案、快速幂、多关键字 Comparator、记忆化斐波那契、全排列、子集、DFS、BFS 最短路、flood fill 计数、并查集、拓扑排序、计数排序、单调栈、0/1 背包、最长上升子序列 LIS、最大子数组和 Kadane）。每段配"一句话说明 + 详细中文解释"。
+
+【备考技巧（自然融入各页面，用"口诀/常见坑"框呈现）】
+求和/求积/求面积先用 long 防溢出；二分中点写 lo+(hi-lo)/2 防溢出、更新区间 ±1 防死循环；读 nextInt 后接 nextLine 要先吃掉空行；字符串比较用 equals 不用 ==；递归必须有终止条件、回溯必须撤销现场；Scanner 慢、大数据用 BufferedReader；基本类型数组不能直接用 Comparator 降序；复杂度口诀 O(1)&lt;O(log n)&lt;O(n)&lt;O(n log n)&lt;O(n²)。
+
+【输出格式】
+- 直接输出 3 个完整、可独立打开的 HTML 文件（每个从 &lt;!DOCTYPE html&gt; 到 &lt;/html&gt;），文件内代码要正确转义 &lt; &gt; &amp; 等字符。
+- 三个文件之间用相对链接互相导航。
+- 不额外解释，只输出文件内容。</pre>
+    </div>
+
+    <div class="sec-head" style="margin-top:34px;">
+      <h3 style="font-size:19px;">📝 考试真题提示词（放在下面）</h3>
+      <span class="en">8 段 · 完整版见 AI 辅助备考方法页</span>
+    </div>
+    <div class="grid grid-4">
+      <a class="pcard" href="ai-method.html"><span class="pno">1</span><b>题目讲解与样例说明</b><span>读懂题意、逐样例计算、思路引导</span></a>
+      <a class="pcard" href="ai-method.html"><span class="pno">2</span><b>参考程序</b><span>出 Python / C++ 教学参考程序</span></a>
+      <a class="pcard" href="ai-method.html"><span class="pno">3</span><b>AI 改写（防抄袭）</b><span>改成自己风格再提交，防止抄袭</span></a>
+      <a class="pcard" href="ai-method.html"><span class="pno">4</span><b>动画演示</b><span>交互式 HTML 动画讲执行过程</span></a>
+      <a class="pcard" href="ai-method.html"><span class="pno new">5</span><b>无 AI 独立作答</b><span>考场模拟，训练独立应考能力</span></a>
+      <a class="pcard" href="ai-method.html"><span class="pno new">6</span><b>边界与对拍测试</b><span>10 组边界用例，本地对拍自测</span></a>
+      <a class="pcard" href="ai-method.html"><span class="pno new">7</span><b>错题复盘</b><span>四类诊断 + 同类型巩固题</span></a>
+      <a class="pcard" href="ai-method.html"><span class="pno new">8</span><b>英文读题辅助</b><span>术语表 + 逐词翻译 + 防漏约束</span></a>
+    </div>
+  </section>
+
+  <!-- 第四步 历年真题 -->
+  <section class="section" id="step4">
+    <span class="step-tag">第四步 · 历年真题</span>
+    <div class="sec-head">
+      <h2>真题精讲</h2><span class="en">2026 赛季第一场 · 铜 + 银</span>
+      <a class="more" href="problems.html">全部真题 →</a>
+    </div>
+    <div class="grid grid-3">
+      <a class="card" href="problems/bronze-chip-exchange.html"><span class="lv lv-bronze">🥉 铜级</span><h3>筹码兑换</h3><p>Chip Exchange · 模拟 + 贪心 + 取模推导</p></a>
+      <a class="card" href="problems/bronze-cow-splits.html"><span class="lv lv-bronze">🥉 铜级</span><h3>COW 拆分</h3><p>COW Splits · 平方串 + 构造</p></a>
+      <a class="card" href="problems/bronze-photoshoot.html"><span class="lv lv-bronze">🥉 铜级</span><h3>拍照</h3><p>Photoshoot · 二维窗口 + 增量更新</p></a>
+      <a class="card" href="problems/silver-lineup-queries.html"><span class="lv lv-silver">🥈 银级</span><h3>队伍查询</h3><p>Lineup Queries · 对数复杂度模拟</p></a>
+      <a class="card" href="problems/silver-mooclear-reactor.html"><span class="lv lv-silver">🥈 银级</span><h3>核反应堆</h3><p>Mooclear Reactor · 图论 + 区间覆盖</p></a>
+      <a class="card" href="problems/silver-sliding-window-summation.html"><span class="lv lv-silver">🥈 银级</span><h3>滑动窗口求和</h3><p>Sliding Window Summation · 模 2 + 贪心</p></a>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>USACO 备考营 · 2026–2027 赛季</span>
+    <span>数据来源：usaco.org 官网 · 题目出自 USACO 2026 First Contest</span>
+  </div>
+</footer>
+
+<script>
+function copyCode(btn){
+  var pre = btn.closest('.prompt').querySelector('pre');
+  var text = pre.innerText;
+  navigator.clipboard.writeText(text).then(function(){
+    var old = btn.textContent;
+    btn.textContent = '已复制 ✓';
+    setTimeout(function(){ btn.textContent = old; }, 1500);
+  });
+}
+</script>
+
+</body>
+</html>
