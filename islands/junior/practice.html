@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>课堂练习 · 扣哒启蒙</title>
+<link rel="icon" type="image/png" href="assets/logo-mark.png">
+<link rel="stylesheet" href="assets/style.css">
+<style>
+  :root{
+    --primary:#6C5CE7; --secondary:#A29BFE; --bg:#DFE6E9;
+    --correct:#00b894; --wrong:#d63031; --accent:#fdcb6e;
+    --dir-right:#f5a623; --dir-down:#ec6b8a; --dir-left:#4a90d9; --dir-up:#f2e6cf;
+  }
+  body.qz{margin:0;font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);background-image:radial-gradient(#b2bec3 12%,transparent 12%);background-size:22px 22px;min-height:100vh;display:flex;flex-direction:column}
+  .game{background:#fff;width:min(720px,calc(100% - 40px));margin:24px auto 60px;border-radius:25px;box-shadow:0 15px 35px rgba(0,0,0,.12);padding:34px 36px;position:relative;border:4px solid var(--secondary)}
+  .qz-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;font-weight:700;color:var(--primary);font-size:16px}
+  .score-box{background:var(--accent);padding:8px 20px;border-radius:30px;color:#fff;font-weight:700;box-shadow:0 4px 0 #e1b12c;display:flex;align-items:center;gap:7px}
+  .progress{height:12px;background:#ecf0f1;border-radius:10px;margin-bottom:26px;overflow:hidden;box-shadow:inset 0 2px 4px rgba(0,0,0,.05)}
+  .progress-bar{height:100%;width:0;background:linear-gradient(90deg,var(--secondary),var(--primary));transition:width .5s;border-radius:10px}
+  .question{text-align:left;margin-bottom:22px}
+  .question h2{color:#2d3436;font-size:1.25rem;line-height:1.6;margin:0 0 14px;text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(3,70px);grid-template-rows:repeat(3,70px);gap:6px;background:#eef2f6;padding:9px;border-radius:14px;width:fit-content;margin:0 auto}
+  .cell{width:70px;height:70px;border-radius:11px;background:#fff;border:1px solid #e2e8ee;display:flex;align-items:center;justify-content:center;font-size:38px;line-height:1;transition:all .15s}
+  .cell.rock{background:#f0ebe0}
+  .cell.hero{background:#fff7e6;border-color:#f4d58a}
+  .cell.gem{background:#e8f7f0;border-color:#a7e3c8}
+  .opts{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+  .opt{background:#fff;border:3px solid #ecf0f1;padding:16px 24px;border-radius:18px;font-size:32px;line-height:1;cursor:pointer;font-family:inherit;transition:all .15s;color:#2d3436;font-weight:700;position:relative;top:0;box-shadow:0 5px 0 #bdc3c7;min-width:64px}
+  .opt:hover:not([disabled]){border-color:var(--secondary);transform:translateY(-3px);box-shadow:0 8px 0 #aab0b3}
+  .opt:active:not([disabled]){top:5px;box-shadow:0 0 0 #bdc3c7}
+  .opt[disabled]{cursor:default}
+  .opt.correct{background:var(--correct);color:#fff;border-color:var(--correct);box-shadow:0 5px 0 #00965e}
+  .opt.wrong{background:var(--wrong);color:#fff;border-color:var(--wrong);box-shadow:0 5px 0 #c0392b;animation:shake .45s}
+  .opt.seq{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:14px;font-weight:700;padding:14px 20px;min-width:150px}
+  .opt.act{font-size:52px;min-width:84px;padding:16px 20px}
+  .act-target{font-size:72px;line-height:1;text-align:center;margin-bottom:8px}
+  .opt.seq .arrs{display:flex;gap:5px}
+  .opt.seq .ch-arrow{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#fff}
+  .ch-arrow.r{background:var(--dir-right)}.ch-arrow.d{background:var(--dir-down)}.ch-arrow.l{background:var(--dir-left)}.ch-arrow.u{background:var(--dir-up);color:#5d4037;border:2px solid #ddd0b6}
+  .feedback{display:none;text-align:left;background:#f1f2f6;padding:20px 22px;border-radius:16px;margin-top:22px;border-left:6px solid;animation:slideUp .4s}
+  .feedback.good{border-color:var(--correct)}.feedback.bad{border-color:var(--wrong)}
+  .fb-title{font-weight:700;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+  .feedback.good .fb-title{color:var(--correct)}.feedback.bad .fb-title{color:var(--wrong)}
+  .fb-desc{color:#636e72;line-height:1.7;margin-top:8px}
+  .next-btn{background:var(--primary);color:#fff;border:none;padding:12px 32px;border-radius:50px;font-size:16px;font-weight:700;cursor:pointer;margin-top:16px;float:right;font-family:inherit;box-shadow:0 5px 0 #5649c0}
+  .next-btn:hover{filter:brightness(1.08)}
+  .end{display:none;text-align:center;padding:16px 0}
+  .end-title{font-size:1.9rem;color:var(--primary);margin-bottom:8px}
+  .end-score-box{background:var(--accent);color:#fff;padding:18px 40px;border-radius:24px;display:inline-block;margin:22px 0;box-shadow:0 8px 0 #e1b12c}
+  .end-score{font-size:3.2rem;font-weight:800;line-height:1}
+  .perfect{background:linear-gradient(45deg,#FFD700,#FF8C00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-weight:800}
+  .end-desc{color:#636e72;font-size:1.05rem;margin-bottom:22px}
+  .confetti{position:absolute;width:12px;height:12px;border-radius:3px;animation:fall linear forwards;z-index:10}
+  .cell-img{width:78%;height:78%;object-fit:contain;display:block;margin:auto}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+  @keyframes slideUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  @keyframes fall{to{transform:translateY(75vh) rotate(720deg);opacity:0}}
+</style>
+</head>
+<body class="qz">
+  <header class="topbar">
+    <a class="btn btn-ghost btn-icon" href="index.html">‹ 返回主页</a>
+    <img class="logo" src="assets/junior_logo.png" alt="扣哒启蒙">
+    <div class="ttl" id="pageTitle">课堂练习</div>
+    <div class="spacer"></div>
+    <a class="btn btn-ghost btn-icon" id="backLesson" href="lesson.html">📖 知识</a>
+    <a class="btn btn-ghost btn-icon" id="toLevel" href="level.html">🎮 去闯关</a>
+  </header>
+
+  <div class="game" id="game">
+    <div id="quizView">
+      <div class="qz-top"><span id="level">第 1 / 3 题</span><span class="score-box">⭐ <span id="score">0</span></span></div>
+      <div class="progress"><div class="progress-bar" id="bar"></div></div>
+      <div class="question" id="qArea"></div>
+      <div class="opts" id="oArea"></div>
+      <div class="feedback" id="fArea">
+        <div class="fb-title" id="fbTitle"></div>
+        <div class="fb-desc" id="fbDesc"></div>
+        <div style="overflow:hidden"><button class="next-btn" id="nextBtn">下一题 ➔</button></div>
+      </div>
+    </div>
+    <div class="end" id="endArea"></div>
+  </div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  var D = window.JUNIOR;
+  var id = new URLSearchParams(location.search).get('id') || '01-01';
+  document.getElementById('backLesson').href = 'lesson.html?id=' + id;
+  var island = null, lesson = null;
+  D.islands.forEach(function(is){ is.lessons.forEach(function(l){ if(l.id===id){ island=is; lesson=l; } }); });
+  var isFinal = !lesson && D.finalExam && id === D.finalExam.id;
+  var isExam = lesson && lesson.type === 'exam';
+  var isReview = lesson && lesson.type === 'review';
+  var title = lesson ? lesson.title : (isFinal ? D.finalExam.title : '课堂练习');
+  var hasLevels = lesson && lesson.levels && lesson.levels.length > 0;
+
+  document.getElementById('pageTitle').textContent = isExam ? '结课考试' : (isFinal ? '结课测试' : '课堂练习');
+  if(isExam || isFinal || isReview){ document.getElementById('backLesson').style.display = 'none'; }
+  if(hasLevels){ document.getElementById('toLevel').href = 'level.html?id=' + lesson.levels[0]; }
+  else { document.getElementById('toLevel').style.display = 'none'; }
+  document.title = title + ' · 扣哒启蒙';
+
+  var qs = (D.quizzes && D.quizzes[id]) || [];
+  if(!qs.length){
+    document.getElementById('qArea').innerHTML = '<h2 style="text-align:center">🚧 本课练习还在路上～</h2>';
+    document.getElementById('oArea').innerHTML = '';
+    document.getElementById('bar').style.width = '0%';
+    document.getElementById('level').textContent = '';
+    return;
+  }
+
+  // 网格：空=空格、🦸=英雄(pet 图)、💎=宝石(金币图)、🪨=障碍(岩石图)
+  var QIMG = {
+    hero: 'assets/pet/turtle.png',
+    gem: 'assets/others/' + encodeURIComponent('Gold Coin.png'),
+    rock: 'assets/others/' + encodeURIComponent('Big Rocks 1.png')
+  };
+  function cellInner(c){
+    if(c === '🦸') return '<img class="cell-img" src="'+QIMG.hero+'" alt="英雄">';
+    if(c === '💎') return '<img class="cell-img" src="'+QIMG.gem+'" alt="宝石">';
+    if(c === '🪨') return '<img class="cell-img" src="'+QIMG.rock+'" alt="障碍">';
+    return '';
+  }
+  function gridHTML(g){
+    return '<div class="grid">' + g.map(function(row){
+      return row.map(function(c){
+        var cls = c==='🪨' ? ' rock' : c==='🦸' ? ' hero' : c==='💎' ? ' gem' : '';
+        return '<div class="cell'+cls+'">'+cellInner(c)+'</div>';
+      }).join('');
+    }).join('') + '</div>';
+  }
+  function arrowGlyph(g){ return {'r':'→','d':'↓','l':'←','u':'↑'}[g]||'→'; }
+  function chClass(g){ return {'r':'r','d':'d','l':'l','u':'u'}[g]||'r'; }
+  function findCells(g){
+    var hero=null, gem=null, rocks=[];
+    for(var r=0;r<3;r++)for(var c=0;c<3;c++){
+      if(g[r][c]==='🦸') hero=[r,c];
+      else if(g[r][c]==='💎') gem=[r,c];
+      else if(g[r][c]==='🪨') rocks.push([r,c]);
+    }
+    return {hero:hero, gem:gem, rocks:rocks};
+  }
+
+  var cur = 0, score = 0, answered = false;
+  var qArea=document.getElementById('qArea'), oArea=document.getElementById('oArea');
+  var fArea=document.getElementById('fArea'), fbTitle=document.getElementById('fbTitle'), fbDesc=document.getElementById('fbDesc');
+  var levelEl=document.getElementById('level'), scoreEl=document.getElementById('score'), bar=document.getElementById('bar');
+  var endArea=document.getElementById('endArea');
+
+  function load(){
+    answered=false; fArea.style.display='none'; fArea.className='feedback';
+    var d=qs[cur];
+    levelEl.textContent='第 '+(cur+1)+' / '+qs.length+' 题';
+    bar.style.width=((cur)/qs.length*100)+'%';
+    scoreEl.textContent=score;
+    oArea.innerHTML='';
+
+    if(d.type==='pickact'){
+      qArea.innerHTML='<div class="act-target">'+d.target+'</div><h2>'+d.prompt+'</h2>';
+      d.options.forEach(function(o,i){
+        var b=document.createElement('button'); b.className='opt act'; b.textContent=o;
+        b.onclick=function(){ checkPick(i,d); };
+        oArea.appendChild(b);
+      });
+    } else if(d.type==='pick'){
+      qArea.innerHTML=gridHTML(d.grid)+'<h2>'+d.prompt+'</h2>';
+      d.options.forEach(function(o,i){
+        var b=document.createElement('button'); b.className='opt'; b.textContent=o;
+        b.onclick=function(){ checkPick(i,d); };
+        oArea.appendChild(b);
+      });
+    } else if(d.type==='pickseq'){
+      qArea.innerHTML=gridHTML(d.grid)+'<h2>'+d.prompt+'</h2>';
+      d.options.forEach(function(seq,i){
+        var b=document.createElement('button'); b.className='opt seq';
+        b.innerHTML='<div class="arrs">'+seq.map(function(g){return '<span class="ch-arrow '+chClass(g)+'">'+arrowGlyph(g)+'</span>';}).join('')+'</div>';
+        b.onclick=function(){ checkPick(i,d); };
+        oArea.appendChild(b);
+      });
+    } else if(d.type==='seq'){
+      var cells=findCells(d.grid);
+      var hero=cells.hero.slice(), gem=cells.gem, rockSet={};
+      cells.rocks.forEach(function(r){ rockSet[r[0]+','+r[1]]=1; });
+      function renderGrid(){
+        var g=[[],[],[]];
+        for(var r=0;r<3;r++)for(var c=0;c<3;c++){
+          var cell='';
+          if(r===hero[0]&&c===hero[1]) cell='🦸';
+          else if(r===gem[0]&&c===gem[1]) cell='💎';
+          else if(rockSet[r+','+c]) cell='🪨';
+          g[r].push(cell);
+        }
+        qArea.innerHTML = gridHTML(g) + '<h2>'+d.prompt+'</h2>';
+      }
+      renderGrid();
+      [['→','right'],['↑','up'],['↓','down'],['←','left']].forEach(function(o){
+        var b=document.createElement('button'); b.className='opt'; b.textContent=o[0];
+        b.onclick=function(){
+          if(answered) return;
+          var nr=hero[0], nc=hero[1];
+          if(o[1]==='right') nc++; else if(o[1]==='down') nr++; else if(o[1]==='up') nr--; else if(o[1]==='left') nc--;
+          if(nr<0||nr>2||nc<0||nc>2 || rockSet[nr+','+nc]){
+            b.classList.add('wrong'); setTimeout(function(){b.classList.remove('wrong');},400);
+            return;
+          }
+          hero[0]=nr; hero[1]=nc; renderGrid();
+          if(hero[0]===gem[0]&&hero[1]===gem[1]){
+            answered=true; score+=100; scoreEl.textContent=score;
+            showFeedback(true,d.good);
+          }
+        };
+        oArea.appendChild(b);
+      });
+    }
+  }
+
+  function checkPick(i,d){
+    if(answered) return;
+    answered=true;
+    var all=oArea.querySelectorAll('.opt');
+    all.forEach(function(b){ b.setAttribute('disabled','true'); });
+    if(i===d.correct){
+      all[i].classList.add('correct'); score+=100; scoreEl.textContent=score; confetti();
+      showFeedback(true,d.good);
+    } else {
+      all[i].classList.add('wrong');
+      setTimeout(function(){ all[d.correct].classList.add('correct'); },400);
+      showFeedback(false,d.bad);
+    }
+  }
+
+  function showFeedback(good,title){
+    fArea.className='feedback '+(good?'good':'bad');
+    fbTitle.innerHTML=good?'🎉 回答正确！':'❌ 再试试，正确答案已标出';
+    fbDesc.textContent=title;
+    fArea.style.display='block';
+    document.getElementById('nextBtn').textContent=(cur===qs.length-1)?'看结果 ➔':'下一题 ➔';
+  }
+
+  document.getElementById('nextBtn').onclick=function(){
+    cur++;
+    if(cur<qs.length) load(); else showEnd();
+  };
+
+  function showEnd(){
+    document.getElementById('quizView').style.display='none';
+    endArea.style.display='block';
+    var total=qs.length*100, perfect=score===total;
+    if(perfect){ for(var i=0;i<5;i++) setTimeout(confetti,i*300); }
+    var actions;
+    if(hasLevels){
+      actions = '<a class="btn btn-primary" href="level.html?id='+lesson.levels[0]+'">🎮 去闯关</a> '+
+                '<a class="btn btn-ghost" href="practice.html?id='+id+'">🔄 再玩一次</a>';
+    } else {
+      actions = '<a class="btn btn-primary" href="index.html">‹ 返回主页</a> '+
+                '<a class="btn btn-ghost" href="practice.html?id='+id+'">🔄 再玩一次</a>';
+    }
+    endArea.innerHTML=
+      '<div class="end-title">'+(perfect?'🎉 完美通关！ 🎉':'挑战完成！')+'</div>'+
+      '<div class="end-score-box">总得分 <div class="end-score'+(perfect?' perfect':'')+'">'+score+'</div></div>'+
+      '<div class="end-desc">'+(perfect?'太棒了！全部答对啦！':'做得不错，继续加油！')+'</div>'+
+      actions;
+  }
+
+  function confetti(){
+    var colors=['#ff7675','#74b9ff','#55efc4','#ffeaa7','#a29bfe','#fdcb6e'];
+    for(var i=0;i<40;i++){
+      var c=document.createElement('div'); c.className='confetti';
+      c.style.backgroundColor=colors[Math.floor(Math.random()*colors.length)];
+      c.style.left=Math.random()*100+'%'; c.style.top='-20px';
+      c.style.transform='scale('+(Math.random()*0.6+0.4)+') rotate('+(Math.random()*360)+'deg)';
+      c.style.animationDuration=(Math.random()*1.5+1)+'s';
+      c.style.animationDelay=Math.random()*0.5+'s';
+      document.getElementById('game').appendChild(c);
+      setTimeout(function(){c.remove();},2500);
+    }
+  }
+
+  load();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>岛屿 · 扣哒启蒙教师教学中心</title>
+<link rel="icon" type="image/png" href="assets/logo-mark.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="island" id="top">
+  <header class="topbar">
+    <a class="btn btn-ghost btn-icon" href="index.html">‹ 返回</a>
+    <img class="logo" src="assets/junior_logo.png" alt="扣哒启蒙">
+    <div class="ttl" id="barTitle">…</div>
+    <div class="spacer"></div>
+    <span class="kp-tag" id="barKp" style="display:none"></span>
+  </header>
+
+  <div class="wrap">
+    <div class="island-head">
+      <div class="crumb" id="crumb">…</div>
+      <h1 id="islandTitle"></h1>
+      <div style="margin-top:12px"><span class="kp-tag" id="kpTag"></span></div>
+    </div>
+
+    <!-- 知识点 PPT -->
+    <div class="kp-ppt" id="kpPpt">
+      <div class="kp-deco" id="kpDeco"></div>
+      <div class="kp-slide" id="kpSlide"></div>
+      <div class="ppt-dots" id="kpDots"></div>
+      <div class="ppt-arrows">
+        <button class="arrow-btn" id="kpPrev" aria-label="上一页">‹</button>
+        <button class="arrow-btn" id="kpNext" aria-label="下一页">›</button>
+      </div>
+    </div>
+
+    <!-- 关卡列表 -->
+    <div class="sec-title">关卡讲解（按顺序）</div>
+    <div class="lvl-grid" id="lvlGrid"></div>
+  </div>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  var D = window.JUNIOR;
+  var slug = new URLSearchParams(location.search).get('id') || 'sequences';
+  var is = null;
+  D.islands.forEach(function(x){ if(x.slug === slug) is = x; });
+  if(!is) is = D.islands[0];
+
+  document.title = is.zh + ' · 扣哒启蒙教师教学中心';
+  document.body.style.setProperty('--ic', is.color);
+  document.body.style.setProperty('--ic-soft', is.colorSoft);
+
+  document.getElementById('crumb').textContent = '第 ' + (is.order<10?'0'+is.order:is.order) + ' 岛 · 扣哒启蒙';
+  document.getElementById('islandTitle').innerHTML = '<span class="emoji">'+is.icon+'</span>'+is.zh+' <span>'+is.en+'</span>';
+  document.getElementById('barTitle').textContent = is.zh;
+  var kpTag = document.getElementById('kpTag');
+  kpTag.textContent = is.kp + ' · ' + is.kpDesc;
+  var barKp = document.getElementById('barKp');
+  barKp.textContent = is.kp; barKp.style.display='inline-flex';
+  document.getElementById('kpDeco').textContent = is.icon;
+
+  // 知识点 PPT
+  var slides = is.kpSlides && is.kpSlides.length
+    ? is.kpSlides
+    : [{ t: is.kp + '是什么？', p: is.kpDesc + '。', ex: '本岛所有关卡，都在练习这一个概念。' }];
+  var cur = 0;
+  var kpSlide = document.getElementById('kpSlide');
+  var kpDots = document.getElementById('kpDots');
+  function renderKp(){
+    var s = slides[cur];
+    kpSlide.innerHTML =
+      '<span class="kp-label">知识点 ' + (cur+1) + '/' + slides.length + '</span>' +
+      '<h2>' + s.t + '</h2><p>' + s.p + '</p>' +
+      (s.ex ? '<div class="kp-ex">' + s.ex + '</div>' : '');
+    kpDots.innerHTML = slides.map(function(_,i){ return '<span class="ppt-dot'+(i===cur?' on':'')+'"></span>'; }).join('');
+  }
+  document.getElementById('kpPrev').onclick = function(){ cur = (cur-1+slides.length)%slides.length; renderKp(); };
+  document.getElementById('kpNext').onclick = function(){ cur = (cur+1)%slides.length; renderKp(); };
+  renderKp();
+
+  // 关卡列表
+  var lvlGrid = document.getElementById('lvlGrid');
+  if(!is.levels.length){
+    lvlGrid.innerHTML = '<div class="sr-empty" style="grid-column:1/-1;padding:40px">本岛关卡正在制作中。</div>';
+  } else {
+    is.levels.forEach(function(l){
+      var a = document.createElement('a');
+      a.className = 'lvl-card';
+      a.href = 'level.html?id=' + l.slug;
+      a.innerHTML =
+        '<div class="lvl-thumb"><img src="' + D.img(is.order, l.slug, 'goal') + '" alt="'+l.name+' 目标" loading="lazy"></div>' +
+        '<div class="lvl-body">' +
+          '<div class="lvl-top"><span class="lvl-no">第 '+(l.no<10?'0'+l.no:l.no)+' 关</span><span class="lvl-en">'+l.en+'</span></div>' +
+          '<h3>'+l.name+'</h3>' +
+          '<div class="lvl-goal">'+l.goal+'</div>' +
+          '<div class="lvl-foot"><span class="lvl-en">'+l.steps.length+' 步</span><span class="btn btn-primary">开始讲解 ›</span></div>' +
+        '</div>';
+      lvlGrid.appendChild(a);
+    });
+  }
+})();
+</script>
+</body>
+</html>

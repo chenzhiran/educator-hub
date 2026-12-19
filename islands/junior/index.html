@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#87CEEB">
+<title>扣哒启蒙 · 教师教学中心</title>
+<link rel="icon" type="image/png" href="assets/logo-mark.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="home">
+  <header class="topbar">
+    <a class="logo-link" href="../kouda-school/index.html" target="_blank" title="访问官网"><img class="logo" src="assets/junior-logo-1.png" alt="扣哒启蒙"></a>
+    <div class="ttl">教师教学中心<small>计算思维启蒙</small></div>
+    <div class="spacer"></div>
+    <span class="badge" style="background:#e3f3fb;color:#2b8fce">12 单元 · 95 节课 · 1700+ 关卡</span>
+    <a class="btn btn-primary btn-site" href="../kouda-school/index.html" target="_blank">🌐 官网</a>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="sb-head">课程目录 <small>点击左侧选择单元</small></div>
+      <div class="sb-search">
+        <svg class="mag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+        <input id="q" type="search" placeholder="搜关卡 / 知识点…" autocomplete="off">
+        <div class="sb-results" id="results"></div>
+      </div>
+      <nav class="sb-list" id="sbList"></nav>
+    </aside>
+
+    <main class="content" id="content"></main>
+  </div>
+
+  <footer class="site-foot">扣哒世界教研团队</footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+  var D = window.JUNIOR;
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function kpBrief(kp){ var m = String(kp).match(/（(.+)）/); return m ? m[1] : kp; }
+
+  // 左侧目录
+  var sbList = document.getElementById('sbList');
+  var finalItem = null;
+  D.islands.forEach(function(is){
+    var item = document.createElement('div');
+    item.className = 'sb-item';
+    item.style.setProperty('--ic', is.color);
+    item.style.setProperty('--ic-soft', is.colorSoft);
+    item.setAttribute('data-order', is.order);
+    var lvCount = is.lessons.reduce(function(a,l){return a+l.levels.length;},0);
+    var lessonCount = is.lessons.length;
+    item.innerHTML =
+      '<div class="sb-main">' +
+        '<div class="sb-name">单元 ' + is.order + ' · ' + esc(is.kpDesc) + '</div>' +
+        '<div class="sb-kp">' + esc(is.zh) + '（' + esc(kpBrief(is.kp)) + '）</div>' +
+      '</div>' +
+      '<div class="sb-stat">' +
+        '<span class="sb-lessons">' + lessonCount + ' 节课</span>' +
+        '<span class="sb-levels">' + lvCount + ' 个主关卡</span>' +
+      '</div>';
+    item.onclick = function(){ select(is); };
+    sbList.appendChild(item);
+  });
+
+  // 全课程结课测试（第十二单元之后）
+  finalItem = document.createElement('div');
+  finalItem.className = 'sb-item sb-final';
+  finalItem.innerHTML =
+    '<div class="sb-main">' +
+      '<div class="sb-name">全课程结课测试</div>' +
+      '<div class="sb-kp">覆盖全部 12 单元 · 综合测试</div>' +
+    '</div>' +
+    '<div class="sb-stat">' +
+      '<span class="sb-lessons">10 题</span>' +
+      '<span class="sb-levels">结课测试</span>' +
+    '</div>';
+  finalItem.onclick = function(){ selectFinal(); };
+  sbList.appendChild(finalItem);
+
+  // 右侧内容
+  var content = document.getElementById('content');
+  function render(is){
+    content.style.setProperty('--ic', is.color);
+    content.style.setProperty('--ic-soft', is.colorSoft);
+    var ready = is.lessons.every(function(l){ return l.ready; });
+    var lvCount = is.lessons.reduce(function(a,l){return a+l.levels.length;},0);
+    var lessonCount = is.lessons.length;
+
+    var mainIdx = 0;
+    var lessonsHtml = is.lessons.map(function(ls, li){
+      if(ls.type === 'review'){
+        var examLs = is.lessons[li + 1];
+        return '<div class="lesson-card review-exam">' +
+          '<div class="lc-head">' +
+            '<span class="lesson-tag tag-review">复习</span>' +
+            '<span class="lesson-tag tag-exam">考试</span>' +
+            '<span class="lc-title">' + esc(ls.title).replace('知识点复习', '复习与结课考试') + '</span>' +
+          '</div>' +
+          '<div class="flow flow-2">' +
+            '<div class="flow-step grow"><span class="fs-label">温故知新 · 回顾本岛知识点</span>' +
+              '<a class="fs-btn know" href="lesson.html?id=' + ls.id + '">📖 复习知识点</a></div>' +
+            '<div class="flow-arrow">·</div>' +
+            '<div class="flow-step grow"><span class="fs-label">结课检验 · 10 题互动答题</span>' +
+              '<a class="fs-btn practice" href="practice.html?id=' + (examLs ? examLs.id : '') + '">✏️ 开始考试</a></div>' +
+          '</div>' +
+        '</div>';
+      }
+      if(ls.type === 'exam'){
+        return '';
+      }
+
+      // 主课
+      mainIdx++;
+      var playBtns = ls.levels.map(function(slug){
+        var lv = D.levels[slug]; if(!lv) return '';
+        return '<a class="play-btn" href="level.html?id=' + slug + '">' +
+          '<span class="n">' + lv.no + '</span>' + esc(lv.name) + '<span class="go">▶</span></a>';
+      }).join('');
+
+      var knowBtn, praBtn;
+      if(ls.ready){
+        knowBtn = '<a class="fs-btn know" href="lesson.html?id=' + ls.id + '">📖 讲解知识</a>';
+        praBtn  = '<a class="fs-btn practice" href="practice.html?id=' + ls.id + '">✏️ 课堂练习</a>';
+      } else {
+        knowBtn = '<span class="fs-btn disabled">📖 待制作</span>';
+        praBtn  = '<span class="fs-btn disabled">✏️ 待制作</span>';
+      }
+
+      return '<div class="lesson-card">' +
+        '<div class="lc-head">' +
+          '<span class="lesson-tag">第 ' + mainIdx + ' 课</span>' +
+          '<span class="lc-title">' + esc(ls.title) + '</span>' +
+          '<span class="lc-kp">' + esc(ls.kp) + '</span>' +
+        '</div>' +
+        '<div class="flow">' +
+          '<div class="flow-step"><span class="fs-label">第一步 · 讲解知识</span>' + knowBtn + '</div>' +
+          '<div class="flow-arrow">→</div>' +
+          '<div class="flow-step"><span class="fs-label">第二步 · 课堂练习</span>' + praBtn + '</div>' +
+          '<div class="flow-arrow">→</div>' +
+          '<div class="flow-step play"><span class="fs-label">第三步 · 闯关</span><div class="play-btns">' + playBtns + '</div></div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+
+    content.innerHTML =
+      '<div class="island-panel">' +
+        '<div class="ip-head">' +
+          '<div class="ip-emoji">' + is.icon + '</div>' +
+          '<div class="ip-main">' +
+            '<h1>单元 ' + is.order + ' · ' + esc(is.zh) + '</h1>' +
+            '<div class="ip-kp">知识点：' + esc(is.kp) + '</div>' +
+            '<div class="ip-meta"><span class="ip-num">' + lessonCount + ' 节课</span><span class="ip-sep">·</span><span class="ip-sub">' + lvCount + ' 个主关卡</span></div>' +
+          '</div>' +
+          '<span class="ip-flag ' + (ready ? 'on' : 'soon') + '">' + (ready ? '已上线' : '待制作') + '</span>' +
+        '</div>' +
+        '<div class="lessons">' + lessonsHtml + '</div>' +
+      '</div>';
+  }
+
+  function selectFinal(){
+    sbList.querySelectorAll('.sb-item').forEach(function(el){ el.classList.remove('active'); });
+    finalItem.classList.add('active');
+    content.style.setProperty('--ic', '#f5a623');
+    content.style.setProperty('--ic-soft', '#fdf3e0');
+    content.innerHTML =
+      '<div class="island-panel">' +
+        '<div class="ip-head">' +
+          '<div class="ip-emoji">🎓</div>' +
+          '<div class="ip-main">' +
+            '<h1>全课程结课测试</h1>' +
+            '<div class="ip-kp">学完全部 12 单元后的综合测试</div>' +
+            '<div class="ip-meta"><span class="ip-num">10 题</span><span class="ip-sep">·</span><span class="ip-sub">互动答题 · 生动有趣</span></div>' +
+          '</div>' +
+          '<span class="ip-flag on">结课测试</span>' +
+        '</div>' +
+        '<div class="lessons">' +
+          '<div class="lesson-card final">' +
+            '<div class="lc-head">' +
+              '<span class="lesson-tag tag-final">结课</span>' +
+              '<span class="lc-title">全课程结课测试</span>' +
+            '</div>' +
+            '<div class="flow">' +
+              '<div class="flow-step">' +
+                '<span class="fs-label">12 单元都学完啦 · 来挑战吧</span>' +
+                '<a class="fs-btn final" href="practice.html?id=' + D.finalExam.id + '">🏆 开始测试</a>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function select(is){
+    sbList.querySelectorAll('.sb-item').forEach(function(el){
+      el.classList.toggle('active', el.getAttribute('data-order') == is.order);
+    });
+    render(is);
+  }
+
+  select(D.islands[0]);
+
+  // 搜索（左侧）
+  var q = document.getElementById('q');
+  var res = document.getElementById('results');
+  var flat = D.flatLevels();
+  q.addEventListener('input', function(){
+    var kw = q.value.trim().toLowerCase();
+    if(!kw){ res.classList.remove('show'); res.innerHTML=''; return; }
+    var hits = flat.filter(function(x){
+      var lv = x.level, is = x.island, ls = x.lesson;
+      var hay = (lv.name + ' ' + x.slug + ' ' + (lv.desc||'') + ' ' + is.zh + ' ' + is.kp + ' ' + ls.title + ' ' + ls.kp).toLowerCase();
+      return hay.indexOf(kw) >= 0;
+    }).slice(0, 30);
+    if(!hits.length){
+      res.innerHTML = '<div class="sb-r-item" style="justify-content:center;color:var(--muted)">没有找到</div>';
+    } else {
+      res.innerHTML = hits.map(function(x){
+        var lv = x.level, is = x.island;
+        return '<a class="sb-r-item" href="level.html?id=' + x.slug + '" style="text-decoration:none">' +
+          '<span class="no">' + lv.no + '</span>' +
+          '<span><span class="nm">' + esc(lv.name) + '</span><br><span class="sub">' + esc(is.zh) + ' · ' + esc(x.lesson.title) + '</span></span></a>';
+      }).join('');
+    }
+    res.classList.add('show');
+  });
+  document.addEventListener('click', function(e){ if(!e.target.closest('.sb-search')) res.classList.remove('show'); });
+})();
+</script>
+</body>
+</html>
