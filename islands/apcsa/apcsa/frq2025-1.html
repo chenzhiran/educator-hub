@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRQ 1 · DogWalker · AP CSA 备考系统</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><img src="../../xinao/assets/logo-cn.webp" alt="扣哒世界">AP CSA 备考系统</a>
+    <nav class="nav-links"><a href="index.html">首页</a><a href="exam.html">考试介绍</a><a href="java.html">Java 知识点</a><a href="frq1.html">2026 真题</a><a href="frq2025-1.html" class="active">2025 真题</a></nav>
+  </div>
+</header>
+
+<div class="container narrow">
+
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">首页</a> / <a href="frq2025-1.html">2025 真题</a> / FRQ 1 · DogWalker</div>
+    <h1>FRQ 1 · DogWalker 遛狗员</h1>
+    <p class="desc">按小时领取可遛的狗、计算班次总收入</p>
+    <p style="margin-top:12px;">
+      <span class="meta-chip">共 9 分</span>
+      <span class="meta-chip green">Part A 4 分 + Part B 5 分</span>
+      <span class="meta-chip amber">考点：方法与控制结构</span>
+      <span class="meta-chip purple">难度：中等 ★★☆</span>
+    </p>
+  </div>
+
+  <div class="callout green">
+    <span class="ttl">关联回顾 · 和 java.html 统一例子</span>
+    这道题就是 <a href="java.html">java.html</a> 里"调用对象方法 + for 循环累加"的升级版：<code>numAvailableDogs</code>、<code>updateDogs</code> 都是"别人写好的方法，你拿来调用"；<code>dogWalkShift</code> 则是用 for 循环把每小时的钱加起来。
+  </div>
+
+  <h2 class="section-title">英文原题 <span class="en">Original Question</span></h2>
+
+  <p>一家遛狗公司每天按小时记录有多少只狗需要遛。下面的 <code>DogWalkCompany</code> 类里有两个方法已经写好：</p>
+
+  <pre><code><span class="kw">public class</span> <span class="type">DogWalkCompany</span>
+{
+    <span class="cmt">/** Returns the number of dogs available to be walked during hour.
+     *  Precondition: 0 &lt;= hour &lt;= 23
+     */</span>
+    <span class="kw">public int</span> numAvailableDogs(<span class="type">int</span> hour)
+    { <span class="cmt">/* implementation not shown */</span> }
+
+    <span class="cmt">/** Decreases the number of available dogs during hour
+     *  by numberDogsWalked.
+     *  Precondition: numberDogsWalked &gt; 0
+     */</span>
+    <span class="kw">public void</span> updateDogs(<span class="type">int</span> hour, <span class="type">int</span> numberDogsWalked)
+    { <span class="cmt">/* implementation not shown */</span> }
+
+    <span class="cmt">// There may be instance variables, constructors, and methods not shown.</span>
+}
+
+<span class="kw">public class</span> <span class="type">DogWalker</span>
+{
+    <span class="cmt">/** The maximum number of dogs this walker can walk at the same time. */</span>
+    <span class="kw">private</span> <span class="type">int</span> maxDogs;
+
+    <span class="cmt">/** The company this walker works for. */</span>
+    <span class="kw">private</span> <span class="type">DogWalkCompany</span> company;
+
+    <span class="cmt">/** Constructs a DogWalker with the given maximum number of dogs
+     *  and the given company.
+     */</span>
+    <span class="kw">public</span> DogWalker(<span class="type">int</span> max, <span class="type">DogWalkCompany</span> comp)
+    {
+        maxDogs = max;
+        company = comp;
+    }
+
+    <span class="cmt">// Part (a) and Part (b) go here.</span>
+}</code></pre>
+
+  <h3>Part A（4 分）</h3>
+  <p>写方法 <code>walkDogs(int hour)</code>：这名遛狗员在 <code>hour</code> 这一小时实际遛的狗数 = <code>Math.min(maxDogs, 公司该小时可遛的狗数)</code>。随后调用 <code>updateDogs(hour, 实际遛的数量)</code> 通知公司减少该小时可遛的狗数，并返回实际遛的数量。</p>
+
+  <h3>Part B（5 分）</h3>
+  <p>写方法 <code>dogWalkShift(int startHour, int endHour)</code>：返回这名遛狗员从 <code>startHour</code> 到 <code>endHour</code>（<strong>含两端</strong>，每小时遛一次）这段班次总共赚的钱。每小时工资规则：</p>
+  <ul class="tight">
+    <li>基础工资 = 该小时遛的狗数 × $5。</li>
+    <li>若满足<strong>下面至少一条</strong>，额外加 $3：①该小时遛的狗数 == maxDogs（满负荷）；②该小时在 9 到 17 之间（含 9 和 17）。</li>
+  </ul>
+  <p>注意：每小时要调用一次 <code>walkDogs(hour)</code>，它会自动更新公司里可遛的狗数，所以每小时公司"剩余狗数"会越变越少。</p>
+
+  <h2 class="section-title">中文翻译 <span class="en">Translation</span></h2>
+  <p><strong>DogWalkCompany 类（遛狗公司）</strong>：公司每天按小时记录有多少只狗需要遛。<code>numAvailableDogs(int hour)</code> 返回某小时可遛的狗数（前置条件：0 ≤ hour ≤ 23）；<code>updateDogs(int hour, int numberDogsWalked)</code> 把某小时可遛的狗数减少 numberDogsWalked（前置条件：numberDogsWalked 大于 0）。</p>
+  <p><strong>DogWalker 类（遛狗员）</strong>：有两个实例变量 <code>maxDogs</code>（这名遛狗员每小时最多能同时遛的狗数）和 <code>company</code>（所属的公司）。构造函数已给出，不用你写。</p>
+  <p><strong>Part A</strong>：写 <code>walkDogs(int hour)</code>，返回并更新这一小时这名遛狗员遛的狗数。规则：遛的数量 = min(maxDogs, 公司该小时可遛的狗数)，再用 <code>updateDogs(hour, 遛的数量)</code> 通知公司，最后返回遛的数量。</p>
+  <p><strong>Part B</strong>：写 <code>dogWalkShift(int startHour, int endHour)</code>，返回从 startHour 到 endHour（含两端，每小时遛一次）这段班次总共赚的钱。每小时基础工资 = 遛的狗数 × $5；若"遛满 maxDogs"或"小时在 9 到 17 之间"至少满足一条，再加 $3 奖金。</p>
+
+  <h2 class="section-title">题意理解 <span class="en">Story Time</span></h2>
+  <p>想象你是小区里帮大家遛狗的"大哥哥/大姐姐"。公司前台有一张<strong>记录表（company 的方法）</strong>，写着每个小时还剩几只狗没人遛。你力气有限，一次最多只能牵 <code>maxDogs</code> 只狗。</p>
+  <ul class="tight">
+    <li><strong>每小时你去领狗</strong>：看看表上还剩几只，能牵几只就牵几只——但最多不超过你的上限。这就是"取较小值 min"。</li>
+    <li><strong>领完要报备</strong>：跟前台说"这小时我牵走 2 只"，前台就把表上的数量减掉 2。这就是 <code>updateDogs</code>。</li>
+    <li><strong>算工资</strong>：每小时牵几只狗就赚几份 5 元；如果你牵满了（满负荷），或者正是白天高峰时段（9 点到 17 点），老板再奖励你 3 元。</li>
+    <li><strong>整个班次</strong>：从开工小时到收工小时，每小时都干一遍，把所有钱加起来就是总收入。</li>
+  </ul>
+
+  <h2 class="section-title">解题思路 <span class="en">Approach</span></h2>
+
+  <h3>Part A：walkDogs</h3>
+  <div class="steps">
+    <div class="step"><strong>查表</strong>：先调用 <code>company.numAvailableDogs(hour)</code>，拿到该小时还剩几只狗，存进局部变量 <code>available</code>。</div>
+    <div class="step"><strong>取较小值</strong>：用 <code>Math.min(maxDogs, available)</code> 算出实际能遛的数量 <code>toWalk</code>（多了牵不动，只能按上限来）。</div>
+    <div class="step"><strong>报备</strong>：调用 <code>company.updateDogs(hour, toWalk)</code>，让公司把该小时的数量减掉 <code>toWalk</code>。</div>
+    <div class="step"><strong>返回</strong>：<code>return toWalk;</code> 把实际遛的数量交出去，Part B 要用它算钱。</div>
+  </div>
+
+  <h3>Part B：dogWalkShift</h3>
+  <div class="steps">
+    <div class="step"><strong>开一个"存钱罐"</strong>：<code>int total = 0;</code> 用来累加整个班次的钱。</div>
+    <div class="step"><strong>逐小时循环</strong>：<code>for (int hour = startHour; hour &lt;= endHour; hour++)</code> 从开工小时走到收工小时，注意是 <strong>&lt;=（含两端）</strong>。</div>
+    <div class="step"><strong>每小时先遛狗</strong>：<code>int walked = walkDogs(hour);</code> 既拿到遛的数量，又顺带更新了公司记录。</div>
+    <div class="step"><strong>算基础工资</strong>：<code>int pay = walked * 5;</code> 一只狗 5 元。</div>
+    <div class="step"><strong>判断奖金</strong>：<code>if (walked == maxDogs || (hour &gt;= 9 &amp;&amp; hour &lt;= 17)) pay += 3;</code> 满负荷或白天高峰，就加 3 元。</div>
+    <div class="step"><strong>存进存钱罐</strong>：<code>total += pay;</code> 最后 <code>return total;</code>。</div>
+  </div>
+
+  <h3>例子推演 <span class="en">Trace</span></h3>
+  <p>假设 <code>maxDogs = 3</code>，公司某天前几个小时的记录如下（每遛一次都会减少）。我们调用 <code>dogWalkShift(8, 9)</code>：</p>
+  <table>
+    <tr><th>hour</th><th>公司剩余</th><th>walked = min(3, 剩余)</th><th>满负荷?</th><th>在 9-17?</th><th>该小时工资</th></tr>
+    <tr><td>8</td><td>5</td><td>3</td><td>是（3 == 3）</td><td>否（8 不在 9-17）</td><td>3×5 + 3 = 18</td></tr>
+    <tr><td>9</td><td>2（5 - 3）</td><td>2</td><td>否</td><td>是</td><td>2×5 + 3 = 13</td></tr>
+  </table>
+  <p>最终返回 <code>18 + 13 = 31</code> 美元。</p>
+
+  <h2 class="section-title">满分参考代码 <span class="en">Model Solution</span></h2>
+  <p>下面是完整可运行的 <code>DogWalker</code> 类（Part A + Part B 都写完）：</p>
+  <pre><code><span class="kw">public class</span> <span class="type">DogWalker</span>
+{
+    <span class="kw">private</span> <span class="type">int</span> maxDogs;
+    <span class="kw">private</span> <span class="type">DogWalkCompany</span> company;
+
+    <span class="kw">public</span> DogWalker(<span class="type">int</span> max, <span class="type">DogWalkCompany</span> comp)
+    {
+        maxDogs = max;
+        company = comp;
+    }
+
+    <span class="cmt">// ---------- Part A ----------</span>
+    <span class="kw">public int</span> walkDogs(<span class="type">int</span> hour)
+    {
+        <span class="type">int</span> available = company.numAvailableDogs(hour);
+        <span class="type">int</span> toWalk = Math.min(maxDogs, available);
+        company.updateDogs(hour, toWalk);
+        <span class="kw">return</span> toWalk;
+    }
+
+    <span class="cmt">// ---------- Part B ----------</span>
+    <span class="kw">public int</span> dogWalkShift(<span class="type">int</span> startHour, <span class="type">int</span> endHour)
+    {
+        <span class="type">int</span> total = <span class="num">0</span>;
+        <span class="kw">for</span> (<span class="type">int</span> hour = startHour; hour &lt;= endHour; hour++)
+        {
+            <span class="type">int</span> walked = walkDogs(hour);
+            <span class="type">int</span> pay = walked * <span class="num">5</span>;
+            <span class="kw">if</span> (walked == maxDogs || (hour &gt;= <span class="num">9</span> &amp;&amp; hour &lt;= <span class="num">17</span>))
+            {
+                pay += <span class="num">3</span>;
+            }
+            total += pay;
+        }
+        <span class="kw">return</span> total;
+    }
+}</code></pre>
+
+  <h3>逐段解释 <span class="en">Line by Line</span></h3>
+  <table>
+    <tr><th>代码</th><th>解释</th></tr>
+    <tr><td><code>int available = company.numAvailableDogs(hour);</code></td><td>调用公司的"查表"方法，拿到该小时还剩几只狗。这就是"先问前台还剩几只"。</td></tr>
+    <tr><td><code>int toWalk = Math.min(maxDogs, available);</code></td><td><code>Math.min</code> 取两个数里较小的那个：想多遛但力气不够，只能按 <code>maxDogs</code> 来；狗不够就按 <code>available</code> 来。</td></tr>
+    <tr><td><code>company.updateDogs(hour, toWalk);</code></td><td>通知公司"我牵走了 toWalk 只"，公司把该小时数量减掉 toWalk。别忘了这一步，否则公司记录不会变。</td></tr>
+    <tr><td><code>return toWalk;</code></td><td>返回实际遛的数量，Part B 靠它算钱。</td></tr>
+    <tr><td><code>int total = 0;</code></td><td>总收入的"存钱罐"，初始为 0。</td></tr>
+    <tr><td><code>for (int hour = startHour; hour &lt;= endHour; hour++)</code></td><td>从开工小时一路走到收工小时。关键是 <code>&lt;=</code>，表示 endHour 这个小时也要算进去。</td></tr>
+    <tr><td><code>int walked = walkDogs(hour);</code></td><td>每小时先遛狗，拿到数量并更新公司记录，一举两得。</td></tr>
+    <tr><td><code>int pay = walked * 5;</code></td><td>一只狗 5 美元，先算基础工资。</td></tr>
+    <tr><td><code>if (walked == maxDogs || (hour &gt;= 9 &amp;&amp; hour &lt;= 17))</code></td><td><code>||</code> 是"或者"：满负荷、或小时落在 9-17 之间，两个条件满足任意一个就加奖金。</td></tr>
+    <tr><td><code>pay += 3;</code></td><td><code>pay += 3</code> 等价于 <code>pay = pay + 3</code>，加 3 元奖金。</td></tr>
+    <tr><td><code>total += pay; return total;</code></td><td>把这一小时的钱存进总账，循环结束后返回总工资。</td></tr>
+  </table>
+
+  <h2 class="section-title">评分标准 <span class="en">Rubric</span></h2>
+  <table>
+    <tr><th>标准</th><th>分值</th><th>要求</th></tr>
+    <tr><td>A1</td><td>+1</td><td>正确调用 <code>numAvailableDogs(hour)</code> 获取该小时可遛狗数。</td></tr>
+    <tr><td>A2</td><td>+1</td><td>用 <code>Math.min(maxDogs, available)</code>（或等价判断）算出实际遛的数量。</td></tr>
+    <tr><td>A3</td><td>+1</td><td>调用 <code>updateDogs(hour, 实际数量)</code> 更新公司记录。</td></tr>
+    <tr><td>A4</td><td>+1</td><td>返回正确的遛狗数量（算法分）。</td></tr>
+    <tr><td>B1</td><td>+1</td><td>用循环正确遍历 startHour 到 endHour（含两端）。</td></tr>
+    <tr><td>B2</td><td>+1</td><td>每小时调用 <code>walkDogs</code> 并计算基础工资 ×5。</td></tr>
+    <tr><td>B3</td><td>+1</td><td>正确实现奖金条件（满负荷 或 9-17 点）。</td></tr>
+    <tr><td>B4</td><td>+1</td><td>正确累加各小时工资。</td></tr>
+    <tr><td>B5</td><td>+1</td><td>返回正确的总收入（算法分）。</td></tr>
+  </table>
+
+  <h2 class="section-title">得分技巧 <span class="en">Scoring Tips</span></h2>
+  <ul class="tight">
+    <li><strong>Part A 一行一行照抄公式</strong>：先 <code>numAvailableDogs</code>，再 <code>Math.min</code>，再 <code>updateDogs</code>，最后 <code>return</code>。四个动作各对应一个得分点，缺一个丢一分。</li>
+    <li><strong>循环条件写 <code>&lt;=</code></strong>：题目明确"含两端"，写成 <code>&lt;</code> 会漏掉 endHour 那小时，丢 B1/B5。</li>
+    <li><strong>每小时调用一次 walkDogs</strong>：不要自己重新去查表算剩余，直接复用 Part A，既省事又保证公司记录同步更新。</li>
+    <li><strong>奖金用 <code>||</code></strong>：两个奖金条件满足<strong>任意一个</strong>就加钱，不是都要满足（不是 <code>&amp;&amp;</code>）。</li>
+    <li><strong>两部分独立评分</strong>：Part B 不会也能拿 Part A 的 4 分；别卡在一处就整题放弃。</li>
+  </ul>
+
+  <h2 class="section-title">常见错误清单 <span class="en">Common Mistakes</span></h2>
+  <table>
+    <tr><th>错误</th><th>后果</th></tr>
+    <tr><td>漏调 <code>updateDogs</code></td><td>公司记录不变，后面每小时剩余狗数都是错的，丢 A3、B5。</td></tr>
+    <tr><td>循环写成 <code>hour &lt; endHour</code></td><td>漏掉最后一小时，总收入偏小，丢 B1、B5。</td></tr>
+    <tr><td>奖金条件用 <code>&amp;&amp;</code> 连接</td><td>变成"满负荷且同时在 9-17 点"才加钱，丢 B3。</td></tr>
+    <tr><td>直接改公司剩余数而不是调 walkDogs</td><td>容易算错，且不满足题目"每小时调用 walkDogs"的意图。</td></tr>
+    <tr><td>返回时忘了累加（只返回最后一小时的钱）</td><td>丢 B4、B5。</td></tr>
+  </table>
+
+  <div class="callout green">
+    <span class="ttl">一句话总结</span>
+    Part A 就是"查表 → 取较小值 → 报备 → 返回"四步；Part B 就是"循环每小时调用 Part A → 算基础工资 → 判断奖金 → 累加"。
+  </div>
+
+  <hr class="hr">
+  <p>
+    <a href="frq4.html">← 2026 真题 · FRQ 4 · GameBoard</a>
+    ｜ 下一题：<a href="frq2025-2.html">FRQ 2 · SignedText →</a>
+  </p>
+
+</div>
+
+<div class="footer">AP CSA 备考系统 · 2025 FRQ 1 · DogWalker</div>
+
+</body>
+</html>

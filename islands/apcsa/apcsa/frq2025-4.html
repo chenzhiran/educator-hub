@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FRQ 4 · SumOrSameGame · AP CSA 备考系统</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="nav-inner">
+    <a class="brand" href="index.html"><img src="../../xinao/assets/logo-cn.webp" alt="扣哒世界">AP CSA 备考系统</a>
+    <nav class="nav-links"><a href="index.html">首页</a><a href="exam.html">考试介绍</a><a href="java.html">Java 知识点</a><a href="frq1.html">2026 真题</a><a href="frq2025-1.html" class="active">2025 真题</a></nav>
+  </div>
+</header>
+
+<div class="container narrow">
+
+  <div class="page-head">
+    <div class="breadcrumb"><a href="index.html">首页</a> / <a href="frq2025-1.html">2025 真题</a> / FRQ 4 · SumOrSameGame</div>
+    <h1>FRQ 4 · SumOrSameGame 消消乐棋盘</h1>
+    <p class="desc">二维数组填随机数 + 找"相同或和为 10"的一对消掉</p>
+    <p style="margin-top:12px;">
+      <span class="meta-chip">共 9 分</span>
+      <span class="meta-chip green">Part A 4 分 + Part B 5 分</span>
+      <span class="meta-chip amber">考点：二维数组 / 嵌套循环</span>
+      <span class="meta-chip purple">难度：中等 ★★☆</span>
+    </p>
+  </div>
+
+  <div class="callout green">
+    <span class="ttl">关联回顾 · 和 java.html 统一例子</span>
+    <code>puzzle</code> 是二维数组（2D array），对应 <a href="java.html">java.html</a> 里的"座位表"：<code>puzzle[r][c]</code> 就是第 r 行第 c 列那个座位。<code>puzzle.length</code> 是行数，<code>puzzle[0].length</code> 是列数。Part B 用两重 for 循环"扫格子"。
+  </div>
+
+  <h2 class="section-title">英文原题 <span class="en">Original Question</span></h2>
+
+  <p><code>SumOrSameGame</code> 类有一个二维 int 数组 <code>puzzle</code>，表示游戏棋盘。</p>
+
+  <pre><code><span class="kw">public class</span> <span class="type">SumOrSameGame</span>
+{
+    <span class="cmt">/** The two-dimensional array representing the game board. */</span>
+    <span class="kw">private</span> <span class="type">int</span>[][] puzzle;
+
+    <span class="cmt">// Part (a) constructor and Part (b) clearPair go here.</span>
+}</code></pre>
+
+  <h3>Part A（4 分）</h3>
+  <p>写构造函数 <code>SumOrSameGame(int numRows, int numCols)</code>：创建 numRows 行、numCols 列的 <code>puzzle</code>，并用 1 到 9 之间的随机整数填满每个格子。</p>
+
+  <h3>Part B（5 分）</h3>
+  <p>写方法 <code>boolean clearPair(int row, int col)</code>：在 <code>puzzle</code> 中查找<strong>任意一个</strong>格子（不能是 (row, col) 自己），若满足下面两条之一，就把这两个格子都置为 0，并返回 true；找不到则返回 false。</p>
+  <ul class="tight">
+    <li>它的值 <strong>==</strong> <code>puzzle[row][col]</code>（数字相同）；</li>
+    <li>或者 它的值 <strong>+</strong> <code>puzzle[row][col]</code> <strong>== 10</strong>（两数之和为 10）。</li>
+  </ul>
+
+  <h2 class="section-title">中文翻译 <span class="en">Translation</span></h2>
+  <p><strong>SumOrSameGame 类</strong>：有一个二维 int 数组 <code>puzzle</code>，表示棋盘，每个格子放一个数字。</p>
+  <p><strong>Part A</strong>：写构造函数，参数是行数 numRows 和列数 numCols，创建这么大的一张棋盘，并把每个格子填上 1 到 9 之间的随机整数。</p>
+  <p><strong>Part B</strong>：写 <code>clearPair</code>。给定棋盘上某个格子的坐标 (row, col)，在棋盘上找任意一个<strong>别的</strong>格子：如果它的数字和目标格子相同，或者两个数字加起来等于 10，就把这两个格子都改成 0，返回 true；找不到就返回 false。</p>
+
+  <h2 class="section-title">题意理解 <span class="en">Story Time</span></h2>
+  <p>棋盘就像一张<strong>方格纸（座位表）</strong>，每个格子写了一个 1 到 9 的数字。你选中一个格子，然后要在整张纸上找它的"<strong>搭档</strong>"：</p>
+  <ul class="tight">
+    <li><strong>数字一模一样</strong>（比如你选中 5，另一个也是 5）；</li>
+    <li>或者 <strong>两个数字加起来正好等于 10</strong>（比如 3 和 7、4 和 6、1 和 9）。</li>
+  </ul>
+  <p>找到搭档后，就像玩"消消乐"：<strong>把这两个格子一起清零</strong>，然后报告"找到了"。要是整张纸都找不到搭档，就报告"没找到"。注意：<strong>不能自己和自己配对</strong>，找的是别的格子。</p>
+
+  <h2 class="section-title">解题思路 <span class="en">Approach</span></h2>
+
+  <h3>Part A：构造函数</h3>
+  <div class="steps">
+    <div class="step"><strong>先 new 出二维数组</strong>：<code>puzzle = new int[numRows][numCols];</code> 确定棋盘大小。</div>
+    <div class="step"><strong>两重 for 循环填格子</strong>：外层 <code>r</code> 走每一行，内层 <code>c</code> 走每一列。</div>
+    <div class="step"><strong>生成 1-9 随机数</strong>：<code>(int)(Math.random() * 9) + 1</code>。先乘 9 得到 0~8.x，转 int 是 0~8，再 +1 变成 1~9。</div>
+  </div>
+
+  <h3>Part B：clearPair</h3>
+  <div class="steps">
+    <div class="step"><strong>先记住目标数字</strong>：<code>int num = puzzle[row][col];</code> 后面反复用它比较。</div>
+    <div class="step"><strong>两重循环扫全盘</strong>：遍历每一个格子 <code>puzzle[r][c]</code>。</div>
+    <div class="step"><strong>跳过自己</strong>：<code>if (r == row &amp;&amp; c == col) continue;</code> 不能自己配自己。</div>
+    <div class="step"><strong>判断是否匹配</strong>：<code>puzzle[r][c] == num</code>（相同）或 <code>puzzle[r][c] + num == 10</code>（和为 10）。</div>
+    <div class="step"><strong>命中就双双清零并返回</strong>：<code>puzzle[row][col] = 0; puzzle[r][c] = 0; return true;</code></div>
+    <div class="step"><strong>扫完没找到</strong>：循环结束后 <code>return false;</code></div>
+  </div>
+
+  <h3>例子推演 <span class="en">Trace</span></h3>
+  <p>设棋盘为 3 行 3 列：</p>
+  <pre><code>1  2  3
+4  5  6
+7  8  9</code></pre>
+  <p>调用 <code>clearPair(0, 0)</code>，目标 <code>num = 1</code>：</p>
+  <table>
+    <tr><th>检查的格子</th><th>值</th><th>相同?</th><th>和 = 10?</th><th>结果</th></tr>
+    <tr><td>(0,0)</td><td>1</td><td>—</td><td>—</td><td>跳过（自己）</td></tr>
+    <tr><td>(0,1)</td><td>2</td><td>否</td><td>1+2=3 否</td><td>继续</td></tr>
+    <tr><td>(0,2)</td><td>3</td><td>否</td><td>1+3=4 否</td><td>继续</td></tr>
+    <tr><td>…</td><td>…</td><td>…</td><td>…</td><td>…</td></tr>
+    <tr><td>(2,2)</td><td>9</td><td>否</td><td>1+9=10 <strong>是</strong></td><td><strong>清零并返回 true</strong></td></tr>
+  </table>
+  <p>结果：<code>puzzle[0][0]</code> 和 <code>puzzle[2][2]</code> 都变成 0。</p>
+
+  <h2 class="section-title">满分参考代码 <span class="en">Model Solution</span></h2>
+  <pre><code><span class="kw">public class</span> <span class="type">SumOrSameGame</span>
+{
+    <span class="kw">private</span> <span class="type">int</span>[][] puzzle;
+
+    <span class="cmt">// ---------- Part A ----------</span>
+    <span class="kw">public</span> SumOrSameGame(<span class="type">int</span> numRows, <span class="type">int</span> numCols)
+    {
+        puzzle = <span class="kw">new</span> <span class="type">int</span>[numRows][numCols];
+        <span class="kw">for</span> (<span class="type">int</span> r = <span class="num">0</span>; r &lt; numRows; r++)
+        {
+            <span class="kw">for</span> (<span class="type">int</span> c = <span class="num">0</span>; c &lt; numCols; c++)
+            {
+                puzzle[r][c] = (<span class="type">int</span>)(Math.random() * <span class="num">9</span>) + <span class="num">1</span>;
+            }
+        }
+    }
+
+    <span class="cmt">// ---------- Part B ----------</span>
+    <span class="kw">public boolean</span> clearPair(<span class="type">int</span> row, <span class="type">int</span> col)
+    {
+        <span class="type">int</span> num = puzzle[row][col];
+        <span class="kw">for</span> (<span class="type">int</span> r = <span class="num">0</span>; r &lt; puzzle.length; r++)
+        {
+            <span class="kw">for</span> (<span class="type">int</span> c = <span class="num">0</span>; c &lt; puzzle[<span class="num">0</span>].length; c++)
+            {
+                <span class="kw">if</span> (r == row &amp;&amp; c == col)
+                {
+                    <span class="kw">continue</span>;   <span class="cmt">// 跳过自己</span>
+                }
+                <span class="kw">if</span> (puzzle[r][c] == num || puzzle[r][c] + num == <span class="num">10</span>)
+                {
+                    puzzle[row][col] = <span class="num">0</span>;
+                    puzzle[r][c] = <span class="num">0</span>;
+                    <span class="kw">return true</span>;
+                }
+            }
+        }
+        <span class="kw">return false</span>;
+    }
+}</code></pre>
+
+  <h3>逐段解释 <span class="en">Line by Line</span></h3>
+  <table>
+    <tr><th>代码</th><th>解释</th></tr>
+    <tr><td><code>private int[][] puzzle;</code></td><td>声明二维数组实例变量，两个方括号表示"行 × 列"。</td></tr>
+    <tr><td><code>puzzle = new int[numRows][numCols];</code></td><td>按给定的行数、列数 new 出棋盘。</td></tr>
+    <tr><td><code>for (int r = 0; r &lt; numRows; r++)</code></td><td>外层循环走行。下标从 0 到 numRows-1。</td></tr>
+    <tr><td><code>for (int c = 0; c &lt; numCols; c++)</code></td><td>内层循环走列，两重循环把所有格子都扫一遍。</td></tr>
+    <tr><td><code>(int)(Math.random() * 9) + 1</code></td><td><code>Math.random()</code> 返回 [0,1) 的小数，乘 9 得 0~8.999，强转 int 截断成 0~8，再 +1 得 1~9。</td></tr>
+    <tr><td><code>int num = puzzle[row][col];</code></td><td>把目标格子的值先存下来，后面比较不重复取。</td></tr>
+    <tr><td><code>r &lt; puzzle.length</code></td><td><code>puzzle.length</code> 是行数，控制外层循环。</td></tr>
+    <tr><td><code>c &lt; puzzle[0].length</code></td><td><code>puzzle[0].length</code> 是列数，控制内层循环。</td></tr>
+    <tr><td><code>if (r == row &amp;&amp; c == col) continue;</code></td><td>遇到自己就跳过，<code>continue</code> 直接进入下一轮循环。</td></tr>
+    <tr><td><code>puzzle[r][c] == num || puzzle[r][c] + num == 10</code></td><td><code>||</code> 是"或者"：数字相同，或两数之和为 10，满足一个即可。</td></tr>
+    <tr><td><code>puzzle[row][col] = 0; puzzle[r][c] = 0; return true;</code></td><td>找到后把两个格子都清零，立刻返回 true（题目说找"任意一个"，找到即可停）。</td></tr>
+    <tr><td><code>return false;</code></td><td>两重循环全部扫完都没命中，返回 false。</td></tr>
+  </table>
+
+  <div class="callout amber">
+    <span class="ttl">小提示：外层循环从哪一行开始？</span>
+    参考实现里外层从 <code>r = 0</code> 开始<strong>全表扫描</strong>，这样一定不会漏掉任何格子。官方参考答案里可能写成 <code>for (int r = row; r &lt; puzzle.length; r++)</code>，从目标所在行往下扫——两者只要都跳过自己，逻辑思路一致；全表扫描更稳妥，考试时优先推荐写从 0 开始。
+  </div>
+
+  <h2 class="section-title">评分标准 <span class="en">Rubric</span></h2>
+  <table>
+    <tr><th>标准</th><th>分值</th><th>要求</th></tr>
+    <tr><td>A1</td><td>+1</td><td>用 <code>new int[numRows][numCols]</code> 正确创建二维数组。</td></tr>
+    <tr><td>A2</td><td>+1</td><td>用两重循环遍历每个格子。</td></tr>
+    <tr><td>A3</td><td>+1</td><td>生成 1~9 的随机整数。</td></tr>
+    <tr><td>A4</td><td>+1</td><td>为每个格子正确赋值（算法分）。</td></tr>
+    <tr><td>B1</td><td>+1</td><td>遍历棋盘查找格子。</td></tr>
+    <tr><td>B2</td><td>+1</td><td>跳过自己 (row, col)。</td></tr>
+    <tr><td>B3</td><td>+1</td><td>正确实现"相同"或"和为 10"的判断。</td></tr>
+    <tr><td>B4</td><td>+1</td><td>找到后把两个格子清零并返回 true。</td></tr>
+    <tr><td>B5</td><td>+1</td><td>找不到时返回 false（算法分）。</td></tr>
+  </table>
+
+  <h2 class="section-title">得分技巧 <span class="en">Scoring Tips</span></h2>
+  <ul class="tight">
+    <li><strong>随机数公式背下来</strong>：<code>(int)(Math.random() * 9) + 1</code> 是"1 到 9"的标准写法，乘几就是 0 到几减一，最后 +1 平移。</li>
+    <li><strong>两重循环用 <code>puzzle.length</code> 和 <code>puzzle[0].length</code></strong>：不要写死数字，行数、列数都要用 length 拿。</li>
+    <li><strong>记得跳过自己</strong>：<code>if (r == row &amp;&amp; c == col) continue;</code> 是 B2 得分点，漏了可能自己把自己清零。</li>
+    <li><strong>用 <code>||</code> 连接两个匹配条件</strong>：相同 或 和为 10，满足任意一个就行。</li>
+    <li><strong>找到就 <code>return true</code></strong>：题目要的是"任意一个"，不用把全盘找完，早点返回还能省时间。</li>
+  </ul>
+
+  <h2 class="section-title">常见错误清单 <span class="en">Common Mistakes</span></h2>
+  <table>
+    <tr><th>错误</th><th>后果</th></tr>
+    <tr><td>随机数写成 <code>(int)(Math.random() * 9)</code></td><td>得到 0~8，漏掉 9，丢 A3/A4。</td></tr>
+    <tr><td>没跳过自己</td><td>可能把 (row,col) 和自己配成一对，逻辑错误，丢 B2。</td></tr>
+    <tr><td>匹配条件用 <code>&amp;&amp;</code> 连接</td><td>变成"既相同又和为 10"，几乎永远 false，丢 B3。</td></tr>
+    <tr><td>列数写成 <code>puzzle.length</code></td><td>二维数组里 <code>puzzle.length</code> 是行数不是列数，会越界或漏格子。</td></tr>
+    <tr><td>找到后忘了 <code>return true</code></td><td>方法一直扫到最后 return false，丢 B4/B5。</td></tr>
+  </table>
+
+  <div class="callout green">
+    <span class="ttl">一句话总结</span>
+    Part A 就是"new 二维数组 + 两重循环填 1~9 随机数"；Part B 就是"两重循环扫全盘 → 跳过自己 → 相同或和为 10 就双双清零并返回 true → 扫完没有则 false"。
+  </div>
+
+  <hr class="hr">
+  <p>
+    <a href="frq2025-3.html">← 上一题 · FRQ 3 · Round</a>
+    ｜ <a href="frq1.html">2026 真题 · FRQ 1 · Account →</a>
+  </p>
+
+</div>
+
+<div class="footer">AP CSA 备考系统 · 2025 FRQ 4 · SumOrSameGame</div>
+
+</body>
+</html>
