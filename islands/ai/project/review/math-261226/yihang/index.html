@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学刷题系统</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+<style>
+:root{
+  --accent:#4f6ef7; --accent-dark:#3b55c9; --accent-soft:#eef2ff;
+  --ink:#1f2733; --muted:#6b7480; --line:#e7ebf1; --bg:#f6f8fb; --card:#ffffff;
+  --ok:#16a34a; --bad:#e11d48; --warn:#d97706;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;color:var(--ink);font:16px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+.wrap{width:min(1120px,calc(100% - 28px));margin:0 auto;}
+a{color:inherit;text-decoration:none;}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+.topbar .wrap{display:flex;align-items:center;gap:14px;padding:12px 0;}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 6px 16px var(--accent-soft);}
+.brand-name{font-weight:900;font-size:17px;line-height:1.1;}
+.brand-name small{display:block;font-weight:600;font-size:12px;color:var(--muted);}
+.topnav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
+.topnav button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 13px;font-weight:700;font-size:14px;}
+.topnav button.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+.topnav button:hover{border-color:var(--accent);color:var(--accent-dark);}
+
+/* hero */
+.hero{margin:20px 0 6px;padding:28px 30px;border-radius:20px;color:#fff;background:linear-gradient(120deg,var(--accent-dark),var(--accent));box-shadow:0 14px 34px var(--accent-soft);position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;right:-40px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.14);}
+.hero h1{margin:0 0 8px;font-size:clamp(22px,3vw,30px);letter-spacing:1px;}
+.hero p{margin:0;opacity:.92;font-size:14.5px;}
+.hero .stats{display:flex;gap:26px;margin-top:18px;flex-wrap:wrap;}
+.hero .stats div{line-height:1.25;}
+.hero .stats b{font-size:24px;display:block;}
+.hero .stats span{font-size:12.5px;opacity:.85;}
+
+/* 通用块 */
+.sec{margin:22px 0;}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:10px 2px 14px;}
+.sec-head h2{font-size:20px;margin:0;font-weight:900;}
+.sec-head .sub{color:var(--muted);font-size:13px;}
+.sec-head .right{margin-left:auto;}
+.btn{border:none;border-radius:12px;padding:10px 18px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:.15s;}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 8px 20px var(--accent-soft);}
+.btn.primary:hover{background:var(--accent-dark);transform:translateY(-1px);}
+.btn.ghost{border:1px solid var(--line);background:#fff;}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent-dark);}
+.btn.sm{padding:7px 13px;font-size:13.5px;border-radius:10px;}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+
+/* 章节卡片 */
+.grid{display:grid;gap:16px;}
+.cols-2{grid-template-columns:repeat(2,1fr);}
+.cols-3{grid-template-columns:repeat(3,1fr);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 8px 22px rgba(31,39,51,.05);}
+.card h3{margin:0 0 4px;font-size:18px;font-weight:900;}
+.card .intro{color:var(--muted);font-size:13.5px;margin:0 0 12px;}
+.chips{display:flex;flex-wrap:wrap;gap:8px;}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;background:#fff;transition:.14s;}
+.chip:hover{border-color:var(--accent);color:var(--accent-dark);transform:translateY(-1px);}
+.chip .n{background:var(--accent-soft);color:var(--accent-dark);border-radius:999px;padding:0 7px;font-size:12px;}
+.paper-card{border-left:4px solid var(--accent);cursor:pointer;}
+.paper-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px var(--accent-soft);}
+
+/* 刷题区 */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;}
+.toolbar label{font-size:13px;color:var(--muted);font-weight:700;}
+.toolbar select{border:1px solid var(--line);border-radius:9px;padding:7px 10px;background:#fff;font-weight:700;}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 10px 26px rgba(31,39,51,.06);margin-top:16px;}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.badge{font-size:12.5px;font-weight:800;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark);}
+.badge.type{background:#eef4ff;color:#3352c9;}
+.badge.diff-easy{background:#e8f7ef;color:#0b7d5e;}
+.badge.diff-mid{background:#fef3e2;color:#b45309;}
+.badge.diff-hard{background:#fdeaea;color:#b91c1c;}
+.badge.tag{background:#f3f0ff;color:#6d28d9;}
+.stem{font-size:19px;line-height:1.9;margin:6px 0 18px;}
+.opts{display:grid;gap:10px;margin:6px 0 16px;}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 16px;font-size:16.5px;font-weight:600;transition:.12s;}
+.opt:hover{border-color:var(--accent);}
+.opt.right{border-color:var(--ok);background:#f0fdf4;color:#14532d;}
+.opt.wrong{border-color:var(--bad);background:#fef2f2;color:#991b1b;}
+.opt.correct{box-shadow:0 0 0 2px var(--ok);}
+.judge{margin:10px 0;font-weight:900;font-size:16px;}
+.judge.ok{color:var(--ok);} .judge.no{color:var(--bad);}
+.answerbox{margin:14px 0;padding:14px 16px;border-radius:12px;background:#f6f8fb;border:1px dashed var(--line);}
+.answerbox b{color:var(--accent-dark);}
+.analysis{margin:14px 0 0;border-top:1px solid var(--line);padding-top:14px;}
+.analysis h4{margin:0 0 10px;font-size:15px;color:var(--accent-dark);}
+.step{display:flex;gap:10px;padding:8px 12px;border-radius:10px;margin-bottom:6px;background:#fafbfd;font-size:15.5px;line-height:1.75;}
+.step .no{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);display:grid;place-items:center;font-size:13px;font-weight:900;}
+.actionrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+.scorebar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);}
+.scorebar .stat{font-size:14px;}
+.scorebar .stat b{font-size:18px;margin-right:3px;}
+.scorebar .pct{color:var(--accent-dark);font-weight:900;}
+
+/* 试卷 */
+.paper-sec{margin:18px 0;}
+.paper-sec-title{display:flex;align-items:center;gap:10px;margin:0 0 10px;}
+.paper-sec-title b{font-size:17px;}
+.paper-sec-title span{font-size:13px;color:var(--muted);}
+.ptag{font-size:12px;font-weight:800;color:#fff;background:var(--accent);border-radius:8px;padding:2px 9px;}
+.paper-meta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px;}
+.paper-meta span{font-size:13px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);padding:4px 11px;border-radius:999px;}
+
+/* 错题本 / 统计 */
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;}
+.item .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+.item .q{font-size:16px;line-height:1.8;}
+.item .ans{color:var(--accent-dark);font-size:14.5px;margin-top:6px;}
+.empty{color:var(--muted);text-align:center;padding:50px 20px;}
+.stat-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;}
+.stat-table th,.stat-table td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:14.5px;}
+.stat-table th{background:var(--accent-soft);color:var(--accent-dark);font-weight:800;}
+.bar{height:8px;border-radius:99px;background:#eef1f5;overflow:hidden;min-width:120px;}
+.bar i{display:block;height:100%;background:var(--accent);}
+
+footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13px;}
+.katex{font-size:1.05em;}
+@media(max-width:760px){.cols-2,.cols-3{grid-template-columns:1fr;}.stem{font-size:17px;}.opt{font-size:15px;}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <div class="logo" id="tLogo">6</div>
+  <div class="brand-name"><span id="tName">数学刷题系统</span><small id="tBook">六年级</small></div>
+  <nav class="topnav" id="topnav">
+    <button data-v="home" class="on">目录</button>
+    <button data-v="practice">刷题</button>
+    <button data-v="paper">模拟卷</button>
+    <button data-v="wrong">错题本</button>
+    <button data-v="stats">统计</button>
+  </nav>
+</div></div>
+<div class="wrap" id="app"></div>
+<footer>六年级数学 · 备考冲刺刷题系统 · 公式由 KaTeX 渲染（需联网加载）</footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+var BANK=window.BANK, M=BANK.meta;
+var r=document.documentElement.style;
+r.setProperty('--accent',M.accent); r.setProperty('--accent-dark',M.accentDark);
+r.setProperty('--accent-soft',M.accentSoft); r.setProperty('--bg',M.grad2);
+document.title=M.name; document.getElementById('tName').textContent=M.name;
+document.getElementById('tBook').textContent=M.book+' · '+M.region;
+document.getElementById('tLogo').textContent=(M.student||'6').charAt(0);
+
+// 组装题目池
+var chapterQs=BANK.questions.map(function(q){return Object.assign({},q,{uid:'c:'+q.chapter+':'+q.no});});
+var paperQs=[];
+BANK.papers.forEach(function(p,pi){p.sections.forEach(function(s,si){s.questions.forEach(function(q){paperQs.push(Object.assign({},q,{uid:'p:'+pi+':'+si+':'+q.no,paperTitle:p.title,sectionName:s.name}));});});});
+
+var P='mq6_'+M.student+'_';
+function loadLS(k,d){try{var v=JSON.parse(localStorage.getItem(P+k));return v==null?d:v;}catch(e){return d;}}
+function saveLS(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));}catch(e){}}
+var wrongMap=loadLS('wrong',{});   // uid -> question snapshot
+var statMap=loadLS('stat',{});     // uid -> {r,w}
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function renderMath(el){if(window.renderMathInElement){try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false});}catch(e){}}}
+function diffClass(d){return d==='中档'?'diff-mid':(d==='较难'?'diff-mid':(d==='压轴'?'diff-hard':'diff-easy'));}
+
+// 视图状态
+var view='home', paperIndex=-1;
+var filters={chapter:'全部',type:'全部',difficulty:'全部'};
+var cur=null, revealed=false, chosen='', marked=null;
+var paperAnswers={};   // uid -> 'right'|'wrong'
+
+var $app=document.getElementById('app');
+
+function nav(v){view=v;if(v==='paper')paperIndex=-1;revealed=false;chosen='';marked=null;render();if(v==='practice')nextQuestion();}
+document.getElementById('topnav').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b)return;
+  document.querySelectorAll('#topnav button').forEach(function(x){x.classList.toggle('on',x===b);});
+  nav(b.dataset.v);
+});
+
+function pickRandom(pool){
+  if(!pool.length)return null;
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+function badges(q){
+  var h='<div class="badges"><span class="badge type">'+esc(q.type)+'</span>';
+  if(q.difficulty)h+='<span class="badge '+diffClass(q.difficulty)+'">'+esc(q.difficulty)+'</span>';
+  if(q.tag)h+='<span class="badge tag">'+esc(q.tag)+'</span>';
+  if(q.sectionName)h+='<span class="badge tag">'+esc(q.paperTitle||'')+'</span>';
+  return h+'</div>';
+}
+
+function analysisHTML(q){
+  if(!q.analysis||!q.analysis.length)return '';
+  var h='<div class="analysis"><h4>📖 分步骤解析</h4>';
+  q.analysis.forEach(function(s,i){h+='<div class="step"><span class="no">'+(i+1)+'</span><div>'+esc(s)+'</div></div>';});
+  return h+'</div>';
+}
+
+function record(uid,right){
+  var s=statMap[uid]||{r:0,w:0};
+  if(right)s.r++;else s.w++;
+  statMap[uid]=s; saveLS('stat',statMap);
+  if(right){delete wrongMap[uid];}else{wrongMap[uid]=cur; cur.__ts=Date.now();}
+  saveLS('wrong',wrongMap);
+}
+
+function renderHome(){
+  var nq=chapterQs.length, np=BANK.papers.length, npq=paperQs.length;
+  var h='<section class="hero"><h1>'+esc(M.name)+'</h1><p>'+esc(M.book)+' · 备考冲刺 · 专项突破重点难点</p>'+
+  '<div class="stats"><div><b>'+nq+'</b><span>重点难点题</span></div><div><b>'+BANK.chapterTitles.length+'</b><span>章节/单元</span></div><div><b>'+np+'</b><span>整套模拟卷</span></div><div><b>'+npq+'</b><span>试卷小题</span></div></div></section>';
+  h+='<section class="sec"><div class="sec-head"><h2>按教材目录刷题</h2><span class="sub">点卡片进入该章节 · 分题型 · 分难度</span><span class="right"><button class="btn primary" onclick="goRandom()">🎲 随机抽一题</button></span></div><div class="grid cols-2">';
+  BANK.chapterTitles.forEach(function(title){
+    var qs=chapterQs.filter(function(q){return q.chapter===title;});
+    var intro=(BANK.chapterIntro&&BANK.chapterIntro[title]||[]).join(' ');
+    var types={}; qs.forEach(function(q){types[q.type]=(types[q.type]||0)+1;});
+    var diffs={}; qs.forEach(function(q){if(q.difficulty)diffs[q.difficulty]=(diffs[q.difficulty]||0)+1;});
+    h+='<div class="card"><h3>'+esc(title)+'</h3><p class="intro">'+esc(intro)+'</p><div class="chips">';
+    Object.keys(types).forEach(function(t){h+='<button class="chip" onclick="goChapter(\''+esc(title)+'\',\''+esc(t)+'\')">'+esc(t)+'<span class="n">'+types[t]+'</span></button>';});
+    h+='</div><div class="chips" style="margin-top:8px">';
+    ['中档','较难','压轴'].forEach(function(d){if(diffs[d])h+='<button class="chip" onclick="goChapter(\''+esc(title)+'\',\''+esc(d)+'\')">'+esc(d)+'<span class="n">'+diffs[d]+'</span></button>';});
+    h+='</div></div>';
+  });
+  h+='</div></section>';
+  h+='<section class="sec"><div class="sec-head"><h2>整套模拟试卷</h2><span class="sub">按真实考试结构 · 整套计时练习</span></div><div class="grid cols-3">';
+  BANK.papers.forEach(function(p,i){
+    var cnt=0; p.sections.forEach(function(s){cnt+=s.questions.length;});
+    h+='<div class="card paper-card" onclick="openPaper('+i+')"><h3>'+esc(p.title)+'</h3><p class="intro">'+cnt+' 道小题 · 覆盖重点难点</p></div>';
+  });
+  h+='</div></section>';
+  $app.innerHTML=h; renderMath($app);
+}
+
+function goRandom(){filters.chapter='全部';filters.type='全部';filters.difficulty='全部';view='practice';render();nextQuestion();}
+function goChapter(ch,tt){
+  filters.chapter=ch;filters.type=tt;filters.difficulty='全部';
+  if(['中档','较难','压轴'].indexOf(tt)>=0){filters.type='全部';filters.difficulty=tt;}
+  view='practice';render();nextQuestion();
+}
+
+function poolForFilters(){
+  return chapterQs.filter(function(q){
+    if(filters.chapter!=='全部'&&q.chapter!==filters.chapter)return false;
+    if(filters.type!=='全部'&&q.type!==filters.type)return false;
+    if(filters.difficulty!=='全部'&&q.difficulty!==filters.difficulty)return false;
+    return true;
+  });
+}
+
+function nextQuestion(){
+  var pool=poolForFilters();
+  cur=pickRandom(pool); revealed=false; chosen=''; marked=null;
+  render();
+}
+
+function renderPractice(){
+  var pool=poolForFilters();
+  var h='<section class="sec"><div class="sec-head"><h2>刷题练习</h2><span class="sub">随机抽题 · 选择自动判分 · 大题自评看解析</span></div>';
+  h+='<div class="toolbar">';
+  h+='<label>章节</label><select id="fChapter" onchange="filters.chapter=this.value;nextQuestion()"><option value="全部">全部</option>'+BANK.chapterTitles.map(function(t){return '<option'+(filters.chapter===t?' selected':'')+'>'+esc(t)+'</option>';}).join('')+'</select>';
+  h+='<label>题型</label><select id="fType" onchange="filters.type=this.value;nextQuestion()">'+['全部','选择题','填空题','应用题','说理题'].map(function(t){return '<option'+(filters.type===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select>';
+  h+='<label>难度</label><select id="fDifficulty" onchange="filters.difficulty=this.value;nextQuestion()">'+['全部','中档','较难','压轴'].map(function(t){return '<option'+(filters.difficulty===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select>';
+  h+='<span style="flex:1"></span><span style="font-size:13px;color:var(--muted)">本题库 '+pool.length+' 题</span></div>';
+
+  if(cur){
+    h+=renderQCard(cur);
+  }else{
+    h+='<div class="qcard"><div class="empty">当前筛选条件下没有题目，换个条件试试。</div></div>';
+  }
+  h+=scorebarHTML();
+  $app.innerHTML=h; renderMath($app);
+}
+
+function renderQCard(q){
+  var isChoice=q.type==='选择题'&&q.options&&q.options.length;
+  var h='<div class="qcard">'+badges(q)+'<div class="stem">'+esc(q.q)+'</div>';
+  if(isChoice){
+    h+='<div class="opts">';
+    q.options.forEach(function(o){
+      var letter=o.charAt(0);
+      var cls='opt';
+      if(chosen){
+        if(letter===q.answer)cls+=' right correct';
+        else if(letter===chosen)cls+=' wrong';
+      }
+      h+='<button class="'+cls+'" onclick="pickChoice(\''+letter+'\')"'+(chosen?' disabled':'')+'>'+esc(o)+'</button>';
+    });
+    h+='</div>';
+    if(chosen){
+      var ok=chosen===q.answer;
+      h+='<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✓ 回答正确！':'✗ 回答错误，正确答案是 '+q.answer)+(q.answerNote&&q.answerNote!==q.answer?'（'+esc(q.answerNote)+'）':'')+'</div>';
+      h+='<div class="answerbox"><b>答案：</b>'+esc(q.answer)+'</div>'+analysisHTML(q);
+      h+='<div class="actionrow"><button class="btn primary" onclick="nextQuestion()">下一题 ›</button></div>';
+    }
+  }else{
+    h+='<div class="actionrow">';
+    if(!revealed){
+      h+='<button class="btn primary" onclick="revealAnswer()">💡 显示答案与解析</button>';
+    }else{
+      h+='<div class="answerbox" style="flex:1 1 100%"><b>参考答案：</b>'+esc(q.answer)+'</div>'+analysisHTML(q);
+      h+='<div class="actionrow" style="flex:1 1 100%"><span style="font-size:14px;color:var(--muted);align-self:center">你答对了吗？</span><button class="btn ghost" onclick="markSelf(true)">✓ 做对了</button><button class="btn ghost" onclick="markSelf(false)">✗ 做错了</button>';
+      if(marked!==null)h+='<div class="judge '+(marked?'ok':'no')+'" style="flex:1 1 100%">'+(marked?'✓ 已记入正确':'✗ 已加入错题本')+'</div>';
+      h+='<button class="btn primary" onclick="nextQuestion()">下一题 ›</button></div>';
+    }
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+
+function pickChoice(letter){
+  chosen=letter; var ok=letter===cur.answer;
+  record(cur.uid,ok);
+  render();
+}
+function revealAnswer(){revealed=true;render();}
+function markSelf(ok){marked=ok;record(cur.uid,ok);render();}
+
+function scorebarHTML(){
+  var done=0,right=0; Object.keys(statMap).forEach(function(k){var s=statMap[k];done+=s.r+s.w;right+=s.r;});
+  var pct=done?Math.round(right/done*100):0;
+  var wc=Object.keys(wrongMap).length;
+  return '<div class="scorebar"><div class="stat"><b>'+done+'</b>累计答题</div><div class="stat"><b>'+right+'</b>答对</div><div class="stat"><b>'+(done-right)+'</b>答错</div><div class="stat"><span class="pct">正确率 '+pct+'%</span></div><div class="stat">📕 错题 '+wc+' 道</div><span style="flex:1"></span><button class="btn ghost sm" onclick="clearProgress()">重置进度</button></div>';
+}
+function clearProgress(){if(confirm('确定清空本系统的答题记录与错题本吗？')){statMap={};wrongMap={};saveLS('stat',statMap);saveLS('wrong',wrongMap);render();}}
+
+function renderPaperList(){
+  var h='<section class="sec"><div class="sec-head"><h2>整套模拟试卷</h2><span class="sub">按真实期末卷结构组卷 · 选择自动判分 · 大题对照答案自评</span></div><div class="grid cols-3">';
+  BANK.papers.forEach(function(p,i){
+    var cnt=0; p.sections.forEach(function(s){cnt+=s.questions.length;});
+    h+='<div class="card paper-card" onclick="openPaper('+i+')"><h3>'+esc(p.title)+'</h3><p class="intro">'+cnt+' 道小题</p></div>';
+  });
+  h+='</div></section>';
+  $app.innerHTML=h; renderMath($app);
+}
+
+function openPaper(i){paperIndex=i;paperAnswers={};view='paper';revealed=false;chosen='';marked=null;render();}
+
+function renderPaper(){
+  if(paperIndex<0){renderPaperList();return;}
+  var p=BANK.papers[paperIndex];
+  var h='<section class="sec"><div class="sec-head"><h2>'+esc(p.title)+'</h2><span class="right"><button class="btn ghost" onclick="nav(\'paper\')">‹ 返回试卷列表</button></span></div>';
+  var total=0,answered=0,right=0;
+  p.sections.forEach(function(s){s.questions.forEach(function(q){
+    total++;
+    var uid='p:'+paperIndex+':0:'+q.no; // 占位，下面用真实 uid
+  });});
+  // 组装真实 uid
+  p.sections.forEach(function(s,si){
+    h+='<div class="paper-sec"><div class="paper-sec-title"><span class="ptag">'+esc(s.name)+'</span><span>'+esc(s.score)+'</span></div>';
+    s.questions.forEach(function(q,qi){
+      var uid='p:'+paperIndex+':'+si+':'+q.no;
+      var isChoice=q.type==='选择题'&&q.options&&q.options.length;
+      var st=paperAnswers[uid]; // undefined | 'right' | 'wrong'
+      h+='<div class="qcard" style="margin-top:12px">';
+      h+='<div class="badges"><span class="badge type">'+q.no+'. '+esc(q.type)+'</span>'+(q.answerNote&&q.answerNote!==q.answer?'<span class="badge tag">'+esc(q.answerNote)+'</span>':'')+'</div>';
+      h+='<div class="stem" style="font-size:16.5px">'+esc(q.q)+'</div>';
+      if(isChoice){
+        h+='<div class="opts">';
+        q.options.forEach(function(o){
+          var letter=o.charAt(0);var cls='opt';
+          if(st!==undefined){
+            if(letter===q.answer)cls+=' right correct';
+            else if(letter===paperChoice[uid])cls+=' wrong';
+          }
+          h+='<button class="'+cls+'" onclick="paperPick('+si+','+qi+',\''+letter+'\')"'+(st!==undefined?' disabled':'')+'>'+esc(o)+'</button>';
+        });
+        h+='</div>';
+        if(st!==undefined)h+='<div class="judge '+(st==='right'?'ok':'no')+'">'+(st==='right'?'✓ 正确':'✗ 错误，正确答案 '+q.answer)+'</div>';
+      }else{
+        h+='<div class="actionrow">';
+        if(st===undefined){
+          h+='<button class="btn sm ghost" onclick="paperReveal('+si+','+qi+')">显示答案</button>';
+        }else{
+          h+='<div class="answerbox" style="flex:1 1 100%"><b>答案：</b>'+esc(q.answer)+'</div>';
+          h+='<button class="btn sm ghost" onclick="paperMark('+si+','+qi+',true)">✓ 对</button><button class="btn sm ghost" onclick="paperMark('+si+','+qi+',false)">✗ 错</button>';
+          if(st==='right')h+='<div class="judge ok">✓ 已记对</div>';
+          else if(st==='wrong')h+='<div class="judge no">✗ 已记错</div>';
+        }
+        h+='</div>';
+      }
+      h+='</div>';
+    });
+    h+='</div>';
+  });
+  // 统计
+  var done=0,rt=0; p.sections.forEach(function(s,si){s.questions.forEach(function(q){var uid='p:'+paperIndex+':'+si+':'+q.no;if(paperAnswers[uid]){done++;if(paperAnswers[uid]==='right')rt++;}});});
+  h+='<div class="scorebar"><div class="stat"><b>'+done+'</b>/'+total+' 已作答</div><div class="stat"><b>'+rt+'</b>做对</div><div class="stat"><span class="pct">'+(done?Math.round(rt/done*100):0)+'% 正确率</span></div></div>';
+  $app.innerHTML=h; renderMath($app);
+}
+
+var paperChoice={}; // uid -> chosen letter (临时显示)
+function paperPick(si,qi,letter){
+  var p=BANK.papers[paperIndex],q=p.sections[si].questions[qi];
+  var uid='p:'+paperIndex+':'+si+':'+q.no;
+  paperChoice[uid]=letter;
+  paperAnswers[uid]=letter===q.answer?'right':'wrong';
+  // 同步记录到统计与错题本
+  var snapshot=Object.assign({},q,{uid:uid,paperTitle:p.title});
+  if(letter===q.answer){delete wrongMap[uid];}else{wrongMap[uid]=snapshot;}
+  var s=statMap[uid]||{r:0,w:0}; if(letter===q.answer)s.r++;else s.w++; statMap[uid]=s;
+  saveLS('wrong',wrongMap);saveLS('stat',statMap);
+  render();
+}
+function paperReveal(si,qi){var p=BANK.papers[paperIndex],q=p.sections[si].questions[qi];var uid='p:'+paperIndex+':'+si+':'+q.no;paperAnswers[uid]='?';render();}
+function paperMark(si,qi,ok){var p=BANK.papers[paperIndex],q=p.sections[si].questions[qi];var uid='p:'+paperIndex+':'+si+':'+q.no;paperAnswers[uid]=ok?'right':'wrong';
+  var snapshot=Object.assign({},q,{uid:uid,paperTitle:p.title});
+  if(ok){delete wrongMap[uid];}else{wrongMap[uid]=snapshot;}
+  var s=statMap[uid]||{r:0,w:0}; if(ok)s.r++;else s.w++; statMap[uid]=s;
+  saveLS('wrong',wrongMap);saveLS('stat',statMap);
+  render();
+}
+
+function renderWrong(){
+  var list=Object.keys(wrongMap).map(function(k){return wrongMap[k];}).sort(function(a,b){return (b.__ts||0)-(a.__ts||0);});
+  var h='<section class="sec"><div class="sec-head"><h2>错题本</h2><span class="sub">做错的题都在这里 · 复习后可移除</span><span class="right">'+(list.length?'<button class="btn ghost sm" onclick="clearWrong()">清空错题本</button>':'')+'</span></div>';
+  if(!list.length){h+='<div class="empty">🎉 太棒了，还没有错题！</div>';}
+  list.forEach(function(q){
+    var isChoice=q.options&&q.options.length;
+    h+='<div class="item"><div class="top">'+badges(q)+'</div><div class="q">'+esc(q.q)+'</div>';
+    if(isChoice)h+='<div class="opts" style="grid-template-columns:1fr 1fr;gap:6px">'+q.options.map(function(o){return '<div class="opt" style="padding:6px 12px;font-size:14px">'+esc(o)+'</div>';}).join('')+'</div>';
+    h+='<div class="ans">✅ 答案：'+esc(q.answer)+'</div>'+analysisHTML(q);
+    h+='<div class="actionrow"><button class="btn ghost sm" onclick="removeWrong(\''+q.uid+'\')">✓ 已掌握，移除</button></div></div>';
+  });
+  $app.innerHTML=h; renderMath($app);
+}
+function clearWrong(){if(confirm('清空错题本？')){wrongMap={};saveLS('wrong',wrongMap);render();}}
+function removeWrong(uid){delete wrongMap[uid];saveLS('wrong',wrongMap);render();}
+
+function renderStats(){
+  var h='<section class="sec"><div class="sec-head"><h2>学习统计</h2><span class="sub">各章节 · 各题型 正确率</span></div>';
+  // 按章节
+  var byChapter={}; chapterQs.forEach(function(q){if(statMap[q.uid]){var s=statMap[q.uid];var c=byChapter[q.chapter]||{r:0,w:0};c.r+=s.r;c.w+=s.w;byChapter[q.chapter]=c;}});
+  h+='<h3 style="margin:14px 4px">按章节</h3><table class="stat-table"><tr><th>章节</th><th>答题数</th><th>答对</th><th>正确率</th><th></th></tr>';
+  var rows=Object.keys(byChapter);
+  if(!rows.length)h+='<tr><td colspan="5" style="color:var(--muted)">暂无数据，先去刷题吧</td></tr>';
+  rows.forEach(function(c){var s=byChapter[c];var tot=s.r+s.w,pct=tot?Math.round(s.r/tot*100):0;
+    h+='<tr><td>'+esc(c)+'</td><td>'+tot+'</td><td>'+s.r+'</td><td>'+pct+'%</td><td><div class="bar"><i style="width:'+pct+'%"></i></div></td></tr>';});
+  h+='</table>';
+  // 按题型
+  var byType={}; chapterQs.forEach(function(q){if(statMap[q.uid]){var s=statMap[q.uid];var c=byType[q.type]||{r:0,w:0};c.r+=s.r;c.w+=s.w;byType[q.type]=c;}});
+  h+='<h3 style="margin:22px 4px 14px">按题型</h3><table class="stat-table"><tr><th>题型</th><th>答题数</th><th>答对</th><th>正确率</th><th></th></tr>';
+  Object.keys(byType).forEach(function(t){var s=byType[t];var tot=s.r+s.w,pct=tot?Math.round(s.r/tot*100):0;
+    h+='<tr><td>'+esc(t)+'</td><td>'+tot+'</td><td>'+s.r+'</td><td>'+pct+'%</td><td><div class="bar"><i style="width:'+pct+'%"></i></div></td></tr>';});
+  h+='</table></section>';
+  $app.innerHTML=h;
+}
+
+function render(){
+  if(view==='home')renderHome();
+  else if(view==='practice')renderPractice();
+  else if(view==='paper')renderPaper();
+  else if(view==='wrong')renderWrong();
+  else if(view==='stats')renderStats();
+}
+
+// 暴露给内联 onclick
+window.goRandom=goRandom; window.goChapter=goChapter; window.nextQuestion=nextQuestion;
+window.pickChoice=pickChoice; window.revealAnswer=revealAnswer; window.markSelf=markSelf;
+window.clearProgress=clearProgress; window.openPaper=openPaper; window.nav=nav;
+window.paperPick=paperPick; window.paperReveal=paperReveal; window.paperMark=paperMark;
+window.clearWrong=clearWrong; window.removeWrong=removeWrong;
+window.filters=filters;
+
+render();
+window.addEventListener('load',function(){if(window.renderMathInElement)renderMath($app);});
+})();
+</script>
+</body>
+</html>
