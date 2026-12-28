@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>筹码兑换 Chip Exchange · USACO 铜级真题精讲</title>
 <style>
-:root{--brand:#705cf6;--brand-dark:#5b4be8;--brand-warm:#8b7cff;--brand-soft:rgba(112,92,246,0.10);--bg:#ffffff;--text:#111827;--muted:#667085;--border:#e8eaf2;--surface-soft:#f7f6ff;--code-bg:#0f172a;--code-text:#e2e8f0;--ok:#16a34a;--danger:#dc2626;--warn:#d97706;--bronze:#b45309;}
+:root{--brand:#705cf6;--brand-dark:#5b4be8;--brand-warm:#8b7cff;--brand-soft:rgba(112,92,246,0.10);--bg:#ffffff;--text:#111827;--muted:#667085;--border:#e8eaf2;--surface-soft:#f7f6ff;--code-bg:#0f172a;--ok:#16a34a;--danger:#dc2626;--warn:#d97706;--bronze:#b45309;}
 *{box-sizing:border-box;}html{scroll-behavior:smooth;}
 body{margin:0;color:var(--text);background:radial-gradient(1000px 520px at 78% -4%,rgba(112,92,246,.09),transparent 66%),var(--bg);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.8;overflow-x:hidden;}
 a{color:inherit;text-decoration:none;}
@@ -43,7 +43,7 @@ h1{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin:14px 0 6px;letter-spa
 .callout.info{background:var(--brand-soft);border-color:#ddd6ff;color:#3b2f8f;}
 .callout.ok{background:#f0fdf4;border-color:#bbf7d0;color:#14532d;}
 .callout.danger{background:#fef2f2;border-color:#fecaca;color:#991b1b;}
-.callout b{display:block;margin-bottom:4px;}
+.callout> b:first-child{display:block;margin-bottom:4px;}
 .steps{display:grid;gap:12px;}
 .step{position:relative;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px 16px 60px;box-shadow:0 8px 20px rgba(17,24,39,.04);}
 .step .n{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;}
@@ -51,8 +51,18 @@ h1{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin:14px 0 6px;letter-spa
 .step .formula{display:inline-block;background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:8px;padding:2px 10px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13.5px;color:#4338ca;margin:2px 0;}
 .diagram{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;margin:14px 0;}
 .diagram .cap{font-size:13px;color:var(--muted);margin-top:8px;}
-pre{background:var(--code-bg);color:var(--code-text);padding:20px;border-radius:14px;overflow-x:auto;font-family:"JetBrains Mono","Consolas","Courier New",monospace;font-size:13.5px;line-height:1.65;margin:12px 0;}
+pre{background:var(--code-bg);color:#e2e8f0;padding:20px;border-radius:14px;overflow-x:auto;font-family:"JetBrains Mono","Consolas","Courier New",monospace;font-size:13.5px;line-height:1.7;margin:12px 0;}
 code.inline{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;color:#4338ca;}
+/* 代码块 + 语法高亮 */
+.code{position:relative;background:var(--code-bg);border-radius:14px;overflow:hidden;margin:12px 0;}
+.code .bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#0b1224;border-bottom:1px solid #1e293b;}
+.code .bar i{width:11px;height:11px;border-radius:50%;display:block;}
+.code .bar span{color:#94a3b8;font-size:12px;margin-left:6px;font-weight:700;}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;color:#e2e8f0;font-family:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;line-height:1.7;font-size:13.5px;}
+.code code{font-family:inherit;white-space:pre;}
+.copy{position:absolute;top:8px;right:12px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid #334155;border-radius:7px;padding:3px 10px;font-size:12px;cursor:pointer;font-weight:700;z-index:2;}
+.copy:hover{background:rgba(255,255,255,.16);color:#fff;}
+.k{color:#c792ea;} .s{color:#a5d6a7;} .n{color:#f78c6c;} .cm{color:#63738a;font-style:italic;}
 .lang{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#4338ca;padding:3px 10px;border-radius:6px;}
 table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;font-size:14px;}
 th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}
@@ -101,12 +111,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <p>If she has at least <b>cB</b> chips of type B, exchange <b>cB</b> chips of type B for <b>cA</b> chips of type A (1 ≤ cA, cB ≤ 10⁹).</p>
       <p>Determine the minimum non-negative integer <b>x</b> such that: after receiving <b>x</b> additional <i>random</i> chips, it is guaranteed that Bessie can end up with at least <b>fA</b> chips of type A (0 ≤ fA ≤ 10⁹).</p>
     </div>
-    <div class="callout info"><b>📖 中文翻译</b>奶牛 Bessie 手里有 <b>A</b> 个「A 型筹码」和 <b>B</b> 个「B 型筹码」。她可以无限次执行操作：只要 B 型筹码 ≥ cB 个，就用 cB 个 B 型筹码换成 cA 个 A 型筹码。求最小的非负整数 <b>x</b>，使得在额外收到 x 个「随机」筹码后，能保证 Bessie 最终拥有至少 fA 个 A 型筹码。</div>
+    <div class="callout info"><b>📖 中文翻译</b>奶牛 Bessie 手里有 <b>A</b> 个“A 型筹码”和 <b>B</b> 个“B 型筹码”（0 ≤ A, B ≤ 10⁹）。她可以无限次执行操作：只要手里 B 型筹码至少有 <b>cB</b> 个，就把 cB 个 B 型筹码换成 cA 个 A 型筹码（1 ≤ cA, cB ≤ 10⁹）。请你求出最小的非负整数 <b>x</b>，使得：在额外收到 x 个“随机”筹码（可能是 A 也可能是 B）后，能<b>保证</b> Bessie 最终拥有至少 <b>fA</b> 个 A 型筹码（0 ≤ fA ≤ 10⁹）。</div>
     <div class="card">
       <h3>输入 / 输出格式</h3>
       <ul>
-        <li>第一行 T（1 ≤ T ≤ 10⁴），测试组数；接下来 T 行，每行 5 个整数 A, B, cA, cB, fA。</li>
-        <li>每组输出一行答案。注意数值可能极大，需用 64 位整数（<code class="inline">long long</code>）。</li>
+        <li>第一行一个整数 T（1 ≤ T ≤ 10⁴），表示测试组数；接下来 T 行，每行 5 个整数 A, B, cA, cB, fA。</li>
+        <li>每组输出一行答案。注意数值可能极大（可达 10¹⁸ 量级），需用 64 位整数（<code class="inline">long long</code> / <code class="inline">long</code>，Python 的 int 自动支持）。</li>
       </ul>
     </div>
   </section>
@@ -114,14 +124,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   <section class="section">
     <div class="sec-head"><h2>二、题意理解（打个比方）</h2><span class="en">Understanding</span></div>
     <div class="card">
-      <p>把「A 型筹码」想成<b>红色玻璃珠</b>，「B 型筹码」想成<b>蓝色玻璃珠</b>。</p>
+      <p>把“A 型筹码”想成<b>红色玻璃珠</b>，“B 型筹码”想成<b>蓝色玻璃珠</b>。</p>
       <ul>
         <li>你手里现在有 <b>A</b> 颗红珠、<b>B</b> 颗蓝珠。</li>
         <li>规则：<b>cB 颗蓝珠可以换 cA 颗红珠</b>（只要蓝珠够 cB 颗，想换多少次都行）。</li>
-        <li>有一个「捣蛋鬼」会随机塞给你 x 颗珠子——可能是红的也可能是蓝的，但总数正好 x 颗。</li>
+        <li>有一个“捣蛋鬼”会随机塞给你 x 颗珠子——可能是红的也可能是蓝的，但总数正好 x 颗。</li>
         <li>问：x 最小是几，才能保证——<b>不管捣蛋鬼怎么分配红蓝</b>，你都能通过兑换，最终手里红珠 ≥ fA 颗？</li>
       </ul>
-      <p style="color:var(--muted);">关键点是「保证」两个字：我们要防的是<b>最坏情况</b>，而不是平均水平。</p>
+      <p style="color:var(--muted);">关键点是“保证”两个字：我们要防的是<b>最坏情况</b>（捣蛋鬼故意把珠子塞成你最不想要的样子），而不是平均水平。</p>
     </div>
     <div class="diagram">
       <svg viewBox="0 0 560 170" width="100%" role="img" aria-label="兑换操作示意图">
@@ -141,16 +151,74 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>三、思路分析</h2><span class="en">Approach</span></div>
+    <div class="sec-head"><h2>三、输入输出样例详解</h2><span class="en">Sample Walkthrough</span></div>
+    <div class="card">
+      <h3>样例 1</h3>
+      <p>输入：</p>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输入</span></div><pre><code>2
+2 3 1 1 6
+2 3 1 1 4</code></pre></div>
+      <p>输出：</p>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输出</span></div><pre><code>1
+0</code></pre></div>
+
+      <h3>第 1 组：A=2, B=3, cA=1, cB=1, fA=6，答案是 1</h3>
+      <ol>
+        <li><b>先看 x=0 够不够</b>：不额外拿筹码时，蓝珠 3 颗，每 1 颗蓝能换 1 颗红（cB=1，cA=1），能换 ⌊3/1⌋=3 次，得到 3 颗红；加上原有 2 颗红，一共 <b>3 + 2 = 5</b> 颗红，比目标 6 少 1，<b>不够</b>。所以答案不可能是 0。</li>
+        <li><b>x=1 为什么就够了？</b>捣蛋鬼塞 1 颗珠子，只有两种可能：
+          <ul>
+            <li>塞 1 颗红：红珠变 2+1=3，蓝珠 3 颗换 3 颗红，共 3+3=<b>6</b> ✓</li>
+            <li>塞 1 颗蓝：蓝珠变 3+1=4，能换 4 次得 4 颗红，加上原有 2 颗，共 <b>6</b> ✓</li>
+          </ul>
+          无论塞红还是塞蓝，都能凑够 6。所以 x=1 足够，且 0 不够，答案就是 <b>1</b>。</li>
+      </ol>
+
+      <h3>第 2 组：A=2, B=3, cA=1, cB=1, fA=4，答案是 0</h3>
+      <ol>
+        <li>不额外拿筹码时，最多能凑 3 + 2 = <b>5</b> 颗红，已经 ≥ 4。</li>
+        <li>既然一开始就够，就不需要捣蛋鬼塞任何珠子，答案 <b>0</b>。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>样例 2（5 组，验证更复杂的情况）</h3>
+      <p>输入：</p>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输入</span></div><pre><code>5
+0 0 2 3 5
+0 1 2 3 5
+1 0 2 3 5
+10 10 2 3 5
+0 0 1 1000000000 1000000000</code></pre></div>
+      <p>输出：</p>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输出</span></div><pre><code>9
+8
+7
+0
+1000000000000000000</code></pre></div>
+
+      <p>挑第 1 组（A=0, B=0, cA=2, cB=3, fA=5，答案 9）逐步算：</p>
+      <ol>
+        <li>一开始什么都没有，init = 0，远不够 5。</li>
+        <li>“最亏”的蓝珠塞法：蓝珠按每 3 颗一组（cB=3），要让它“差 1 颗就凑满下一组”，此时应塞 <b>2</b> 颗蓝（因为 0+2=2，对 3 取余 = 2 = cB−1）。</li>
+        <li>蓝珠塞 2 颗、兑换次数仍为 0 次时，红珠最多还能塞 <b>4</b> 颗（再塞 1 颗红就够 5 了）。</li>
+        <li>此时 cA=2 &lt; cB=3，蓝换红“划算”，应尽量多塞蓝：每多塞 3 颗蓝，能多换出 2 颗红，红珠额度（4 颗）够抵消 4/2=2 档。于是 y = 2(蓝) + 2×3(蓝) + 0(剩余红) = 8。</li>
+        <li>答案 x = y + 1 = <b>9</b>。含义：塞 8 颗还可能有办法凑不够（捣蛋鬼全塞成最差组合），塞 9 颗就无论如何都够。</li>
+      </ol>
+      <p style="color:var(--muted);">第 4 组（10,10,2,3,5）一开始红珠就 ≥5，答案是 0；第 5 组数值巨大，验证了必须用 64 位整数的必要性（答案 10¹⁸）。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>四、思路分析</h2><span class="en">Approach</span></div>
     <div class="steps">
       <div class="step"><span class="n">1</span><b>先看 x = 0 行不行。</b>把手里蓝珠尽量全换成红珠，最多能凑出的红珠数是 <span class="formula">init = A + ⌊B / cB⌋ · cA</span>。若 <span class="formula">init ≥ fA</span>，什么都不用补，答案就是 0。</div>
-      <div class="step"><span class="n">2</span><b>否则 x &gt; 0，改求「最坏情况」。</b>设捣蛋鬼塞了 nA 颗红、nB 颗蓝（nA + nB = y，最后答案 x = y + 1）。我们要找「凑不够 fA」时 y 的最大值。凑不够的判定是 <span class="formula">⌊(B + nB)/cB⌋ · cA + A + nA &lt; fA</span>。</div>
-      <div class="step"><span class="n">3</span><b>关键观察：最亏的塞法，蓝珠一定「差 1 颗就多换一次」。</b>即 B + nB 对 cB 取模必须等于 cB − 1。为什么？若余数是别的值，再多塞 1 颗蓝珠也不会跨过 cB 的倍数、兑换次数不变，仍凑不够，却让 y 更大——说明还没到最坏。于是 nB 起点是 <span class="formula">nB₀ = cB − 1 − (B mod cB)</span>，之后每多塞 cB 颗蓝算一档：<span class="formula">nB = nB₀ + i·cB</span>。</div>
+      <div class="step"><span class="n">2</span><b>否则 x &gt; 0，改求“最坏情况”。</b>设捣蛋鬼塞了 nA 颗红、nB 颗蓝（nA + nB = y，最后答案 x = y + 1）。我们要找“凑不够 fA”时 y 的最大值。凑不够的判定是 <span class="formula">⌊(B + nB)/cB⌋ · cA + A + nA &lt; fA</span>。</div>
+      <div class="step"><span class="n">3</span><b>关键观察：最亏的塞法，蓝珠一定“差 1 颗就多换一次”。</b>即 B + nB 对 cB 取模必须等于 cB − 1。为什么？若余数是别的值，再多塞 1 颗蓝珠也不会跨过 cB 的倍数、兑换次数不变，仍凑不够，却让 y 更大——说明还没到最坏。于是 nB 起点是 <span class="formula">nB₀ = cB − 1 − (B mod cB)</span>，之后每多塞 cB 颗蓝算一档：<span class="formula">nB = nB₀ + i·cB</span>。</div>
       <div class="step"><span class="n">4</span><b>蓝珠定在 nB₀ 时，红珠最多能塞多少？</b>此时兑换次数和 x=0 时一样，最多塞 <span class="formula">nA₀ = fA − 1 − init</span> 颗红（再多 1 颗红就够 fA 了）。</div>
       <div class="step"><span class="n">5</span><b>每多塞 cB 颗蓝（i 加 1），就多换出 cA 颗红，红珠额度减 cA。</b>即 nA = nA₀ − i·cA。总和 y = nA + nB = <span class="formula">nA₀ + nB₀ + i·(cB − cA)</span>。分两种：
         <ul>
-          <li><b>cA ≥ cB</b>：蓝换红「不划算」，塞蓝越多 y 越小，取 i = 0，<span class="formula">y = nA₀ + nB₀</span>。</li>
-          <li><b>cA &lt; cB</b>：蓝换红「划算」，塞蓝越多 y 越大，i 尽量大；受 nA ≥ 0 限制，最大 i = ⌊nA₀ / cA⌋，此时 <span class="formula">y = nB₀ + ⌊nA₀/cA⌋·cB + (nA₀ mod cA)</span>。</li>
+          <li><b>cA ≥ cB</b>：蓝换红“不划算”，塞蓝越多 y 越小，取 i = 0，<span class="formula">y = nA₀ + nB₀</span>。</li>
+          <li><b>cA &lt; cB</b>：蓝换红“划算”，塞蓝越多 y 越大，i 尽量大；受 nA ≥ 0 限制，最大 i = ⌊nA₀ / cA⌋，此时 <span class="formula">y = nB₀ + ⌊nA₀/cA⌋·cB + (nA₀ mod cA)</span>。</li>
         </ul>
       </div>
       <div class="step"><span class="n">6</span><b>最终答案 x = y + 1。</b>最坏情况下塞 y 颗还凑不够，塞 y+1 颗就无论如何都够了。</div>
@@ -163,38 +231,37 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         <rect x="218" y="52" width="82" height="42" rx="8" fill="#dbeafe" stroke="#93c5fd"/><text x="259" y="78" text-anchor="middle" font-size="13" fill="#334155">第 2 组</text>
         <rect x="312" y="52" width="82" height="42" rx="8" fill="#fee2e2" stroke="#fca5a5"/><text x="353" y="78" text-anchor="middle" font-size="13" fill="#b91c1c">缺 1 个满组</text>
         <text x="30" y="125" font-size="13" fill="#64748b">每组满 cB 颗就多换 1 次红珠</text>
-        <text x="30" y="147" font-size="13" fill="#b91c1c" font-weight="700">最坏情况：蓝珠塞到「差 1 颗就凑满下一组」→ B + nB ≡ cB − 1 (mod cB)</text>
+        <text x="30" y="147" font-size="13" fill="#b91c1c" font-weight="700">最坏情况：蓝珠塞到“差 1 颗就凑满下一组”→ B + nB ≡ cB − 1 (mod cB)</text>
       </svg>
       <div class="cap">图 2 · 最坏情况的取模解释</div>
     </div>
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>四、满分参考程序</h2><span class="en">Full Score Solution</span></div>
+    <div class="sec-head"><h2>五、满分参考程序</h2><span class="en">Full Score Solution · Python / C++ / Java</span></div>
+
     <p><span class="lang">Python</span></p>
-<pre>def solve(A, B, cA, cB, fA):
-    # x = 0 时，把蓝筹码全部换成红筹码后，红筹码总数
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Python</span></div><pre><code class="lang-py">def solve(A, B, cA, cB, fA):
+    # 先看 x=0：把蓝筹码全换成红筹码后，红筹码总数
     init = B // cB * cA + A
     if init &gt;= fA:
-        return 0            # 已经够，不用补
+        return 0                     # 已经够，不用补
 
-    # nA0：蓝筹码塞到「最亏」位置时，最多还能塞几个红筹码
+    # nA0：蓝筹码塞到最亏位置时，最多还能塞几个红筹码
     nA0 = fA - 1 - init
     # nB0：让 B + nB 对 cB 取余等于 cB-1 的最小蓝筹码数
     nB0 = cB - 1 - B % cB
 
     if cA &gt;= cB:
-        y = nB0 + nA0                     # 蓝换红不划算 → i = 0
+        y = nB0 + nA0                 # 蓝换红不划算，i = 0
     else:
-        y = nB0 + nA0 // cA * cB + nA0 % cA   # 蓝换红划算 → i 取最大
-    return y + 1
+        y = nB0 + nA0 // cA * cB + nA0 % cA   # 蓝换红划算，i 取最大
+    return y + 1                      # 答案 = 最坏塞法 + 1
 
 def main():
     import sys
     data = sys.stdin.read().split()
-    t = int(data[0])
-    idx = 1
-    out = []
+    t = int(data[0]); idx = 1; out = []
     for _ in range(t):
         A = int(data[idx]); B = int(data[idx+1])
         cA = int(data[idx+2]); cB = int(data[idx+3]); fA = int(data[idx+4])
@@ -203,67 +270,125 @@ def main():
     print("\n".join(out))
 
 if __name__ == "__main__":
-    main()</pre>
+    main()</code></pre></div>
+
+    <div class="card">
+      <h3>Python 逐段解释</h3>
+      <ul>
+        <li><b>init = B // cB * cA + A</b>：<code class="inline">B // cB</code> 是整除（能换几次），乘以 <code class="inline">cA</code> 得到换出的红筹码数，加上本来就有的 A，就是“不额外拿筹码时红筹码的最大值”。Python 的 <code class="inline">//</code> 是向下取整除法。</li>
+        <li><b>if init ≥ fA: return 0</b>：如果本来就能凑够，答案直接是 0。</li>
+        <li><b>nA0 = fA - 1 - init</b>：蓝筹码塞到“最亏”位置时，红筹码最多还能塞 nA0 个而仍然不够（init + nA0 = fA − 1，再加 1 个就够）。</li>
+        <li><b>nB0 = cB - 1 - B % cB</b>：让“B + nB 对 cB 取余 = cB − 1”所需补的蓝筹码数，是最亏的蓝筹码起点。</li>
+        <li><b>分情况 y</b>：<code class="inline">cA ≥ cB</code> 时不划算，i=0；<code class="inline">cA &lt; cB</code> 时划算，i = nA0 // cA 取最大，剩余红珠 nA0 % cA。</li>
+        <li><b>return y + 1</b>：y 是“最坏情况下还能凑不够”的最大筹码数，加 1 就是保证凑够的临界值。</li>
+      </ul>
+    </div>
+
     <p><span class="lang">C++</span></p>
-<pre>#include &lt;bits/stdc++.h&gt;
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>C++</span></div><pre><code class="lang-cpp">#include &lt;bits/stdc++.h&gt;
 using namespace std;
 using ll = long long;
 
 ll solve(ll A, ll B, ll cA, ll cB, ll fA) {
-    // x = 0 时，把蓝筹码全部换成红筹码后，红筹码总数
+    // 先看 x=0：把蓝筹码全换成红筹码后，红筹码总数
     ll init = B / cB * cA + A;
-    if (init &gt;= fA) return 0;   // 已经够，不用补
+    if (init &gt;= fA) return 0;        // 已经够，不用补
 
-    // nA0：蓝筹码塞到「最亏」位置时，最多还能塞几个红筹码
+    // nA0：蓝筹码塞到最亏位置时，最多还能塞几个红筹码
     ll nA0 = fA - 1 - init;
     // nB0：让 B + nB 对 cB 取余等于 cB-1 的最小蓝筹码数
     ll nB0 = cB - 1 - B % cB;
 
     ll y;
     if (cA &gt;= cB) {
-        y = nB0 + nA0;                       // 蓝换红不划算 → i = 0
+        y = nB0 + nA0;                 // 蓝换红不划算，i = 0
     } else {
-        y = nB0 + nA0 / cA * cB + nA0 % cA;  // 蓝换红划算 → i 取最大
+        y = nB0 + nA0 / cA * cB + nA0 % cA;   // 蓝换红划算，i 取最大
     }
-    return y + 1;
+    return y + 1;                      // 答案 = 最坏塞法 + 1
 }
 
 int main() {
     ios::sync_with_stdio(false);
     cin.tie(nullptr);
-    int T;
-    cin &gt;&gt; T;
+    int T; cin &gt;&gt; T;
     while (T--) {
         ll A, B, cA, cB, fA;
         cin &gt;&gt; A &gt;&gt; B &gt;&gt; cA &gt;&gt; cB &gt;&gt; fA;
         cout &lt;&lt; solve(A, B, cA, cB, fA) &lt;&lt; '\n';
     }
     return 0;
-}</pre>
-  </section>
+}</code></pre></div>
 
-  <section class="section">
-    <div class="sec-head"><h2>五、程序逐段解释</h2><span class="en">Line by Line</span></div>
     <div class="card">
+      <h3>C++ 逐段解释</h3>
       <ul>
-        <li><b>init = B / cB * cA + A</b>：B / cB 是整除（能换几次），乘以 cA 得到换出的红筹码数，加上本来就有的 A，就是「不额外拿筹码时红筹码的最大值」。</li>
-        <li><b>if init ≥ fA: return 0</b>：如果本来就能凑够 fA 个红筹码，那 x = 0 即可，直接返回。</li>
-        <li><b>nA0 = fA - 1 - init</b>：当蓝筹码塞到「最亏」位置（兑换次数和 x=0 一样）时，红筹码最多还能塞 nA0 个而不够 fA（因为 init + nA0 = fA - 1，再多 1 个就到 fA）。</li>
-        <li><b>nB0 = cB - 1 - B % cB</b>：让「蓝筹码总数 B + nB 对 cB 取余 = cB - 1」所需补的蓝筹码数。这是「最亏」的蓝筹码塞法起点——差 1 颗就多换一次。</li>
-        <li><b>分情况 y</b>：
-          <ul>
-            <li>若 cA ≥ cB（换得不划算，甚至可能换少），每多塞 cB 颗蓝反而让总「亏的量」变小，所以 i = 0 最大，y = nA0 + nB0。</li>
-            <li>若 cA &lt; cB（换得划算），尽量多塞蓝，i = nA0 / cA（整除，即最多能抵消掉的「档数」），剩余红珠 nA0 % cA，蓝珠贡献 nA0 / cA * cB，再加上起点 nB0。</li>
-          </ul>
-        </li>
-        <li><b>return y + 1</b>：y 是「最坏情况下还能凑不够」的最大筹码数，加 1 就是保证凑够的临界值。</li>
+        <li><b>using ll = long long</b>：给 64 位整数类型起个短别名，因为答案可能到 10¹⁸，必须用 <code class="inline">long long</code>。</li>
+        <li><b>ll init = B / cB * cA + A</b>：C++ 里两个整数相除 <code class="inline">/</code> 自动向下取整，与 Python 的 <code class="inline">//</code> 等价。</li>
+        <li><b>if (init ≥ fA) return 0</b>：先判 x=0 的快捷出口。</li>
+        <li><b>nA0、nB0</b>：与 Python 版完全同义的推导，只是变量类型都声明成 <code class="inline">ll</code>。</li>
+        <li><b>if (cA ≥ cB)</b> 分支与 <code class="inline">else</code> 分支：对应“不划算 / 划算”两种情况，取模用 <code class="inline">%</code>。</li>
+        <li><b>main</b>：<code class="inline">ios::sync_with_stdio(false)</code> + <code class="inline">cin.tie(nullptr)</code> 关闭同步、加速输入输出；循环读 T 组、逐组输出。</li>
       </ul>
     </div>
-    <div class="callout warn"><b>⚠️ 易错点</b>
+
+    <p><span class="lang">Java</span></p>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Java</span></div><pre><code class="lang-java">import java.io.*;
+import java.util.*;
+
+public class Main {
+    static long solve(long A, long B, long cA, long cB, long fA) {
+        // 先看 x=0：把蓝筹码全换成红筹码后，红筹码总数
+        long init = B / cB * cA + A;
+        if (init &gt;= fA) return 0;      // 已经够，不用补
+
+        // nA0：蓝筹码塞到最亏位置时，最多还能塞几个红筹码
+        long nA0 = fA - 1 - init;
+        // nB0：让 B + nB 对 cB 取余等于 cB-1 的最小蓝筹码数
+        long nB0 = cB - 1 - B % cB;
+
+        long y;
+        if (cA &gt;= cB) {
+            y = nB0 + nA0;               // 蓝换红不划算，i = 0
+        } else {
+            y = nB0 + nA0 / cA * cB + nA0 % cA;  // 蓝换红划算，i 取最大
+        }
+        return y + 1;                    // 答案 = 最坏塞法 + 1
+    }
+
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter pw = new PrintWriter(new BufferedWriter(new OutputStreamWriter(System.out)));
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int T = Integer.parseInt(st.nextToken());
+        while (T-- &gt; 0) {
+            st = new StringTokenizer(br.readLine());
+            long A = Long.parseLong(st.nextToken());
+            long B = Long.parseLong(st.nextToken());
+            long cA = Long.parseLong(st.nextToken());
+            long cB = Long.parseLong(st.nextToken());
+            long fA = Long.parseLong(st.nextToken());
+            pw.println(solve(A, B, cA, cB, fA));
+        }
+        pw.close();
+    }
+}</code></pre></div>
+    <div class="card">
+      <h3>Java 逐段解释</h3>
+      <ul>
+        <li><b>BufferedReader / PrintWriter</b>：大数据量时比 <code class="inline">Scanner</code> 快得多，是竞赛 Java 的标准输入输出写法。</li>
+        <li><b>StringTokenizer</b>：按空格切分一行里的数字；每次读一整行再 <code class="inline">nextToken()</code> 逐个取。</li>
+        <li><b>long A = Long.parseLong(...)</b>：把读到的字符串转成 64 位整数 <code class="inline">long</code>（对应 C++ 的 long long）。</li>
+        <li><b>solve(...)</b> 内部逻辑与 Python、C++ 完全一致：先判 0，再算 nA0、nB0，按 cA 与 cB 大小关系分两种情况求 y，最后返回 y+1。</li>
+        <li><b>pw.close()</b>：最后关闭输出流，把缓冲内容真正写出（漏掉会导致输出丢失）。</li>
+      </ul>
+    </div>
+
+    <div class="callout warn"><b>⚠️ 易错点（三种语言通用）</b>
       <ul style="margin:6px 0 0 18px;">
-        <li>要用 <b>64 位整数</b>（C++ 的 <code class="inline">long long</code> / Python 的 int 自动大整数）。fA、cA、cB 都能到 10⁹，相乘会到 10¹⁸ 量级，用 int 会溢出。</li>
-        <li>「最坏情况」不是「平均情况」——别去算期望，要盯着「保证」两个字想最坏的塞法。</li>
-        <li>别忘了先判 x = 0：很多组答案直接就是 0。</li>
+        <li>要用 <b>64 位整数</b>（C++ 的 <code class="inline">long long</code> / Java 的 <code class="inline">long</code> / Python 的 int 自动大整数）。fA、cA、cB 都能到 10⁹，相乘会到 10¹⁸ 量级，用 int 会溢出。</li>
+        <li>“最坏情况”不是“平均情况”——别去算期望，要盯着“保证”两个字想最坏的塞法。</li>
+        <li>别忘了先判 x = 0：很多组答案直接就是 0，漏判会导致算出正数而错。</li>
       </ul>
     </div>
   </section>
@@ -272,7 +397,7 @@ int main() {
     <div class="sec-head"><h2>六、复杂度与总结</h2><span class="en">Complexity</span></div>
     <div class="card">
       <p><b>时间复杂度</b>：每组 O(1)，总 O(T)。<b>空间复杂度</b>：O(1)。</p>
-      <p><b>一句话总结</b>：先看 0 行不行；不行就找「最坏塞法」——蓝珠塞到「差 1 颗换一次」，再根据「换得划不划算」决定多塞蓝还是多塞红。</p>
+      <p><b>一句话总结</b>：先看 0 行不行；不行就找“最坏塞法”——蓝珠塞到“差 1 颗换一次”，再根据“换得划不划算”决定多塞蓝还是多塞红。</p>
     </div>
   </section>
 
@@ -280,8 +405,8 @@ int main() {
     <div class="sec-head"><h2>七、AI 辅助要点</h2><span class="en">AI-Assisted</span></div>
     <div class="card">
       <ul>
-        <li><b>读题（提示词 8）</b>：把英文题翻译成中文，抓住「exchange cB B 换 cA A」「guaranteed 保证」「minimum x」三个关键点。</li>
-        <li><b>引导（提示词 1）</b>：「先想 x=0 行不行？不行的话，为什么多拿 1 个可能不够？拿多少个蓝珠最『亏』？」</li>
+        <li><b>读题（提示词 8）</b>：把英文题翻译成中文，抓住“exchange cB B 换 cA A”“guaranteed 保证”“minimum x”三个关键点。</li>
+        <li><b>引导（提示词 1）</b>：“先想 x=0 行不行？不行的话，为什么多拿 1 个可能不够？拿多少个蓝珠最亏？”</li>
         <li><b>边界对拍（提示词 6）</b>：测 <code class="inline">A=0, B=0</code>、<code class="inline">cA=1, cB=10⁹</code>、<code class="inline">fA=0</code>、<code class="inline">cA=cB</code>、极大值等。</li>
         <li><b>无 AI 复现（提示词 5）</b>：关掉 AI，限时独立重写一遍，确认真的掌握了取模推导。</li>
       </ul>
@@ -297,9 +422,56 @@ int main() {
 <footer>
   <div class="wrap">
     <span>USACO 备考营 · 2026–2027 赛季</span>
-    <span>题目出自 USACO 2026 First Contest（season26contest1）</span>
+    <span>题目出自 USACO 2026 First Contest（season26contest1）· Bronze Problem 1</span>
   </div>
 </footer>
+
+<script>
+// ===== 语法高亮器 =====
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+var PY_KWS = ['def','return','if','elif','else','for','while','in','import','from','as','class','print','range','and','or','not','True','False','None','with','break','continue','lambda','try','except','finally','pass','global','yield','len','int','str','list','dict','set','input','sorted','map','min','max','sum','abs'];
+var C_KWS = ['public','class','static','void','main','int','long','double','float','boolean','char','byte','short','String','if','else','for','while','return','new','this','true','false','null','switch','case','break','continue','do','import','package','try','catch','finally','throw','throws','const','auto','using','namespace','struct','typedef','unsigned','signed','template','typename','virtual','private','protected','inline','constexpr','vector','map','set','queue','deque','stack','string','cout','cin','endl','sort','max','min','ll','ArrayList','HashMap','HashSet','ArrayDeque','Integer','Long','Arrays','Math','System','Scanner','BufferedReader','PrintWriter','include'];
+function highlight(codeEl){
+  var m = codeEl.className.match(/lang-(\w+)/);
+  if(!m) return;
+  var lang = m[1];
+  var text = codeEl.textContent;
+  var esc = escapeHtml(text);
+  var holders = [];
+  function protect(re, cls){
+    esc = esc.replace(re, function(x){ holders.push('<span class="'+cls+'">'+x+'</span>'); return '\u0000'+(holders.length-1)+'\u0000'; });
+  }
+  if(lang === 'py'){
+    protect(/('''[\s\S]*?'''|"""[\s\S]*?""")/g, 's');   // 三引号字符串
+    protect(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, 's'); // 普通字符串
+    protect(/(#[^\n]*)/g, 'cm');                       // 注释
+  } else {
+    protect(/(\/\*[\s\S]*?\*\/)/g, 'cm');               // 块注释
+    protect(/("(?:\\.|[^"\\])*")/g, 's');               // 字符串
+    protect(/('(?:\\.|[^'\\])*')/g, 's');               // 字符
+    protect(/(\/\/[^\n]*)/g, 'cm');                     // 行注释
+  }
+  var kws = (lang === 'py') ? PY_KWS : C_KWS;
+  esc = esc.replace(new RegExp('\\b('+kws.join('|')+')\\b','g'), '<span class="k">$1</span>');
+  esc = esc.replace(/\b(\d+(?:\.\d+)?[lLfFuU]*)\b/g, '<span class="n">$1</span>');
+  esc = esc.replace(/\u0000(\d+)\u0000/g, function(_, i){ return holders[+i]; });
+  codeEl.innerHTML = esc;
+}
+document.querySelectorAll('code[class*="lang-"]').forEach(highlight);
+// 给每个 .code 块加复制按钮
+document.querySelectorAll('.code').forEach(function(block){
+  var btn = document.createElement('button');
+  btn.className = 'copy'; btn.textContent = '复制';
+  btn.addEventListener('click', function(){
+    var code = block.querySelector('pre code');
+    navigator.clipboard.writeText(code.textContent).then(function(){
+      btn.textContent = '已复制 ✓';
+      setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+</script>
 
 </body>
 </html>

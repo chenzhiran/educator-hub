@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>COW 拆分 COW Splits · USACO 铜级真题精讲</title>
 <style>
-:root{--brand:#705cf6;--brand-dark:#5b4be8;--brand-warm:#8b7cff;--brand-soft:rgba(112,92,246,0.10);--bg:#ffffff;--text:#111827;--muted:#667085;--border:#e8eaf2;--surface-soft:#f7f6ff;--code-bg:#0f172a;--code-text:#e2e8f0;--ok:#16a34a;--danger:#dc2626;--warn:#d97706;--bronze:#b45309;}
+:root{--brand:#705cf6;--brand-dark:#5b4be8;--brand-warm:#8b7cff;--brand-soft:rgba(112,92,246,0.10);--bg:#ffffff;--text:#111827;--muted:#667085;--border:#e8eaf2;--surface-soft:#f7f6ff;--code-bg:#0f172a;--ok:#16a34a;--danger:#dc2626;--warn:#d97706;--bronze:#b45309;}
 *{box-sizing:border-box;}html{scroll-behavior:smooth;}
 body{margin:0;color:var(--text);background:radial-gradient(1000px 520px at 78% -4%,rgba(112,92,246,.09),transparent 66%),var(--bg);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.8;overflow-x:hidden;}
 a{color:inherit;text-decoration:none;}
@@ -42,16 +42,30 @@ h1{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin:14px 0 6px;letter-spa
 .callout.warn{background:#fff8eb;border-color:#f6d7a1;color:#7a4d0b;}
 .callout.info{background:var(--brand-soft);border-color:#ddd6ff;color:#3b2f8f;}
 .callout.ok{background:#f0fdf4;border-color:#bbf7d0;color:#14532d;}
-.callout b{display:block;margin-bottom:4px;}
+.callout.danger{background:#fef2f2;border-color:#fecaca;color:#991b1b;}
+.callout> b:first-child{display:block;margin-bottom:4px;}
 .steps{display:grid;gap:12px;}
 .step{position:relative;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px 16px 60px;box-shadow:0 8px 20px rgba(17,24,39,.04);}
 .step .n{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;}
 .step b{color:var(--text);}
+.step .formula{display:inline-block;background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:8px;padding:2px 10px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13.5px;color:#4338ca;margin:2px 0;}
 .diagram{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;margin:14px 0;}
 .diagram .cap{font-size:13px;color:var(--muted);margin-top:8px;}
-pre{background:var(--code-bg);color:var(--code-text);padding:20px;border-radius:14px;overflow-x:auto;font-family:"JetBrains Mono","Consolas","Courier New",monospace;font-size:13.5px;line-height:1.65;margin:12px 0;}
-code.inline{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;color:#4338ca;}
+.code{position:relative;background:var(--code-bg);border-radius:14px;overflow:hidden;margin:12px 0;}
+.code .bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#0b1224;border-bottom:1px solid #1e293b;}
+.code .bar i{width:11px;height:11px;border-radius:50%;display:block;}
+.code .bar span{color:#94a3b8;font-size:12px;margin-left:6px;font-weight:700;}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;color:#e2e8f0;font-family:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;line-height:1.7;font-size:13.5px;}
+.code code{font-family:inherit;white-space:pre;}
+.copy{position:absolute;top:8px;right:12px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid #334155;border-radius:7px;padding:3px 10px;font-size:12px;cursor:pointer;font-weight:700;z-index:2;}
+.copy:hover{background:rgba(255,255,255,.16);color:#fff;}
+.k{color:#c792ea;} .s{color:#a5d6a7;} .n{color:#f78c6c;} .cm{color:#63738a;font-style:italic;}
 .lang{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#4338ca;padding:3px 10px;border-radius:6px;}
+code.inline{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;color:#4338ca;}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;font-size:14px;}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--border);vertical-align:top;}
+th{background:var(--surface-soft);font-weight:800;}
+tr:last-child td{border-bottom:none;}
 .prev-next{display:flex;justify-content:space-between;gap:14px;margin-top:26px;}
 .pn{flex:1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px;transition:.16s;display:block;}
 .pn:hover{border-color:var(--brand);}
@@ -84,184 +98,338 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     <h1>COW 拆分</h1>
     <div class="en">COW Splits · USACO 2026 First Contest · Bronze Problem 2</div>
     <div class="meta">
-      <span class="chip">字符串</span><span class="chip">平方串</span><span class="chip">构造</span><span class="chip">O(N)</span>
+      <span class="chip">字符串</span><span class="chip">平方串</span><span class="chip">构造</span><span class="chip">最长公共子串</span><span class="chip">O(N)</span>
     </div>
   </div>
 
   <section class="section">
     <div class="sec-head"><h2>一、题目</h2><span class="en">Problem</span></div>
     <div class="problem-en">
-      <p><b>COW Splits</b> — Bessie is given a positive integer N and a string S of length 3N, generated by concatenating N strings of length 3, each of which is a cyclic shift of "COW"（即 "COW"、"OWC"、"WCO" 之一）.</p>
-      <p>A string X is a <b>square string</b> if and only if there exists a string Y such that X = Y + Y. For example, "COWCOW" and "CC" are squares, but "COWO" and "OC" are not.</p>
-      <p>In one operation, Bessie can remove any <b>subsequence</b> T from S where T is a square string. Determine whether S can be transformed into an empty string; if possible, output a construction. A parameter k (0 or 1) controls whether the number of operations M must be exactly the minimum (k=0) or may be minimum+1 (k=1).</p>
+      <p><b>COW Splits</b> — Bessie is given a positive integer N and a string S of length 3N which is generated by concatenating N strings of length 3, each of which is a cyclic shift of "COW". In other words, each string will be "COW", "OWC", or "WCO".</p>
+      <p>String X is a <i>square string</i> if and only if there exists a string Y such that X = Y + Y where + represents string concatenation. For example, "COWCOW" and "CC" are square strings but "COWO" and "OC" are not.</p>
+      <p>In a single operation, Bessie can remove any <b>subsequence</b> T from S where T is a square string. A subsequence is obtained by removing several (possibly zero) characters from the original string.</p>
+      <p>Determine whether it is possible to transform S into an empty string, and if so, provide a way to do so.</p>
+      <p>Bessie is also given a parameter k (0 or 1). Let M be the number of operations. If k=0, M must equal the minimum possible; if k=1, M can be up to one plus the minimum.</p>
     </div>
-    <div class="callout info"><b>📖 中文翻译</b>给定 N 和一个长 3N 的字符串 S，S 由 N 个「COW 的循环移位」块拼成（每块是 COW / OWC / WCO 之一）。若一个串 X 能写成 Y+Y，就叫「平方串」（如 "COWCOW"、"CC"）。每次操作可从 S 中删除一个「平方串」<b>子序列</b>。判断能否把 S 删空；能则输出方案：第一行操作次数 M，第二行 3N 个整数，第 i 个数表示第 i 个字符在第几次操作被删。k=0 时 M 必须取最小值，k=1 时可取最小值+1。</div>
+    <div class="callout info"><b>📖 中文翻译</b>给一个正整数 N 和一个长度 3N 的字符串 S，S 由 N 个长度为 3 的字符串拼接而成，每个长度为 3 的字符串都是 "COW" 的循环移位，即只能是 "COW"、"OWC"、"WCO" 之一。称字符串 X 为“平方串”，当且仅当存在字符串 Y 使得 X = Y + Y（+ 表示拼接）；例如 "COWCOW"、"CC" 是平方串，"COWO"、"OC" 不是。一次操作：Bessie 可以从 S 中删除任意一个“子序列”T（子序列 = 从原字符串中删掉若干、可为 0 个字符后剩下的，保持相对顺序），要求 T 是平方串。请判断能否把 S 变成空串；若能，输出一种删除方案。另外还会给一个参数 k（0 或 1）：设 M 为操作次数，若 k=0，M 必须等于最小操作次数；若 k=1，M 可以是最小次数，也可以是“最小次数 + 1”。</div>
+    <div class="card">
+      <h3>关键概念与输入输出</h3>
+      <ul>
+        <li><b>平方串</b>：存在字符串 Y 使 X = Y + Y（+ 表示拼接）。例如 "COWCOW"、"CC" 是平方串，"COWO"、"OC" 不是。</li>
+        <li><b>一次操作</b>：从 S 里删除一个<b>子序列</b> T，且 T 必须是平方串（子序列 = 删掉若干字符后剩下的，保持相对顺序）。</li>
+        <li>问：能不能把 S 删空？若能，输出方案。</li>
+        <li><b>参数 k</b>：设 M 为操作次数。k=0 时 M 必须等于最小操作数；k=1 时 M 可以是最小数、也可以是“最小数 + 1”。</li>
+        <li>输入：第一行 T（测试组数）和 k；每组第一行 N，第二行 S。所有 N 之和 ≤ 10⁵。</li>
+        <li>输出：删不空输出 <code class="inline">-1</code>；否则第一行输出 M，第二行输出 3N 个整数，第 i 个整数表示 S 的第 i 个字符在第几次操作中被删除。</li>
+      </ul>
+    </div>
   </section>
 
   <section class="section">
     <div class="sec-head"><h2>二、题意理解（打个比方）</h2><span class="en">Understanding</span></div>
     <div class="card">
-      <p>把字符串想成一排字母，你要分「几轮」把它们全部划掉，每轮划掉的字母连起来必须是一个「平方串」。</p>
+      <p>把字符串想成<b>一列排队的小人</b>，每人衣服上写着 C、O 或 W。</p>
       <ul>
-        <li><b>子序列</b>：可以跳着删，不要求连续（比如删第 1、3、5 个字母也算一个子序列）。</li>
-        <li><b>平方串</b>：前半截和后半截一模一样，比如「ABAB」「CC」「COWCOW」。</li>
+        <li>“平方串”= 这列小人排成<b>左右完全镜像</b>的两段（前半和后半一模一样）。</li>
+        <li>一次操作 = 从队列里<b>点名叫走一些人</b>（不改变剩下人的先后顺序），且被叫走的人恰好能排成一个左右镜像的两段。</li>
+        <li>问：能不能分批把所有小人都叫走？能的话，给每个人标上“第几批被叫走”。</li>
       </ul>
+      <p>关键直觉：因为一次操作删掉的人数必然是<b>偶数</b>（平方串长度是偶数），所以<b>总人数是奇数就永远删不空</b>——这是第一个突破口。</p>
     </div>
     <div class="diagram">
-      <svg viewBox="0 0 560 180" width="100%" role="img" aria-label="平方串示意">
-        <text x="280" y="28" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">什么是「平方串」？</text>
-        <g font-size="15" font-weight="700">
-          <rect x="40" y="50" width="34" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="57" y="73" text-anchor="middle" fill="#5b21b6">C</text>
-          <rect x="74" y="50" width="34" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="91" y="73" text-anchor="middle" fill="#5b21b6">O</text>
-          <rect x="108" y="50" width="34" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="125" y="73" text-anchor="middle" fill="#5b21b6">W</text>
-          <rect x="156" y="50" width="34" height="34" rx="6" fill="#dbeafe" stroke="#93c5fd"/><text x="173" y="73" text-anchor="middle" fill="#1d4ed8">C</text>
-          <rect x="190" y="50" width="34" height="34" rx="6" fill="#dbeafe" stroke="#93c5fd"/><text x="207" y="73" text-anchor="middle" fill="#1d4ed8">O</text>
-          <rect x="224" y="50" width="34" height="34" rx="6" fill="#dbeafe" stroke="#93c5fd"/><text x="241" y="73" text-anchor="middle" fill="#1d4ed8">W</text>
-        </g>
-        <text x="140" y="110" text-anchor="middle" font-size="14" fill="#16a34a" font-weight="700">Y="COW" 前半 = 后半 → 是平方串 ✓</text>
-        <g font-size="15" font-weight="700">
-          <rect x="340" y="50" width="34" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="357" y="73" text-anchor="middle" fill="#5b21b6">C</text>
-          <rect x="374" y="50" width="34" height="34" rx="6" fill="#ede9fe" stroke="#a78bfa"/><text x="391" y="73" text-anchor="middle" fill="#5b21b6">O</text>
-          <rect x="408" y="50" width="34" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5"/><text x="425" y="73" text-anchor="middle" fill="#b91c1c">W</text>
-          <rect x="442" y="50" width="34" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5"/><text x="459" y="73" text-anchor="middle" fill="#b91c1c">O</text>
-        </g>
-        <text x="440" y="110" text-anchor="middle" font-size="14" fill="#dc2626" font-weight="700">"COWO" 前半≠后半 → 不是 ✗</text>
-        <text x="280" y="158" text-anchor="middle" font-size="13" fill="#64748b">（偶数长度的平方串，其每种字母个数也一定是偶数）</text>
+      <svg viewBox="0 0 560 150" width="100%" role="img" aria-label="平方串示意">
+        <text x="280" y="26" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">平方串 = 前半段 与 后半段 完全一样</text>
+        <text x="120" y="70" text-anchor="middle" font-size="22" fill="#705cf6" font-weight="900">C O W</text>
+        <text x="200" y="70" text-anchor="middle" font-size="22" fill="#b45309" font-weight="900">C O W</text>
+        <rect x="70" y="86" width="100" height="30" rx="8" fill="#ede9fe" stroke="#c4b5fd"/><text x="120" y="107" text-anchor="middle" font-size="13" fill="#6d28d9">前半 Y</text>
+        <rect x="170" y="86" width="100" height="30" rx="8" fill="#fef3c7" stroke="#fcd34d"/><text x="220" y="107" text-anchor="middle" font-size="13" fill="#92400e">后半 Y</text>
+        <text x="280" y="135" text-anchor="middle" font-size="13" fill="#64748b">"COWCOW" 是平方串；"COWO"、"OC" 不是</text>
       </svg>
-      <div class="cap">图 1 · 平方串：X = Y + Y</div>
+      <div class="cap">图 1 · 平方串：前半 == 后半</div>
     </div>
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>三、思路分析</h2><span class="en">Approach</span></div>
+    <div class="sec-head"><h2>三、输入输出样例详解</h2><span class="en">Sample Walkthrough</span></div>
+    <div class="card">
+      <h3>样例 1（k = 1）</h3>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输入</span></div><pre><code>3 1
+3
+COWOWCWCO
+4
+WCOCOWWCOCOW
+6
+COWCOWOWCOWCOWCOWC</code></pre></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输出</span></div><pre><code>-1
+1
+1 1 1 1 1 1 1 1 1 1 1 1
+3
+3 3 2 3 3 2 1 1 1 1 1 1 1 1 1 1 1 1</code></pre></div>
+
+      <h3>第 1 组：N=3，S="COWOWCWCO"（长度 9）→ -1</h3>
+      <ol>
+        <li>长度 9 是<b>奇数</b>。每次操作删掉的是平方串，平方串长度一定是偶数，所以无论怎么删，剩下的字符串长度奇偶性不变。</li>
+        <li>奇数长度永远删不成空串（空串长度 0 是偶数），直接输出 <code class="inline">-1</code>。</li>
+      </ol>
+
+      <h3>第 2 组：N=4，S="WCOCOWWCOCOW"（长度 12）→ 1 次</h3>
+      <ol>
+        <li>长度 12 是偶数，检查它自己是不是平方串：前半 = "WCOCOW"，后半 = "WCOCOW"，<b>完全相等</b>。</li>
+        <li>所以一次操作直接把整串删掉即可，M=1，第二行输出 12 个 1（每个字符都在第 1 次操作被删）。</li>
+      </ol>
+
+      <h3>第 3 组：N=6，S="COWCOWOWCOWCOWCOWC"（长度 18）→ 2 或 3 次</h3>
+      <ol>
+        <li>长度 18 是偶数，但它不是平方串（前半 "COWCOWOWC" ≠ 后半 "OWCOWCOWC"）。</li>
+        <li>把它按 3 个一组分成 6 块：<b>COW｜COW｜OWC｜OWC｜OWC｜OWC</b>。</li>
+        <li>理论最小操作数是 2；k=1 时也允许输出 3。官网样例展示了一种 M=3 的方案 <code class="inline">3 3 2 3 3 2 1 1 1 ...</code>（先删后 12 个字符剩下 "COWCOW"，再删 "WW" 剩下 "COCO"，最后删所有）。下一组样例（k=0）会给 M=2 的严格最优方案。</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <h3>样例 2（k = 0，要求严格最少次数）</h3>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输入</span></div><pre><code>3 0
+3
+COWOWCWCO
+4
+WCOCOWWCOCOW
+6
+COWCOWOWCOWCOWCOWC</code></pre></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输出</span></div><pre><code>-1
+1
+1 1 1 1 1 1 1 1 1 1 1 1
+2
+1 1 1 1 1 1 2 2 2 2 2 2 2 2 2 2 2 2</code></pre></div>
+      <p>第 3 组的 M=2 方案：<b>前 6 个字符标 1，后 12 个字符标 2</b>。</p>
+      <ol>
+        <li>操作 1 删前 6 个字符 <code class="inline">COWCOW</code> = "COW"+"COW"，是平方串 ✓</li>
+        <li>操作 2 删后 12 个字符 <code class="inline">OWCOWCOWCOWC</code> = "OWCOWC"+"OWCOWC"，是平方串 ✓</li>
+        <li>两次操作删空，且 1 次不可能（整串不是平方串），所以 2 就是最小操作数。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>四、思路分析</h2><span class="en">Approach</span></div>
     <div class="steps">
-      <div class="step"><span class="n">1</span><b>奇数长度直接无解。</b>每次操作删掉的是「平方串」（长度一定是偶数），所以删掉的字符数恒为偶数。3N 为奇数 ⇔ N 为奇数，此时永远删不空，输出 <code class="inline">-1</code>。</div>
-      <div class="step"><span class="n">2</span><b>先检查能不能 1 次删完（M=1）。</b>1 次删完意味着整个 S 本身是平方串，即 <span class="formula">前半段 == 后半段</span>。是则输出 M=1，所有字符标记为 1。</div>
-      <div class="step"><span class="n">3</span><b>关键结论：偶数长度时，M 最多只要 2！</b>这是本题最漂亮的地方。因为 N 是偶数时，C、O、W 每种字母都有偶数个，所以可以「先删所有 C，再删所有 O，再删所有 W」三次搞定；而事实上还能压到 2 次。</div>
-      <div class="step"><span class="n">4</span><b>2 次怎么删？用「配对」。</b>把 S 平分成左右两半（各 N/2 个块）。左半第 i 块和右半第 i 块配对。两个循环移位块之间，<b>必有一段长度 ≥ 2 的公共子串</b>：
+      <div class="step"><span class="n">1</span><b>奇数长度直接 -1。</b>平方串长度必为偶数，每次删偶数个，奇数长度永远删不空。</div>
+      <div class="step"><span class="n">2</span><b>检查 M=1：整串是否平方串。</b>即 S 的前半 == 后半。是的话一次删完，答案 1。</div>
+      <div class="step"><span class="n">3</span><b>关键结论：M ≤ 2。</b>为什么？偶数长度下，S 里 C、O、W 各出现<b>偶数次</b>（每个三字符块恰好含 C、O、W 各一个，N 为偶数）。于是“删所有 C”“删所有 O”“删所有 W”三步必能删空——每个字母出现偶数次，"CC…C"（偶数个 C）本身就是平方串。所以最坏 M≤3；进一步可证明 M≤2。</div>
+      <div class="step"><span class="n">4</span><b>M=2 的构造（核心）</b>：把 S 分成<b>两半</b>，逐块配对。核心性质：任意两个不同的三字符块（COW/OWC/WCO），它们的<b>最长公共子串长度至少是 2</b>。
         <ul>
-          <li>"COW" 与 "WCO"：公共 "CO"（COW 前两字 = WCO 后两字）</li>
-          <li>"COW" 与 "OWC"：公共 "OW"（COW 后两字 = OWC 前两字）</li>
+          <li>把前半第 i 块记作 a，后半第 i 块记作 b。</li>
+          <li>若 a == b：这一对完全对称，全归操作 1。</li>
+          <li>若 a ≠ b：a 与 b 必有 2 个“对应相同”的字符。把<b>相同的 2 个字符归操作 1</b>，<b>各自剩下的 1 个字符归操作 2</b>。这样操作 1 里前半、后半的贡献仍镜像相等，操作 2 同理，于是两段各自构成平方串。</li>
         </ul>
       </div>
-      <div class="step"><span class="n">5</span><b>公共子串归「第 1 次操作」，剩下的归「第 2 次操作」。</b>奇妙之处在于：每对块给第 1 次操作贡献相同的 2 个字符（左块贡献的 = 右块贡献的），给第 2 次操作贡献相同的 1 个字母。于是第 1 次操作 = 左半贡献 + 右半贡献 = 同一个串重复两遍 = 平方串；第 2 次同理。</div>
-      <div class="step"><span class="n">6</span><b>输出 M 和每个字符的归属。</b>若所有块都相等（其实等价于前半==后半，已被第 2 步拦下），否则一定产生 2 次操作。k=1 时也允许输出 2（2 ≤ 最小值+1），所以两种 k 都直接输出 2 即可。</div>
+      <div class="step"><span class="n">5</span><b>“错位相同”的两种具体情形</b>：对一对不同的块 a、b：
+        <ul>
+          <li>情形 A：a 的前 2 字符 == b 的后 2 字符（如 a="COW"，b="WCO"）。则 a 的第 3 字符、b 的第 1 字符是“多余”的，归操作 2。</li>
+          <li>情形 B：a 的后 2 字符 == b 的前 2 字符（如 a="COW"，b="OWC"）。则 a 的第 1 字符、b 的第 3 字符是“多余”的，归操作 2。</li>
+        </ul>
+        因为三字符块只有 COW/OWC/WCO 三种，不同块之间只会出现这两种错位。</div>
+      <div class="step"><span class="n">6</span><b>k=1 时的兜底</b>：如果不想写 M=2 的构造，也可以直接按“删所有 C → 删所有 O → 删所有 W”输出 M=3 的方案（k=1 允许），实现更简单。</div>
     </div>
     <div class="diagram">
-      <svg viewBox="0 0 560 210" width="100%" role="img" aria-label="两两配对构造示意">
-        <text x="280" y="26" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">配对构造：COW（左） 与 OWC（右）</text>
-        <g font-size="15" font-weight="700">
-          <rect x="60" y="48" width="34" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5"/><text x="77" y="71" text-anchor="middle" fill="#b91c1c">C</text>
-          <rect x="94" y="48" width="34" height="34" rx="6" fill="#dcfce7" stroke="#86efac"/><text x="111" y="71" text-anchor="middle" fill="#15803d">O</text>
-          <rect x="128" y="48" width="34" height="34" rx="6" fill="#dcfce7" stroke="#86efac"/><text x="145" y="71" text-anchor="middle" fill="#15803d">W</text>
-        </g>
-        <g font-size="15" font-weight="700">
-          <rect x="320" y="48" width="34" height="34" rx="6" fill="#dcfce7" stroke="#86efac"/><text x="337" y="71" text-anchor="middle" fill="#15803d">O</text>
-          <rect x="354" y="48" width="34" height="34" rx="6" fill="#dcfce7" stroke="#86efac"/><text x="371" y="71" text-anchor="middle" fill="#15803d">W</text>
-          <rect x="388" y="48" width="34" height="34" rx="6" fill="#fee2e2" stroke="#fca5a5"/><text x="405" y="71" text-anchor="middle" fill="#b91c1c">C</text>
-        </g>
-        <text x="280" y="122" text-anchor="middle" font-size="14" fill="#15803d" font-weight="700">公共子串 "OW" 归第 1 次操作 → 贡献 "OWOW"（平方串）</text>
-        <text x="280" y="150" text-anchor="middle" font-size="14" fill="#b91c1c" font-weight="700">剩下两个 "C" 归第 2 次操作 → 贡献 "CC"（平方串）</text>
-        <text x="280" y="186" text-anchor="middle" font-size="13" fill="#64748b">左半 = 右半，所以两段操作各自都是平方串</text>
+      <svg viewBox="0 0 560 200" width="100%" role="img" aria-label="错位匹配构造示意">
+        <text x="280" y="26" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">一对不同块：把“相同 2 字符”归操作 1，各自“多余 1 字符”归操作 2</text>
+        <text x="120" y="66" text-anchor="middle" font-size="22" fill="#705cf6" font-weight="900">C O W</text>
+        <text x="120" y="96" text-anchor="middle" font-size="13" fill="#64748b">前半块 a</text>
+        <text x="300" y="66" text-anchor="middle" font-size="22" fill="#b45309" font-weight="900">O W C</text>
+        <text x="300" y="96" text-anchor="middle" font-size="13" fill="#64748b">后半块 b</text>
+        <text x="120" y="130" text-anchor="middle" font-size="14" fill="#16a34a" font-weight="700">O W 相同 → 操作 1</text>
+        <text x="120" y="152" text-anchor="middle" font-size="14" fill="#dc2626" font-weight="700">C 多余 → 操作 2</text>
+        <text x="300" y="130" text-anchor="middle" font-size="14" fill="#16a34a" font-weight="700">O W 相同 → 操作 1</text>
+        <text x="300" y="152" text-anchor="middle" font-size="14" fill="#dc2626" font-weight="700">C 多余 → 操作 2</text>
+        <text x="280" y="182" text-anchor="middle" font-size="13" fill="#64748b">a 的后 2 字符 == b 的前 2 字符（情形 B）</text>
       </svg>
-      <div class="cap">图 2 · 两两配对：公共子串进第 1 次，剩余进第 2 次</div>
+      <div class="cap">图 2 · 错位匹配构造：COW 与 OWC 的公共 "OW" 归操作 1</div>
     </div>
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>四、满分参考程序</h2><span class="en">Full Score Solution</span></div>
+    <div class="sec-head"><h2>五、满分参考程序</h2><span class="en">Full Score Solution · Python / C++ / Java</span></div>
+
     <p><span class="lang">Python</span></p>
-<pre>def is_square(s):
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Python</span></div><pre><code class="lang-py">def check(s):
+    # 判断 s 是不是平方串：前半 == 后半
     half = len(s) // 2
-    return s[:half] == s[half:]
+    for i in range(half):
+        if s[i] != s[i + half]:
+            return False
+    return True
 
-def solve():
-    import sys
-    data = sys.stdin.read().split()
-    t = int(data[0]); k = int(data[1])
-    idx = 2
-    out = []
-    for _ in range(t):
-        n = int(data[idx]); idx += 1
-        s = data[idx]; idx += 1
-        if n % 2 == 1:                 # 奇数长度 → 无解
-            out.append("-1")
-            continue
-        if is_square(s):               # 1 次就能删完
-            out.append("1")
-            out.append(" ".join(["1"] * len(s)))
-            continue
-        # M = 2 构造
-        ans = [1] * (n * 3)
-        for i in range(n // 2):
-            a = s[i*3 : i*3+3]
-            b = s[(i + n//2)*3 : (i + n//2)*3 + 3]
-            if a != b:
-                if a[:2] == b[1:]:     # 公共子串是 a 前两字 = b 后两字
-                    ans[i*3+2] = 2
-                    ans[(i+n//2)*3] = 2
-                else:                  # a[1:] == b[:2]
-                    ans[i*3] = 2
-                    ans[(i+n//2)*3+2] = 2
-        out.append(str(max(ans)))
-        out.append(" ".join(map(str, ans)))
-    print("\n".join(out))
+t, k = map(int, input().split())
+for _ in range(t):
+    n = int(input())
+    s = input().strip()
+    if n % 2 == 1:              # 奇数长度删不空
+        print(-1)
+        continue
+    if check(s):                # 整串是平方串，一次删完
+        print(1)
+        print(" ".join(["1"] * len(s)))
+        continue
+    # M=2 构造：默认全部归操作 1
+    ans = [1] * (n * 3)
+    for i in range(n // 2):
+        a = s[i*3 : i*3+3]                          # 前半第 i 块
+        b = s[(i + n//2)*3 : (i + n//2)*3 + 3]      # 后半第 i 块
+        if a != b:
+            if a[:2] == b[1:]:                      # 情形 A：a前2 == b后2
+                ans[i*3+2] = ans[(i+n//2)*3] = 2
+            else:                                   # 情形 B：a后2 == b前2
+                ans[i*3] = ans[(i+n//2)*3+2] = 2
+    print(max(ans))
+    print(" ".join(map(str, ans)))</code></pre></div>
 
-solve()</pre>
+    <div class="card">
+      <h3>Python 逐段解释</h3>
+      <ul>
+        <li><b>check(s)</b>：把 s 从中间切成两半，逐字符比较，全相等才返回 True，即“s 是平方串”。</li>
+        <li><b>if n % 2 == 1</b>：N 为奇数时 3N 也是奇数，输出 -1 并跳过。</li>
+        <li><b>if check(s)</b>：整串就是平方串，M=1，输出一行全 1（<code class="inline">" ".join(["1"]*len(s))</code> 生成 len(s) 个 1 用空格连接）。</li>
+        <li><b>ans = [1] * (n*3)</b>：先假设所有字符都在操作 1，后面把“多余”的字符改成 2。</li>
+        <li><b>a = s[i*3 : i*3+3]</b>、<b>b = s[(i+n//2)*3 : ...]</b>：取前半、后半的第 i 个三字符块。</li>
+        <li><b>if a[:2] == b[1:]</b>（情形 A）与 <b>else</b>（情形 B）：把各自多余的那个字符标成 2。之所以能直接用 else，是因为三字符块不同时，非 A 即 B。</li>
+        <li><b>print(max(ans))</b>：ans 里最大是几，就是实际用了多少次操作（1 或 2）。</li>
+      </ul>
+    </div>
+
     <p><span class="lang">C++</span></p>
-<pre>#include &lt;bits/stdc++.h&gt;
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>C++</span></div><pre><code class="lang-cpp">#include &lt;bits/stdc++.h&gt;
 using namespace std;
 int main() {
-    ios::sync_with_stdio(false); cin.tie(nullptr);
-    int t, k; cin &gt;&gt; t &gt;&gt; k;
+    ios::sync_with_stdio(0); cin.tie(0);
+    int t, k; cin &gt;&gt; t &gt;&gt; k;     // k 是 0 或 1，本构造用不到
     while (t--) {
         int n; cin &gt;&gt; n;
         string s; cin &gt;&gt; s;
-        int len = s.size();
-        if (n % 2 == 1) { cout &lt;&lt; -1 &lt;&lt; '\n'; continue; }
-        if (s.substr(0, len/2) == s.substr(len/2)) {   // 1 次删完
-            cout &lt;&lt; 1 &lt;&lt; '\n';
-            for (int i = 0; i &lt; len; i++) cout &lt;&lt; 1 &lt;&lt; (i == len-1 ? '\n' : ' ');
+        if (n &amp; 1) {               // 奇数长度删不空
+            cout &lt;&lt; -1 &lt;&lt; endl;
             continue;
         }
-        vector&lt;int&gt; ans(len, 1);        // M = 2 构造
-        for (int i = 0; i &lt; n/2; i++) {
-            string a = s.substr(i*3, 3);
-            string b = s.substr((i + n/2)*3, 3);
+        // 整串是平方串？前半 == 后半
+        if (s.substr(0, s.size()/2) == s.substr(s.size()/2)) {
+            cout &lt;&lt; 1 &lt;&lt; endl;
+            for (int i = 0; i &lt; s.size(); i++) cout &lt;&lt; 1 &lt;&lt; " \n"[i+1 == s.size()];
+            continue;
+        }
+        // M=2 构造：默认全部归操作 1
+        vector&lt;int&gt; ans(n * 3, 1);
+        for (int i = 0; i &lt; n / 2; i++) {
+            string a = s.substr(i * 3, 3);              // 前半第 i 块
+            string b = s.substr((i + n / 2) * 3, 3);    // 后半第 i 块
             if (a != b) {
-                if (a.substr(0,2) == b.substr(1,2)) {
-                    ans[i*3+2] = 2;
-                    ans[(i+n/2)*3] = 2;
-                } else {
-                    ans[i*3] = 2;
-                    ans[(i+n/2)*3+2] = 2;
+                if (a.substr(0, 2) == b.substr(1, 2)) { // 情形 A
+                    ans[i * 3 + 2] = 2;
+                    ans[(i + n / 2) * 3] = 2;
+                } else if (a.substr(1, 2) == b.substr(0, 2)) { // 情形 B
+                    ans[i * 3] = 2;
+                    ans[(i + n / 2) * 3 + 2] = 2;
                 }
             }
         }
-        cout &lt;&lt; 2 &lt;&lt; '\n';
-        for (int i = 0; i &lt; len; i++) cout &lt;&lt; ans[i] &lt;&lt; (i == len-1 ? '\n' : ' ');
+        cout &lt;&lt; *max_element(ans.begin(), ans.end()) &lt;&lt; endl;
+        for (int i = 0; i &lt; n * 3; i++)
+            cout &lt;&lt; ans[i] &lt;&lt; " \n"[i == 3 * n - 1];
     }
     return 0;
-}</pre>
-  </section>
+}</code></pre></div>
 
-  <section class="section">
-    <div class="sec-head"><h2>五、程序逐段解释</h2><span class="en">Line by Line</span></div>
     <div class="card">
+      <h3>C++ 逐段解释</h3>
       <ul>
-        <li><b>n % 2 == 1 → -1</b>：长度 3N 是奇数，每次只能删偶数个字符，不可能删空。</li>
-        <li><b>is_square(s)</b>：判断前半是否等于后半，等于就能一次删完，输出全 1。</li>
-        <li><b>ans 数组</b>：初始全 1（表示都在第 1 次操作里删），遇到需要「拆到第 2 次」的字符就改成 2。</li>
-        <li><b>a[:2] == b[1:]</b>：左块前两字等于右块后两字（如 "COW" 对 "WCO"）。此时左块第 3 个字、右块第 1 个字是「剩下的同字母」，标记为 2；其余（公共子串）留在 1。</li>
-        <li><b>else（a[1:] == b[:2]）</b>：左块后两字等于右块前两字（如 "COW" 对 "OWC"）。左块第 1 个字、右块第 3 个字标记为 2。</li>
-        <li><b>max(ans)</b>：如果没有任何字符被标成 2，说明所有块都相等（即前半==后半，但已被第 2 步处理），否则是 2。输出 M 和整行归属。</li>
+        <li><b>n &amp; 1</b>：按位与判断奇偶，等价于 <code class="inline">n % 2 == 1</code>。</li>
+        <li><b>s.substr(0, s.size()/2) == s.substr(s.size()/2)</b>：直接比较前后两半是否相等（string 的 <code class="inline">==</code> 是内容比较）。</li>
+        <li><b>vector&lt;int&gt; ans(n*3, 1)</b>：长度为 3N、初值全 1 的数组。</li>
+        <li><b>a.substr(0,2) == b.substr(1,2)</b>：取子串比较“a 前 2”与“b 后 2”。</li>
+        <li><b>" \n"[i == 3*n-1]</b>：一个巧妙的技巧——下标 0 是空格、下标 1 是换行；当 i 是最后一个字符时取换行，否则取空格，实现“数字之间空格、行尾换行”。</li>
+        <li><b>*max_element(...)</b>：求 ans 里的最大值，即实际操作次数。</li>
       </ul>
     </div>
-    <div class="callout warn"><b>⚠️ 易错点</b>
+
+    <p><span class="lang">Java</span></p>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Java</span></div><pre><code class="lang-java">import java.io.*;
+import java.util.*;
+
+public class Main {
+    static boolean check(String s) {
+        // 判断 s 是不是平方串：前半 == 后半
+        int half = s.length() / 2;
+        for (int i = 0; i &lt; half; i++)
+            if (s.charAt(i) != s.charAt(i + half)) return false;
+        return true;
+    }
+
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter pw = new PrintWriter(System.out);
+        StringTokenizer st = new StringTokenizer(br.readLine());
+        int t = Integer.parseInt(st.nextToken());
+        int k = Integer.parseInt(st.nextToken());   // 0 或 1，构造用不到
+        while (t-- &gt; 0) {
+            int n = Integer.parseInt(br.readLine());
+            String s = br.readLine();
+            if (n % 2 == 1) {                 // 奇数长度删不空
+                pw.println(-1);
+                continue;
+            }
+            if (check(s)) {                   // 整串是平方串，一次删完
+                pw.println(1);
+                for (int i = 0; i &lt; s.length(); i++) {
+                    if (i &gt; 0) pw.print(' ');
+                    pw.print(1);
+                }
+                pw.println();
+                continue;
+            }
+            // M=2 构造：默认全部归操作 1
+            int[] ans = new int[n * 3];
+            Arrays.fill(ans, 1);
+            for (int i = 0; i &lt; n / 2; i++) {
+                String a = s.substring(i*3, i*3+3);              // 前半第 i 块
+                String b = s.substring((i+n/2)*3, (i+n/2)*3+3);  // 后半第 i 块
+                if (!a.equals(b)) {
+                    if (a.substring(0,2).equals(b.substring(1,3))) { // 情形 A
+                        ans[i*3+2] = 2;
+                        ans[(i+n/2)*3] = 2;
+                    } else {                                     // 情形 B
+                        ans[i*3] = 2;
+                        ans[(i+n/2)*3+2] = 2;
+                    }
+                }
+            }
+            int M = 0;
+            for (int v : ans) M = Math.max(M, v);
+            pw.println(M);
+            for (int i = 0; i &lt; ans.length; i++) {
+                if (i &gt; 0) pw.print(' ');
+                pw.print(ans[i]);
+            }
+            pw.println();
+        }
+        pw.close();
+    }
+}</code></pre></div>
+    <div class="card">
+      <h3>Java 逐段解释</h3>
+      <ul>
+        <li><b>check(String s)</b>：用 <code class="inline">charAt</code> 逐字符比较前后两半（Java 的 String 用 <code class="inline">equals</code> 比内容，不能用 <code class="inline">==</code>）。</li>
+        <li><b>BufferedReader / StringTokenizer</b>：快速读入；注意 <code class="inline">n</code> 和 <code class="inline">s</code> 各自单独占一行，用 <code class="inline">readLine()</code> 整行读。</li>
+        <li><b>s.substring(i*3, i*3+3)</b>：Java 的 <code class="inline">substring(start, end)</code> 是左闭右开区间，取 3 个字符。</li>
+        <li><b>a.substring(0,2).equals(b.substring(1,3))</b>：比较字符串内容必须用 <code class="inline">equals</code>。</li>
+        <li><b>Arrays.fill(ans, 1)</b>：Java 里不能像 Python 那样直接乘出“全 1 数组”，要用 <code class="inline">fill</code>。</li>
+        <li><b>pw.print</b> 手动控制空格：<code class="inline">if (i &gt; 0) pw.print(' ')</code> 保证数字之间空格、行尾不残留多余空格。</li>
+      </ul>
+    </div>
+
+    <div class="callout warn"><b>⚠️ 易错点（三种语言通用）</b>
       <ul style="margin:6px 0 0 18px;">
-        <li>别漏掉「奇数长度无解」：很多同学直接想构造，忘了 3N 奇偶这个最基础的条件。</li>
-        <li>「子序列」可以跳删，所以配对时不用管字符是否相邻，只看它们在原串里的顺序。</li>
-        <li>k=1 时 M 可以是最小值+1，但我们统一输出 2（=最小值），对两种 k 都合法。</li>
+        <li><b>先判奇偶</b>：奇数长度直接 -1，是本题最容易被忽略的捷径。</li>
+        <li><b>子序列 ≠ 子串</b>：操作删的是<b>子序列</b>（可跳着删），不要误以为必须删连续的一段。</li>
+        <li><b>平方串判断</b>：是“前半 == 后半”，不是“回文串”——别把 CCOW 这类当成平方串。</li>
+        <li><b>k=1 时可简化</b>：如果担心构造写错，k=1 时直接按“删所有 C / 删所有 O / 删所有 W”输出 M=3 也能拿分。</li>
       </ul>
     </div>
   </section>
@@ -269,8 +437,8 @@ int main() {
   <section class="section">
     <div class="sec-head"><h2>六、复杂度与总结</h2><span class="en">Complexity</span></div>
     <div class="card">
-      <p><b>时间复杂度</b>：每个测试 O(N)（扫描配对），总 O(ΣN)。<b>空间复杂度</b>：O(N)。</p>
-      <p><b>一句话总结</b>：奇数无解；能一次删就一次；否则利用「任意两个循环移位块必有长 2 公共子串」，两两配对，公共子串进第一次、剩余进第二次，天然构成两个平方串。</p>
+      <p><b>时间复杂度</b>：O(N)（每块处理 O(1)，共 N/2 块；check 整体 O(N)）。<b>空间复杂度</b>：O(N)。</p>
+      <p><b>一句话总结</b>：奇数删不空；偶数先试“整串平方”一次删完；否则利用“三字符块之间必有 2 个公共字符”的错位匹配，两操作必能删空。</p>
     </div>
   </section>
 
@@ -278,10 +446,10 @@ int main() {
     <div class="sec-head"><h2>七、AI 辅助要点</h2><span class="en">AI-Assisted</span></div>
     <div class="card">
       <ul>
-        <li><b>读题（提示词 8）</b>：先弄懂「square string」「subsequence」两个核心概念，别把子序列当成连续子串。</li>
-        <li><b>引导（提示词 1）</b>：「删掉的一定是偶数长度，长度奇数会怎样？能不能 1 次删完？2 次呢？」</li>
-        <li><b>动画（提示词 4）</b>：让 AI 生成动画演示「平方串」和「配对构造」过程，直观理解为什么公共子串能配出两个平方串。</li>
-        <li><b>边界对拍（提示词 6）</b>：测 N=1（奇数无解）、N=2 各种块组合、全相同块、三种块混合等。</li>
+        <li><b>读题（提示词 8）</b>：分清“square string 平方串”和“subsequence 子序列”两个术语，别和“子串”“回文”混淆。</li>
+        <li><b>引导（提示词 1）</b>：“奇数长度为什么一定不行？整串是平方串时是不是一次就够？不是的话，两个三字符块之间有什么共同点？”</li>
+        <li><b>边界对拍（提示词 6）</b>：测 N=1（长度 3 必删不空）、整串平方、全相同块、交替块等。</li>
+        <li><b>无 AI 复现（提示词 5）</b>：自己手推一个 N=4 的非平方串例子，验证构造出的两段确实都是平方串。</li>
       </ul>
     </div>
   </section>
@@ -295,9 +463,54 @@ int main() {
 <footer>
   <div class="wrap">
     <span>USACO 备考营 · 2026–2027 赛季</span>
-    <span>题目出自 USACO 2026 First Contest（season26contest1）</span>
+    <span>题目出自 USACO 2026 First Contest（season26contest1）· Bronze Problem 2</span>
   </div>
 </footer>
+
+<script>
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+var PY_KWS = ['def','return','if','elif','else','for','while','in','import','from','as','class','print','range','and','or','not','True','False','None','with','break','continue','lambda','try','except','finally','pass','global','yield','len','int','str','list','dict','set','input','sorted','map','min','max','sum','abs'];
+var C_KWS = ['public','class','static','void','main','int','long','double','float','boolean','char','byte','short','String','if','else','for','while','return','new','this','true','false','null','switch','case','break','continue','do','import','package','try','catch','finally','throw','throws','const','auto','using','namespace','struct','typedef','unsigned','signed','template','typename','virtual','private','protected','inline','constexpr','vector','map','set','queue','deque','stack','string','cout','cin','endl','sort','max','min','ll','ArrayList','HashMap','HashSet','ArrayDeque','Integer','Long','Arrays','Math','System','Scanner','BufferedReader','PrintWriter','include'];
+function highlight(codeEl){
+  var m = codeEl.className.match(/lang-(\w+)/);
+  if(!m) return;
+  var lang = m[1];
+  var text = codeEl.textContent;
+  var esc = escapeHtml(text);
+  var holders = [];
+  function protect(re, cls){
+    esc = esc.replace(re, function(x){ holders.push('<span class="'+cls+'">'+x+'</span>'); return '\u0000'+(holders.length-1)+'\u0000'; });
+  }
+  if(lang === 'py'){
+    protect(/('''[\s\S]*?'''|"""[\s\S]*?""")/g, 's');
+    protect(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, 's');
+    protect(/(#[^\n]*)/g, 'cm');
+  } else {
+    protect(/(\/\*[\s\S]*?\*\/)/g, 'cm');
+    protect(/("(?:\\.|[^"\\])*")/g, 's');
+    protect(/('(?:\\.|[^'\\])*')/g, 's');
+    protect(/(\/\/[^\n]*)/g, 'cm');
+  }
+  var kws = (lang === 'py') ? PY_KWS : C_KWS;
+  esc = esc.replace(new RegExp('\\b('+kws.join('|')+')\\b','g'), '<span class="k">$1</span>');
+  esc = esc.replace(/\b(\d+(?:\.\d+)?[lLfFuU]*)\b/g, '<span class="n">$1</span>');
+  esc = esc.replace(/\u0000(\d+)\u0000/g, function(_, i){ return holders[+i]; });
+  codeEl.innerHTML = esc;
+}
+document.querySelectorAll('code[class*="lang-"]').forEach(highlight);
+document.querySelectorAll('.code').forEach(function(block){
+  var btn = document.createElement('button');
+  btn.className = 'copy'; btn.textContent = '复制';
+  btn.addEventListener('click', function(){
+    var code = block.querySelector('pre code');
+    navigator.clipboard.writeText(code.textContent).then(function(){
+      btn.textContent = '已复制 ✓';
+      setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+</script>
 
 </body>
 </html>

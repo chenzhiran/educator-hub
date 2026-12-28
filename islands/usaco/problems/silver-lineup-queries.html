@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>队伍查询 Lineup Queries · USACO 银级真题精讲</title>
 <style>
-:root{--brand:#705cf6;--brand-dark:#5b4be8;--brand-warm:#8b7cff;--brand-soft:rgba(112,92,246,0.10);--bg:#ffffff;--text:#111827;--muted:#667085;--border:#e8eaf2;--surface-soft:#f7f6ff;--code-bg:#0f172a;--code-text:#e2e8f0;--ok:#16a34a;--danger:#dc2626;--warn:#d97706;--silver:#64748b;}
+:root{--brand:#705cf6;--brand-dark:#5b4be8;--brand-warm:#8b7cff;--brand-soft:rgba(112,92,246,0.10);--bg:#ffffff;--text:#111827;--muted:#667085;--border:#e8eaf2;--surface-soft:#f7f6ff;--code-bg:#0f172a;--ok:#16a34a;--danger:#dc2626;--warn:#d97706;--silver:#64748b;}
 *{box-sizing:border-box;}html{scroll-behavior:smooth;}
 body{margin:0;color:var(--text);background:radial-gradient(1000px 520px at 78% -4%,rgba(112,92,246,.09),transparent 66%),var(--bg);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.8;overflow-x:hidden;}
 a{color:inherit;text-decoration:none;}
@@ -41,16 +41,26 @@ h1{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin:14px 0 6px;letter-spa
 .callout{border-radius:14px;padding:16px 20px;border:1px solid;font-size:14.5px;margin:16px 0;}
 .callout.warn{background:#fff8eb;border-color:#f6d7a1;color:#7a4d0b;}
 .callout.info{background:var(--brand-soft);border-color:#ddd6ff;color:#3b2f8f;}
-.callout b{display:block;margin-bottom:4px;}
+.callout.ok{background:#f0fdf4;border-color:#bbf7d0;color:#14532d;}
+.callout> b:first-child{display:block;margin-bottom:4px;}
 .steps{display:grid;gap:12px;}
 .step{position:relative;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px 16px 60px;box-shadow:0 8px 20px rgba(17,24,39,.04);}
 .step .n{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;}
 .step b{color:var(--text);}
+.step .formula{display:inline-block;background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:8px;padding:2px 10px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13.5px;color:#4338ca;margin:2px 0;}
 .diagram{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;margin:14px 0;overflow-x:auto;}
 .diagram .cap{font-size:13px;color:var(--muted);margin-top:8px;}
-pre{background:var(--code-bg);color:var(--code-text);padding:20px;border-radius:14px;overflow-x:auto;font-family:"JetBrains Mono","Consolas","Courier New",monospace;font-size:13.5px;line-height:1.65;margin:12px 0;}
-code.inline{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;color:#4338ca;}
+.code{position:relative;background:var(--code-bg);border-radius:14px;overflow:hidden;margin:12px 0;}
+.code .bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#0b1224;border-bottom:1px solid #1e293b;}
+.code .bar i{width:11px;height:11px;border-radius:50%;display:block;}
+.code .bar span{color:#94a3b8;font-size:12px;margin-left:6px;font-weight:700;}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;color:#e2e8f0;font-family:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;line-height:1.7;font-size:13.5px;}
+.code code{font-family:inherit;white-space:pre;}
+.copy{position:absolute;top:8px;right:12px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid #334155;border-radius:7px;padding:3px 10px;font-size:12px;cursor:pointer;font-weight:700;z-index:2;}
+.copy:hover{background:rgba(255,255,255,.16);color:#fff;}
+.k{color:#c792ea;} .s{color:#a5d6a7;} .n{color:#f78c6c;} .cm{color:#63738a;font-style:italic;}
 .lang{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#4338ca;padding:3px 10px;border-radius:6px;}
+code.inline{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;color:#4338ca;}
 table.lineup{width:auto;margin:0 auto;border-collapse:collapse;font-family:"JetBrains Mono","Consolas",monospace;font-size:14px;}
 table.lineup th,table.lineup td{border:1px solid var(--border);padding:7px 12px;text-align:center;}
 table.lineup th{background:var(--surface-soft);font-weight:800;}
@@ -94,18 +104,26 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   <section class="section">
     <div class="sec-head"><h2>一、题目</h2><span class="en">Problem</span></div>
     <div class="problem-en">
-      <p><b>Lineup Queries</b> — There is a line of cows, initially (t=0) only cow 0 at position 0. At time t (t=1,2,3,…), the cow at position 0 moves to position ⌊t/2⌋, every cow in positions 1…⌊t/2⌋ moves forward one position, and cow t joins the line at position t.</p>
-      <p>Answer Q (1 ≤ Q ≤ 10⁵) queries, each of two types: (1) 牛 c 在时刻 t 后的位置？ (2) 时刻 t 后位置 x 是哪头牛？ 其中 0 ≤ c, x ≤ t ≤ 10¹⁸。</p>
+      <p><b>Lineup Queries</b> — There is a line of cows, initially (i.e. at time t=0) containing only cow 0 at position 0 (here, a cow is at position k if there are k cows in front of it). At time t for t=1,2,3,…, the cow at position 0 moves to position ⌊t/2⌋, every cow in positions 1…⌊t/2⌋ moves forward one position, and cow t joins the line at the end of the line (position t).</p>
+      <p>Answer Q (1 ≤ Q ≤ 10⁵) independent queries, each of one of the following types:</p>
+      <p>1. At what position is cow c immediately after time t (0 ≤ c ≤ t ≤ 10¹⁸)?<br>2. Which cow is at position x immediately after time t (0 ≤ x ≤ t ≤ 10¹⁸)?</p>
     </div>
-    <div class="callout info"><b>📖 中文翻译</b>一队奶牛，初始只有牛 0 在位置 0。在时刻 t：位置 0 的牛移动到位置 ⌊t/2⌋，位置 1…⌊t/2⌋ 的牛都向前挪一位，新牛 t 加入队尾（位置 t）。回答 Q 个查询（两种类型）：(1) 牛 c 在时刻 t 后的位置；(2) 时刻 t 后位置 x 是哪头牛。t 可达 10¹⁸，必须用 O(log t) 而非 O(t) 模拟。</div>
+    <div class="callout info"><b>📖 中文翻译</b>有一队奶牛，初始（t=0）只有牛 0 在位置 0。在时刻 t（t=1,2,3,…）：位置 0 的牛移动到位置 ⌊t/2⌋，位置 1…⌊t/2⌋ 的牛都向前挪一位，新牛 t 加入队尾（位置 t）。回答 Q 个查询（1 ≤ Q ≤ 10⁵），每个查询是下面两种之一：(1) 牛 c 在时刻 t 后位于哪个位置？(2) 时刻 t 后位置 x 上是哪头牛？其中 0 ≤ c, x ≤ t ≤ 10¹⁸。</div>
+    <div class="card">
+      <h3>输入 / 输出格式</h3>
+      <ul>
+        <li>第一行 Q；接下来 Q 行，每行三个整数，形如 "1 c t"（类型 1）或 "2 x t"（类型 2）。</li>
+        <li>每个查询输出一行答案。t 可达 10¹⁸，不能 O(t) 逐秒模拟，必须 O(log t)。</li>
+      </ul>
+    </div>
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>二、队伍是怎么变的？</h2><span class="en">Understanding the Process</span></div>
+    <div class="sec-head"><h2>二、队伍是怎么变的</h2><span class="en">Understanding the Process</span></div>
     <div class="card">
-      <p>先看懂「每一秒」发生了什么（以 ⌊t/2⌋ 为界）：</p>
+      <p>先看懂“每一秒”发生了什么（以 ⌊t/2⌋ 为界）：</p>
       <ul>
-        <li><b>队首</b>（位置 0）的牛，被「甩」到<b>中间</b>位置 ⌊t/2⌋。</li>
+        <li><b>队首</b>（位置 0）的牛，被“甩”到<b>中间</b>位置 ⌊t/2⌋。</li>
         <li>位置 1…⌊t/2⌋ 的牛，各<b>向前挪一位</b>。</li>
         <li>位置 &gt; ⌊t/2⌋ 的牛<b>不动</b>。</li>
         <li>新牛 t 排在<b>队尾</b>。</li>
@@ -128,26 +146,52 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
       <div class="cap">表 1 · 队伍演变（高亮 = 牛 0 的移动轨迹：队首 → 中间 → 走回队首 → 再被甩）</div>
     </div>
     <div class="card">
-      <p><b>核心观察</b>：一头牛从队首被甩到 ⌊t/2⌋，之后要再走 ⌊t/2⌋ 步才能回到队首，所以「再回到队首」时的时刻至少是 <b>t + 1 + ⌊t/2⌋ ≥ 1.5·t</b>。也就是说，在 T 步内，任何一头牛<b>只会到队首 O(log T) 次</b>。这就是我们能把模拟压到对数复杂度的根本原因。</p>
+      <p><b>核心观察</b>：一头牛从队首被甩到 ⌊t/2⌋，之后要再走 ⌊t/2⌋ 步才能回到队首，所以“再回到队首”时的时刻至少是 <b>t + 1 + ⌊t/2⌋ ≥ 1.5·t</b>。也就是说，在 T 步内，任何一头牛<b>只会到队首 O(log T) 次</b>。这就是我们能把模拟压到对数复杂度的根本原因。</p>
     </div>
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>三、类型 1：牛 c 在时刻 t 的位置</h2><span class="en">get_pos</span></div>
+    <div class="sec-head"><h2>三、输入输出样例详解</h2><span class="en">Sample Walkthrough</span></div>
+    <div class="card">
+      <h3>样例 1</h3>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输入</span></div><pre><code>2
+1 4 9
+2 2 9</code></pre></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输出</span></div><pre><code>2
+4</code></pre></div>
+      <p>两个查询都发生在时刻 t=9。查表 1 的 t=9 那一行，队伍是 <code class="inline">2 0 4 1 3 5 6 7 8 9</code>（位置 0 到 9）。</p>
+      <ol>
+        <li><b>查询 1（1 4 9）</b>：牛 4 在哪个位置？在队伍里找到 4，它在从左数第 3 格，即位置 <b>2</b>。输出 2。</li>
+        <li><b>查询 2（2 2 9）</b>：位置 2 上是哪头牛？队伍第 3 格（位置 2）是 <b>4</b>。输出 4。</li>
+      </ol>
+      <p style="color:var(--muted);">输入如何变成输出：两个查询共用同一张"时刻 9 的队伍快照"。类型 1 是“牛 → 位置”的查找，类型 2 是“位置 → 牛”的反查。它们互为逆运算，所以样例里恰好答案互换了数字（牛 4 在位置 2，位置 2 是牛 4）。</p>
+    </div>
+
+    <div class="card">
+      <h3>样例 2（22 个查询 + t = 10¹⁸ 的极限）</h3>
+      <p>样例 2 一口气问了时刻 9 下牛 0…9 的位置（10 个类型 1）和位置 0…9 的牛（10 个类型 2），再加两个 t = 10¹⁸ 的极限查询：</p>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输入（最后两行）</span></div><pre><code>1 0 1000000000000000000
+2 0 1000000000000000000</code></pre></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输出（最后两行）</span></div><pre><code>483992463350322770
+148148148148148148</code></pre></div>
+      <p>这两个答案说明：t 大到 10¹⁸ 时，逐秒模拟绝对不可能（要跑 10¹⁸ 秒），必须靠下面讲的“对数复杂度”方法，把 10¹⁸ 压成几十步。</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>四、类型 1：牛 c 在时刻 t 的位置</h2><span class="en">get_pos</span></div>
     <div class="steps">
       <div class="step"><span class="n">1</span><b>牛 c 在时刻 2c 之前一直待在位置 c。</b>因为位置 &gt; ⌊t/2⌋ 的牛不动，牛 c 位于位置 c，直到 ⌊t/2⌋ ≥ c，即 t ≥ 2c。所以若 <span class="formula">t &lt; 2c</span>，直接返回 c。</div>
-      <div class="step"><span class="n">2</span><b>之后只需模拟「到队首 → 被甩到中间」的循环。</b>每个循环里，牛 c 先花 pos 步从当前位置走到队首，再被甩一步到 ⌊新时刻/2⌋。</div>
+      <div class="step"><span class="n">2</span><b>之后只需模拟“到队首 → 被甩到中间”的循环。</b>每个循环里，牛 c 先花 pos 步从当前位置走到队首，再被甩一步到 ⌊新时刻/2⌋。</div>
       <div class="step"><span class="n">3</span><b>若剩余步数不足以走到队首（t ≤ pos）</b>，牛 c 每步向前一位，位置就是 <span class="formula">pos − t</span>，返回。</div>
       <div class="step"><span class="n">4</span><b>否则完成一次循环</b>：时间推进 pos + 1 步，位置更新为 ⌊当前时刻/2⌋，继续循环。因为每圈时间至少 ×1.5，循环 O(log t) 次。</div>
     </div>
     <div class="diagram">
       <svg viewBox="0 0 560 190" width="100%" role="img" aria-label="队首到中间循环示意">
-        <text x="280" y="26" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">一头牛的「循环一圈」</text>
-        <g font-size="13" fill="#334155">
-          <rect x="60" y="70" width="90" height="40" rx="8" fill="#dcfce7" stroke="#86efac"/><text x="105" y="95" text-anchor="middle">队首（位置 0）</text>
-          <rect x="190" y="70" width="90" height="40" rx="8" fill="#ede9fe" stroke="#a78bfa"/><text x="235" y="95" text-anchor="middle">中间 ⌊t/2⌋</text>
-          <rect x="320" y="70" width="90" height="40" rx="8" fill="#fef9c3" stroke="#fde047"/><text x="365" y="95" text-anchor="middle">走回队首</text>
-        </g>
+        <text x="280" y="26" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">一头牛的“循环一圈”</text>
+        <rect x="60" y="70" width="90" height="40" rx="8" fill="#dcfce7" stroke="#86efac"/><text x="105" y="95" text-anchor="middle" font-size="13" fill="#334155">队首（位置 0）</text>
+        <rect x="190" y="70" width="90" height="40" rx="8" fill="#ede9fe" stroke="#a78bfa"/><text x="235" y="95" text-anchor="middle" font-size="13" fill="#334155">中间 ⌊t/2⌋</text>
+        <rect x="320" y="70" width="90" height="40" rx="8" fill="#fef9c3" stroke="#fde047"/><text x="365" y="95" text-anchor="middle" font-size="13" fill="#334155">走回队首</text>
         <path d="M150 90 Q190 60 235 90" fill="none" stroke="#705cf6" stroke-width="2" marker-end="url(#ar)"/>
         <path d="M280 90 Q320 60 365 90" fill="none" stroke="#705cf6" stroke-width="2" marker-end="url(#ar)"/>
         <path d="M365 110 Q320 160 150 110" fill="none" stroke="#16a34a" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#ar2)"/>
@@ -157,14 +201,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
         </defs>
         <text x="280" y="178" text-anchor="middle" font-size="13" fill="#64748b">队首 → 甩到 ⌊t/2⌋ → 一步步走回队首（时间至少 ×1.5）</text>
       </svg>
-      <div class="cap">图 1 · 每「循环一圈」时间至少变为 1.5 倍</div>
+      <div class="cap">图 1 · 每“循环一圈”时间至少变为 1.5 倍</div>
     </div>
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>四、类型 2：时刻 t 后位置 x 是哪头牛</h2><span class="en">at_pos</span></div>
+    <div class="sec-head"><h2>五、类型 2：时刻 t 后位置 x 是哪头牛</h2><span class="en">at_pos</span></div>
     <div class="card">
-      <p>设 c(p,t) = 时刻 t 后位置 p 的牛。从「结果」反推「上一秒」，有三条逆向规则：</p>
+      <p>设 c(p,t) = 时刻 t 后位置 p 的牛。从“结果”反推“上一秒”，有三条逆向规则：</p>
       <ul>
         <li><b>规则 1</b>：位置 ⌊t/2⌋ 的牛，上一秒在队首（被甩来的）：<span class="formula">c(⌊t/2⌋, t) = c(0, t−1)</span></li>
         <li><b>规则 2</b>：位置 &gt; ⌊t/2⌋ 的牛没动过，而且这些是最近加入的牛，编号恰好等于位置：<span class="formula">c(p, t) = p（p &gt; ⌊t/2⌋）</span></li>
@@ -174,13 +218,11 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     </div>
     <div class="diagram">
       <svg viewBox="0 0 560 210" width="100%" role="img" aria-label="逆向规则示意">
-        <text x="280" y="24" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">逆向：从「时刻 t」反推「上一秒」</text>
+        <text x="280" y="24" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">逆向：从“时刻 t”反推“上一秒”</text>
         <rect x="40" y="55" width="480" height="34" rx="8" fill="#f8fafc" stroke="#cbd5e1"/>
-        <g font-size="13">
-          <rect x="40" y="55" width="80" height="34" rx="8" fill="#dcfce7" stroke="#86efac"/><text x="80" y="77" text-anchor="middle">p&lt;⌊t/2⌋</text>
-          <rect x="130" y="55" width="80" height="34" rx="8" fill="#ede9fe" stroke="#a78bfa"/><text x="170" y="77" text-anchor="middle">p=⌊t/2⌋</text>
-          <rect x="220" y="55" width="300" height="34" rx="8" fill="#fef9c3" stroke="#fde047"/><text x="370" y="77" text-anchor="middle">p&gt;⌊t/2⌋（没动过）</text>
-        </g>
+        <rect x="40" y="55" width="80" height="34" rx="8" fill="#dcfce7" stroke="#86efac"/><text x="80" y="77" text-anchor="middle" font-size="13">p&lt;⌊t/2⌋</text>
+        <rect x="130" y="55" width="80" height="34" rx="8" fill="#ede9fe" stroke="#a78bfa"/><text x="170" y="77" text-anchor="middle" font-size="13">p=⌊t/2⌋</text>
+        <rect x="220" y="55" width="300" height="34" rx="8" fill="#fef9c3" stroke="#fde047"/><text x="370" y="77" text-anchor="middle" font-size="13">p&gt;⌊t/2⌋（没动过）</text>
         <text x="80" y="120" text-anchor="middle" font-size="13" fill="#15803d">来自 p+1（前进）</text>
         <text x="170" y="120" text-anchor="middle" font-size="13" fill="#6d28d9">来自队首</text>
         <text x="370" y="120" text-anchor="middle" font-size="13" fill="#a16207">c(p,t) = p 直接答</text>
@@ -191,21 +233,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>五、满分参考程序</h2><span class="en">Full Score Solution</span></div>
+    <div class="sec-head"><h2>六、满分参考程序</h2><span class="en">Full Score Solution · Python / C++ / Java</span></div>
+
     <p><span class="lang">Python</span></p>
-<pre>import sys
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Python</span></div><pre><code class="lang-py">import sys
 
 def get_pos(i, t):
     # 类型 1：牛 i 在时刻 t 后的位置
     if t &lt; 2 * i:
-        return i                  # 还没开始移动
+        return i                  # 还没开始移动，仍在位置 i
     cur_t = 2 * i - 1             # 牛 i 即将开始移动的时刻
     t -= cur_t                    # 从此刻起还要模拟的时间
     pos = i
     while t &gt;= 0:
         if t &lt;= pos:
             return pos - t        # 走不到队首，直接往前挪 t 步
-        # 完成一圈：走到队首，再被甩到中间
         cur_t += pos              # 走 pos 步到队首
         t -= pos
         pos = 0
@@ -233,35 +275,51 @@ def main():
         a = int(data[idx]); b = int(data[idx+1]); c = int(data[idx+2])
         idx += 3
         out.append(str(get_pos(b, c) if a == 1 else at_pos(b, c)))
-    print("\n".join(out))
+    sys.stdout.write("\n".join(out))
 
-main()</pre>
+main()</code></pre></div>
+
+    <div class="card">
+      <h3>Python 逐段解释</h3>
+      <ul>
+        <li><b>if t &lt; 2*i: return i</b>：牛 i 直到时刻 2i 才第一次被甩（在此之前 ⌊t/2⌋ &lt; i，它不会前移），所以还没动，直接答位置 i。</li>
+        <li><b>cur_t = 2*i - 1</b>：记录“当前模拟到哪一时刻”，初始是牛 i 开始动的前一时刻。</li>
+        <li><b>if t &lt;= pos: return pos - t</b>：剩余时间不足以走到队首，牛 i 会一直向前，每步位置减 1，所以是 pos - t。</li>
+        <li><b>cur_t += pos; t -= pos; pos = 0</b>：走 pos 步到达队首（位置 0），时间也推进 pos。</li>
+        <li><b>cur_t += 1; t -= 1; pos = cur_t // 2</b>：下一时刻队首牛被甩到 ⌊cur_t/2⌋，位置更新。</li>
+        <li><b>at_pos 的三个分支</b>：对应图 2 三条逆向规则；<code class="inline">p == t//2</code> 要在 <code class="inline">p &lt; t//2</code> 之后判断。</li>
+        <li><b>step = max(1, (t-2p)//3)</b>：大步跳的保守步长，保证不越过中间点，递归深度 O(log t) 约 60 层，不爆栈。</li>
+      </ul>
+    </div>
+
     <p><span class="lang">C++</span></p>
-<pre>#include &lt;bits/stdc++.h&gt;
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>C++</span></div><pre><code class="lang-cpp">#include &lt;bits/stdc++.h&gt;
 using namespace std;
 using ll = long long;
 
 ll get_pos(ll i, ll t) {
-    if (t &lt; 2 * i) return i;
-    ll cur_t = 2 * i - 1;
+    // 类型 1：牛 i 在时刻 t 后的位置
+    if (t &lt; 2 * i) return i;       // 还没开始移动
+    ll cur_t = 2 * i - 1;          // 牛 i 即将开始移动的时刻
     t -= cur_t;
     ll pos = i;
     while (t &gt;= 0) {
-        if (t &lt;= pos) return pos - t;
-        cur_t += pos; t -= pos; pos = 0;
-        cur_t += 1; t -= 1; pos = cur_t / 2;
+        if (t &lt;= pos) return pos - t;   // 走不到队首
+        cur_t += pos; t -= pos; pos = 0; // 走 pos 步到队首
+        cur_t += 1; t -= 1; pos = cur_t / 2; // 被甩到中间
     }
     return pos;
 }
 
 ll at_pos(ll p, ll t) {
+    // 类型 2：时刻 t 后位置 p 是哪头牛
     if (t == 0) return p;
     if (p &lt; t / 2) {
-        ll step = max(1LL, (t - 2 * p) / 3);
+        ll step = max(1LL, (t - 2 * p) / 3); // 大步跳
         return at_pos(p + step, t - step);
     }
-    if (p == t / 2) return at_pos(0, t - 1);
-    return p;
+    if (p == t / 2) return at_pos(0, t - 1); // 来自队首
+    return p;                                  // p &gt; t/2：没动过
 }
 
 int main() {
@@ -274,25 +332,78 @@ int main() {
         else cout &lt;&lt; at_pos(b, c) &lt;&lt; '\n';
     }
     return 0;
-}</pre>
-  </section>
+}</code></pre></div>
 
-  <section class="section">
-    <div class="sec-head"><h2>六、程序逐段解释</h2><span class="en">Line by Line</span></div>
     <div class="card">
+      <h3>C++ 逐段解释</h3>
       <ul>
-        <li><b>get_pos 的 cur_t</b>：跟踪「当前模拟到的时刻」。初始 <code class="inline">2*i-1</code> 是牛 i 第一次移动前的时刻；每完成一圈，cur_t 就跳大约 1.5 倍。</li>
-        <li><b>t ≤ pos 时 return pos−t</b>：牛还在「一步步往前走」的阶段，剩余 t 步直接减。</li>
-        <li><b>pos = cur_t // 2</b>：队首牛在时刻 cur_t 被甩，落到 ⌊cur_t/2⌋。</li>
-        <li><b>at_pos 的三个分支</b>：正好对应图 2 的三条逆向规则。注意 <code class="inline">p == t//2</code> 要放在 <code class="inline">p &lt; t//2</code> 之后判断。</li>
-        <li><b>step = max(1, (t−2p)//3)</b>：大步跳的步长，保守估计，保证不会跳过「中间点」，递归深度 O(log t)，约 60 层，不会爆栈。</li>
+        <li><b>using ll = long long</b>：t 到 10¹⁸，必须 64 位整数。</li>
+        <li><b>pos = cur_t / 2</b>：整数除法自动向下取整，对应 ⌊cur_t/2⌋。</li>
+        <li><b>max(1LL, (t - 2*p)/3)</b>：<code class="inline">1LL</code> 保证和 <code class="inline">(t-2*p)/3</code> 同是 long long 类型，<code class="inline">max</code> 才不报类型错。</li>
+        <li>递归 <code class="inline">at_pos</code> 是尾递归，深度 O(log t)，编译器优化后不会爆栈。</li>
       </ul>
     </div>
-    <div class="callout warn"><b>⚠️ 易错点</b>
+
+    <p><span class="lang">Java</span></p>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Java</span></div><pre><code class="lang-java">import java.io.*;
+import java.util.*;
+
+public class Main {
+    static long getPos(long i, long t) {
+        // 类型 1：牛 i 在时刻 t 后的位置
+        if (t &lt; 2 * i) return i;      // 还没开始移动
+        long cur_t = 2 * i - 1;       // 牛 i 即将开始移动的时刻
+        t -= cur_t;
+        long pos = i;
+        while (t &gt;= 0) {
+            if (t &lt;= pos) return pos - t;   // 走不到队首
+            cur_t += pos; t -= pos; pos = 0; // 走 pos 步到队首
+            cur_t += 1; t -= 1; pos = cur_t / 2; // 被甩到中间
+        }
+        return pos;
+    }
+
+    static long atPos(long p, long t) {
+        // 类型 2：时刻 t 后位置 p 是哪头牛
+        if (t == 0) return p;
+        if (p &lt; t / 2) {
+            long step = Math.max(1L, (t - 2 * p) / 3); // 大步跳
+            return atPos(p + step, t - step);
+        }
+        if (p == t / 2) return atPos(0, t - 1); // 来自队首
+        return p;                                 // p &gt; t/2：没动过
+    }
+
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter pw = new PrintWriter(System.out);
+        int q = Integer.parseInt(br.readLine());
+        while (q-- &gt; 0) {
+            StringTokenizer st = new StringTokenizer(br.readLine());
+            int a = Integer.parseInt(st.nextToken());
+            long b = Long.parseLong(st.nextToken());
+            long c = Long.parseLong(st.nextToken());
+            pw.println(a == 1 ? getPos(b, c) : atPos(b, c));
+        }
+        pw.close();
+    }
+}</code></pre></div>
+    <div class="card">
+      <h3>Java 逐段解释</h3>
+      <ul>
+        <li><b>long</b> 类型：对应 C++ 的 long long，处理 10¹⁸。</li>
+        <li><b>Math.max(1L, ...)</b>：Java 里要写 <code class="inline">1L</code> 表示 long 字面量，否则 <code class="inline">1</code> 是 int，和 long 比较会类型不匹配。</li>
+        <li><b>atPos</b> 是 <code class="inline">static</code> 方法，在 <code class="inline">main</code> 里直接调用；递归也是 static，注意 Java 递归深度约 60 层，远低于栈限制。</li>
+        <li><b>StringTokenizer</b>：每行三个数，用 <code class="inline">nextToken()</code> 逐个取并转成 int/long。</li>
+      </ul>
+    </div>
+
+    <div class="callout warn"><b>⚠️ 易错点（三种语言通用）</b>
       <ul style="margin:6px 0 0 18px;">
-        <li>t 可达 10¹⁸，必须用 <code class="inline">long long</code>（Python 自动大整数）。</li>
-        <li>「牛 c 直到 2c 才动」这个前提容易漏——先判 t &lt; 2c 直接返回 c，能省掉大量循环。</li>
-        <li>类型 2 里规则 2 的「p &gt; ⌊t/2⌋ 直接答 p」是最省事的出口，别忘了它。</li>
+        <li>t 可达 10¹⁸，必须用 <code class="inline">long long</code> / <code class="inline">long</code>（Python 自动大整数）。</li>
+        <li>“牛 c 直到 2c 才动”这个前提容易漏——先判 t &lt; 2c 直接返回 c，能省掉大量循环。</li>
+        <li>类型 2 里规则 2 的“p &gt; ⌊t/2⌋ 直接答 p”是最省事的出口，别忘了它。</li>
+        <li>大步跳的步长是保守估计，跳完可能仍在 p &lt; ⌊t/2⌋ 区域，需要再走常数步兜底。</li>
       </ul>
     </div>
   </section>
@@ -301,7 +412,7 @@ int main() {
     <div class="sec-head"><h2>七、复杂度与总结</h2><span class="en">Complexity</span></div>
     <div class="card">
       <p><b>时间复杂度</b>：每个查询 O(log t)，总 O(Q·log t)。<b>空间复杂度</b>：O(1)。</p>
-      <p><b>一句话总结</b>：抓住「一头牛到队首 O(log t) 次」这个关键，类型 1 正向模拟「循环圈」，类型 2 逆向递归 + 大步跳。</p>
+      <p><b>一句话总结</b>：抓住“一头牛到队首 O(log t) 次”这个关键，类型 1 正向模拟“循环圈”，类型 2 逆向递归 + 大步跳。</p>
     </div>
   </section>
 
@@ -309,9 +420,9 @@ int main() {
     <div class="sec-head"><h2>八、AI 辅助要点</h2><span class="en">AI-Assisted</span></div>
     <div class="card">
       <ul>
-        <li><b>读题（提示词 8）</b>：这题英文较长，先用 AI 逐句翻译，画出「每秒怎么变」的规则，别漏掉「cow t joins at position t」。</li>
-        <li><b>引导（提示词 1）</b>：「直接 O(t) 模拟肯定超时，观察一头牛要多久才能再回队首？」</li>
-        <li><b>动画（提示词 4）</b>：让 AI 生成排队演变的动画，直观看到「队首 → 中间 → 走回」的循环。</li>
+        <li><b>读题（提示词 8）</b>：这题英文较长，先用 AI 逐句翻译，画出“每秒怎么变”的规则，别漏掉“cow t joins at position t”。</li>
+        <li><b>引导（提示词 1）</b>：“直接 O(t) 模拟肯定超时，观察一头牛要多久才能再回队首？”</li>
+        <li><b>动画（提示词 4）</b>：让 AI 生成排队演变的动画，直观看到“队首 → 中间 → 走回”的循环。</li>
         <li><b>边界对拍（提示词 6）</b>：测 c=0、t=0、x=⌊t/2⌋、x&gt;⌊t/2⌋、t=10¹⁸ 等，和暴力小范围模拟对拍。</li>
       </ul>
     </div>
@@ -326,9 +437,54 @@ int main() {
 <footer>
   <div class="wrap">
     <span>USACO 备考营 · 2026–2027 赛季</span>
-    <span>题目出自 USACO 2026 First Contest（season26contest1）</span>
+    <span>题目出自 USACO 2026 First Contest（season26contest1）· Silver Problem 1</span>
   </div>
 </footer>
+
+<script>
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+var PY_KWS = ['def','return','if','elif','else','for','while','in','import','from','as','class','print','range','and','or','not','True','False','None','with','break','continue','lambda','try','except','finally','pass','global','yield','len','int','str','list','dict','set','input','sorted','map','min','max','sum','abs'];
+var C_KWS = ['public','class','static','void','main','int','long','double','float','boolean','char','byte','short','String','if','else','for','while','return','new','this','true','false','null','switch','case','break','continue','do','import','package','try','catch','finally','throw','throws','const','auto','using','namespace','struct','typedef','unsigned','signed','template','typename','virtual','private','protected','inline','constexpr','vector','map','set','queue','deque','stack','string','cout','cin','endl','sort','max','min','ll','ArrayList','HashMap','HashSet','ArrayDeque','Integer','Long','Arrays','Math','System','Scanner','BufferedReader','PrintWriter','include'];
+function highlight(codeEl){
+  var m = codeEl.className.match(/lang-(\w+)/);
+  if(!m) return;
+  var lang = m[1];
+  var text = codeEl.textContent;
+  var esc = escapeHtml(text);
+  var holders = [];
+  function protect(re, cls){
+    esc = esc.replace(re, function(x){ holders.push('<span class="'+cls+'">'+x+'</span>'); return '\u0000'+(holders.length-1)+'\u0000'; });
+  }
+  if(lang === 'py'){
+    protect(/('''[\s\S]*?'''|"""[\s\S]*?""")/g, 's');
+    protect(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, 's');
+    protect(/(#[^\n]*)/g, 'cm');
+  } else {
+    protect(/(\/\*[\s\S]*?\*\/)/g, 'cm');
+    protect(/("(?:\\.|[^"\\])*")/g, 's');
+    protect(/('(?:\\.|[^'\\])*')/g, 's');
+    protect(/(\/\/[^\n]*)/g, 'cm');
+  }
+  var kws = (lang === 'py') ? PY_KWS : C_KWS;
+  esc = esc.replace(new RegExp('\\b('+kws.join('|')+')\\b','g'), '<span class="k">$1</span>');
+  esc = esc.replace(/\b(\d+(?:\.\d+)?[lLfFuU]*)\b/g, '<span class="n">$1</span>');
+  esc = esc.replace(/\u0000(\d+)\u0000/g, function(_, i){ return holders[+i]; });
+  codeEl.innerHTML = esc;
+}
+document.querySelectorAll('code[class*="lang-"]').forEach(highlight);
+document.querySelectorAll('.code').forEach(function(block){
+  var btn = document.createElement('button');
+  btn.className = 'copy'; btn.textContent = '复制';
+  btn.addEventListener('click', function(){
+    var code = block.querySelector('pre code');
+    navigator.clipboard.writeText(code.textContent).then(function(){
+      btn.textContent = '已复制 ✓';
+      setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+</script>
 
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>滑动窗口求和 Sliding Window Summation · USACO 银级真题精讲</title>
 <style>
-:root{--brand:#705cf6;--brand-dark:#5b4be8;--brand-warm:#8b7cff;--brand-soft:rgba(112,92,246,0.10);--bg:#ffffff;--text:#111827;--muted:#667085;--border:#e8eaf2;--surface-soft:#f7f6ff;--code-bg:#0f172a;--code-text:#e2e8f0;--ok:#16a34a;--danger:#dc2626;--warn:#d97706;--silver:#64748b;}
+:root{--brand:#705cf6;--brand-dark:#5b4be8;--brand-warm:#8b7cff;--brand-soft:rgba(112,92,246,0.10);--bg:#ffffff;--text:#111827;--muted:#667085;--border:#e8eaf2;--surface-soft:#f7f6ff;--code-bg:#0f172a;--ok:#16a34a;--danger:#dc2626;--warn:#d97706;--silver:#64748b;}
 *{box-sizing:border-box;}html{scroll-behavior:smooth;}
 body{margin:0;color:var(--text);background:radial-gradient(1000px 520px at 78% -4%,rgba(112,92,246,.09),transparent 66%),var(--bg);font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",Arial,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.8;overflow-x:hidden;}
 a{color:inherit;text-decoration:none;}
@@ -41,20 +41,26 @@ h1{font-size:clamp(26px,3.4vw,38px);font-weight:900;margin:14px 0 6px;letter-spa
 .callout{border-radius:14px;padding:16px 20px;border:1px solid;font-size:14.5px;margin:16px 0;}
 .callout.warn{background:#fff8eb;border-color:#f6d7a1;color:#7a4d0b;}
 .callout.info{background:var(--brand-soft);border-color:#ddd6ff;color:#3b2f8f;}
-.callout b{display:block;margin-bottom:4px;}
+.callout.ok{background:#f0fdf4;border-color:#bbf7d0;color:#14532d;}
+.callout> b:first-child{display:block;margin-bottom:4px;}
 .steps{display:grid;gap:12px;}
 .step{position:relative;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px 16px 60px;box-shadow:0 8px 20px rgba(17,24,39,.04);}
 .step .n{position:absolute;left:14px;top:14px;width:32px;height:32px;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;display:grid;place-items:center;font-size:15px;}
 .step b{color:var(--text);}
-.formula{font-family:"JetBrains Mono","Consolas",monospace;background:var(--surface-soft);border:1px solid #e5e0ff;padding:1px 7px;border-radius:6px;color:#4338ca;font-size:13.5px;white-space:nowrap;}
+.step .formula{display:inline-block;background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:8px;padding:2px 10px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13.5px;color:#4338ca;margin:2px 0;}
 .diagram{background:#fff;border:1px solid var(--border);border-radius:16px;padding:18px;text-align:center;margin:14px 0;overflow-x:auto;}
 .diagram .cap{font-size:13px;color:var(--muted);margin-top:8px;}
-pre{background:var(--code-bg);color:var(--code-text);padding:20px;border-radius:14px;overflow-x:auto;font-family:"JetBrains Mono","Consolas","Courier New",monospace;font-size:13.5px;line-height:1.65;margin:12px 0;}
-code.inline{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;color:#4338ca;}
+.code{position:relative;background:var(--code-bg);border-radius:14px;overflow:hidden;margin:12px 0;}
+.code .bar{display:flex;align-items:center;gap:6px;padding:9px 14px;background:#0b1224;border-bottom:1px solid #1e293b;}
+.code .bar i{width:11px;height:11px;border-radius:50%;display:block;}
+.code .bar span{color:#94a3b8;font-size:12px;margin-left:6px;font-weight:700;}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;color:#e2e8f0;font-family:"JetBrains Mono","Cascadia Code",Consolas,"Courier New",monospace;line-height:1.7;font-size:13.5px;}
+.code code{font-family:inherit;white-space:pre;}
+.copy{position:absolute;top:8px;right:12px;background:rgba(255,255,255,.08);color:#cbd5e1;border:1px solid #334155;border-radius:7px;padding:3px 10px;font-size:12px;cursor:pointer;font-weight:700;z-index:2;}
+.copy:hover{background:rgba(255,255,255,.16);color:#fff;}
+.k{color:#c792ea;} .s{color:#a5d6a7;} .n{color:#f78c6c;} .cm{color:#63738a;font-style:italic;}
 .lang{display:inline-block;font-size:12px;font-weight:700;color:#fff;background:#4338ca;padding:3px 10px;border-radius:6px;}
-table.bits{margin:0 auto;border-collapse:collapse;font-family:"JetBrains Mono","Consolas",monospace;font-size:14px;}
-table.bits th,table.bits td{border:1px solid var(--border);padding:6px 11px;text-align:center;}
-table.bits th{background:var(--surface-soft);font-weight:800;}
+code.inline{background:var(--surface-soft);border:1px solid #e5e0ff;border-radius:6px;padding:1px 6px;font-family:"JetBrains Mono","Consolas",monospace;font-size:13px;color:#4338ca;}
 .prev-next{display:flex;justify-content:space-between;gap:14px;margin-top:26px;}
 .pn{flex:1;background:#fff;border:1px solid var(--border);border-radius:14px;padding:16px 18px;transition:.16s;display:block;}
 .pn:hover{border-color:var(--brand);}
@@ -96,13 +102,22 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
     <div class="problem-en">
       <p><b>Sliding Window Summation</b> — Bessie has a hidden binary string b₁b₂…b_N (1 ≤ N ≤ 2·10⁵). The only information about b you are given is a binary string r₁r₂…r_{N−K+1} (1 ≤ K ≤ N), where rᵢ is the remainder when the number of ones in the length-K window of b with leftmost index i is divided by two.</p>
       <p>Output the minimum and maximum possible numbers of ones in Bessie's hidden binary string.</p>
-      <p><b>INPUT</b>: T (1 ≤ T ≤ 10³) tests. For each test: N and K, then the binary string r₁…r_{N−K+1}, where rᵢ = Σ_{j=i}^{i+K−1} b_j (mod 2). The sum of N over all tests does not exceed 10⁶.</p>
-      <p><b>OUTPUT</b>: For each test, the minimum and maximum possible numbers of ones, separated by a single space.</p>
     </div>
-    <div class="callout info"><b>📖 中文翻译</b>Bessie 有一个隐藏的 01 串 b₁b₂…b_N。你唯一知道的信息是一个 01 串 r₁r₂…r_{N−K+1}：其中 rᵢ 是"以 i 为左端点、长度为 K 的窗口内 1 的个数"对 2 取余的结果（即这个窗口内 1 的个数的奇偶性）。请输出隐藏串 b 里 1 的个数的最小值和最大值。</div>
+    <div class="callout info"><b>📖 中文翻译</b>Bessie 有一个隐藏的 01 串 b₁b₂…b_N（1 ≤ N ≤ 2·10⁵）。你唯一知道的信息是一个 01 串 r₁r₂…r_{N−K+1}（1 ≤ K ≤ N）：其中 rᵢ 是“以 i 为左端点、长度为 K 的窗口内 1 的个数”对 2 取余的结果（即这个窗口内 1 的个数的奇偶性）。请输出隐藏串 b 里 1 的个数的最小值和最大值。</div>
     <div class="card">
-      <h3>样例</h3>
-<pre>7
+      <h3>输入 / 输出格式</h3>
+      <ul>
+        <li>第一行 T（1 ≤ T ≤ 10³）组测试。每组：第一行 N 和 K；第二行是 01 串 r₁…r_{N−K+1}（长度 N−K+1）。</li>
+        <li>所有组的 N 之和不超过 10⁶。</li>
+        <li>每组输出两个整数，用空格隔开：隐藏串 b 里 1 的个数的最小值和最大值。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="sec-head"><h2>二、输入输出样例详解</h2><span class="en">Sample Walkthrough</span></div>
+    <div class="card">
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输入</span></div><pre><code>7
 5 1
 10011
 5 2
@@ -116,35 +131,62 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
 4 4
 1
 5 2
-0000</pre>
-      <p>输出：</p>
-<pre>3 3
+0000</code></pre></div>
+      <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>输出</span></div><pre><code>3 3
 2 3
 1 4
 0 4
 1 5
 1 3
-0 5</pre>
-      <p><b>样例解释</b>：第一个测试 K=1，窗口长度就是 1，所以 r 直接等于 b，1 的个数就是 3（min=max=3）。第二个测试 K=2，r=1001，b 有两种可能：<code class="inline">10001</code>（2 个 1）和 <code class="inline">01110</code>（3 个 1），所以输出 2 3。</p>
+0 5</code></pre></div>
+
+      <h3>测试 1：N=5, K=1, r=10011 → 3 3</h3>
+      <ol>
+        <li>K=1 时窗口长度就是 1，rᵢ = bᵢ（单格窗口的 1 的个数奇偶 = 这一格本身）。</li>
+        <li>所以 b 完全确定，就是 r 本身。1 的个数 = 3（三个 1），最小 = 最大 = 3。</li>
+      </ol>
+
+      <h3>测试 2：N=5, K=2, r=1001 → 2 3</h3>
+      <ol>
+        <li>相邻窗口相减：bᵢ ⊕ bᵢ₊₂ = rᵢ ⊕ rᵢ₊₁。代入 r=1001：<br>b₀⊕b₂ = 1⊕0 = 1，b₁⊕b₃ = 0⊕0 = 0，b₂⊕b₄ = 0⊕1 = 1。</li>
+        <li>拆成 2 条链（K=2）：链 0 = (b₀, b₂, b₄)，链 1 = (b₁, b₃)。</li>
+        <li>链 0：若 b₀=0 → b₂=1、b₄=0（1 个 1）；若 b₀=1 → b₂=0、b₄=1（2 个 1）。</li>
+        <li>链 1：b₁⊕b₃=0，若 b₁=0 → b₃=0（0 个 1）；若 b₁=1 → b₃=1（2 个 1）。</li>
+        <li>唯一把两条链绑在一起的是 r₁ = b₀ ⊕ b₁ = 1（第一个窗口的奇偶）。</li>
+        <li><b>最少</b>：链 0 选 0 形态（1 个 1，首元素 b₀=0）、链 1 选 0 形态（0 个 1，首元素 b₁=0），此时 b₀⊕b₁ = 0 ≠ r₁。需要翻转一条链：链 0 翻代价 1，链 1 翻代价 2，选代价最小的链 0。最少 = (1+0) + 1 = <b>2</b>。</li>
+        <li><b>最多</b>：链 0 选 1 形态（2 个 1）、链 1 选 1 形态（2 个 1），b₀⊕b₁ = 1⊕1 = 0 ≠ r₁，翻转代价 1 的链 0。最多 = (2+2) − 1 = <b>3</b>。</li>
+      </ol>
+
+      <h3>测试 4 / 5：K = N（只有一个窗口）</h3>
+      <ol>
+        <li>K=N 时 r 只有一个字符 r₁，它约束的是“整个串 1 的个数的奇偶”。</li>
+        <li>N=5, r=0：1 的个数必须是偶数，最少 0、最多 4 → 输出 <code class="inline">0 4</code>。</li>
+        <li>N=5, r=1：1 的个数必须是奇数，最少 1、最多 5 → 输出 <code class="inline">1 5</code>。</li>
+      </ol>
+
+      <h3>测试 7：N=5, K=2, r=0000 → 0 5</h3>
+      <ol>
+        <li>所有相邻窗口差都是 0，说明每条链内部元素全部相等（bᵢ = bᵢ₊₂）。</li>
+        <li>最少：两条链都取全 0，且满足 r₁=0，得 0 个 1。</li>
+        <li>最多：两条链都取全 1（b₀=b₂=b₄=1、b₁=b₃=1），共 5 个 1，且奇偶仍满足 r₁=0，得 5 个 1。</li>
+      </ol>
     </div>
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>二、思路：相邻窗口"相减"</h2><span class="en">Subtract Adjacent Windows</span></div>
+    <div class="sec-head"><h2>三、思路：相邻窗口“相减”</h2><span class="en">Subtract Adjacent Windows</span></div>
     <div class="card">
-      <p>把"1 的个数的奇偶性"看成<b>模 2 求和</b>，也就是<b>异或</b>：<span class="formula">rᵢ = bᵢ ⊕ bᵢ₊₁ ⊕ … ⊕ bᵢ₊ₖ₋₁</span>。</p>
-      <p>相邻两个窗口 rᵢ 和 rᵢ₊₁ 只差"一头一尾"：rᵢ 里有 bᵢ、没有 bᵢ₊ₖ；rᵢ₊₁ 里有 bᵢ₊ₖ、没有 bᵢ。把两者异或，中间重叠的 K−1 项两两抵消，只剩：</p>
+      <p>把“1 的个数的奇偶性”看成<b>模 2 求和</b>，也就是<b>异或</b>：<span class="formula">rᵢ = bᵢ ⊕ bᵢ₊₁ ⊕ … ⊕ bᵢ₊ₖ₋₁</span>。</p>
+      <p>相邻两个窗口 rᵢ 和 rᵢ₊₁ 只差“一头一尾”：rᵢ 里有 bᵢ、没有 bᵢ₊ₖ；rᵢ₊₁ 里有 bᵢ₊ₖ、没有 bᵢ。把两者异或，中间重叠的 K−1 项两两抵消，只剩：</p>
       <p style="text-align:center;"><span class="formula">rᵢ ⊕ rᵢ₊₁ = bᵢ ⊕ bᵢ₊ₖ</span></p>
       <p>也就是 <span class="formula">bᵢ₊ₖ = bᵢ ⊕ rᵢ ⊕ rᵢ₊₁</span>。这告诉我们：<b>位置 i 和位置 i+K 的值之间的异或关系是确定的</b>——只要定下 bᵢ，bᵢ₊ₖ 就跟着定了。</p>
     </div>
     <div class="diagram">
       <svg viewBox="0 0 620 190" width="100%" role="img" aria-label="相邻窗口相减示意">
         <text x="310" y="24" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">rᵢ 与 rᵢ₊₁ 只差一头一尾，异或后中间全部抵消</text>
-        <g font-size="13.5">
-          <rect x="60" y="55" width="200" height="34" rx="8" fill="#ede9fe" stroke="#a78bfa"/><text x="160" y="77" text-anchor="middle">rᵢ = bᵢ ⊕ … ⊕ bᵢ₊ₖ₋₁</text>
-          <rect x="360" y="55" width="200" height="34" rx="8" fill="#fef9c3" stroke="#fde047"/><text x="460" y="77" text-anchor="middle">rᵢ₊₁ = bᵢ₊₁ ⊕ … ⊕ bᵢ₊ₖ</text>
-        </g>
-        <rect x="210" y="120" width="200" height="40" rx="8" fill="#dcfce7" stroke="#86efac"/><text x="310" y="145" text-anchor="middle">rᵢ ⊕ rᵢ₊₁ = bᵢ ⊕ bᵢ₊ₖ</text>
+        <rect x="60" y="55" width="200" height="34" rx="8" fill="#ede9fe" stroke="#a78bfa"/><text x="160" y="77" text-anchor="middle" font-size="13.5">rᵢ = bᵢ ⊕ … ⊕ bᵢ₊ₖ₋₁</text>
+        <rect x="360" y="55" width="200" height="34" rx="8" fill="#fef9c3" stroke="#fde047"/><text x="460" y="77" text-anchor="middle" font-size="13.5">rᵢ₊₁ = bᵢ₊₁ ⊕ … ⊕ bᵢ₊ₖ</text>
+        <rect x="210" y="120" width="200" height="40" rx="8" fill="#dcfce7" stroke="#86efac"/><text x="310" y="145" text-anchor="middle" font-size="13.5">rᵢ ⊕ rᵢ₊₁ = bᵢ ⊕ bᵢ₊ₖ</text>
         <path d="M260 89 L300 120" stroke="#705cf6" stroke-width="2" marker-end="url(#m1)"/>
         <path d="M360 89 L330 120" stroke="#705cf6" stroke-width="2" marker-end="url(#m1)"/>
         <defs><marker id="m1" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#705cf6"/></marker></defs>
@@ -155,23 +197,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>三、K 条链，首元素定全局</h2><span class="en">Split into K Chains</span></div>
+    <div class="sec-head"><h2>四、K 条链，首元素定全局</h2><span class="en">Split into K Chains</span></div>
     <div class="card">
-      <p>由 bᵢ₊ₖ = bᵢ ⊕ (rᵢ ⊕ rᵢ₊₁)，位置 i 决定 i+K，再决定 i+2K、i+3K…… 于是整个数组 b 被拆成 <b>K 条互相独立的"链"</b>：</p>
+      <p>由 bᵢ₊ₖ = bᵢ ⊕ (rᵢ ⊕ rᵢ₊₁)，位置 i 决定 i+K，再决定 i+2K、i+3K…… 于是整个数组 b 被拆成 <b>K 条互相独立的“链”</b>：</p>
       <p style="text-align:center;"><span class="formula">链 j：b_j → b_{j+K} → b_{j+2K} → …（j = 0…K−1）</span></p>
-      <p>每条链只要定下<b>首元素</b> b_j，整条链就确定了。首元素有 0、1 两种选择，所以每条链有两种"形态"，两种形态下的 1 的个数互为补（加起来等于链长）。</p>
-      <p><b>打个比方</b>：链像一串"骨牌"，第一张牌朝上还是朝下，决定了后面每张牌必须跟着翻转还是保持——但第一张牌到底怎么摆，你可以自由选。</p>
+      <p>每条链只要定下<b>首元素</b> b_j，整条链就确定了。首元素有 0、1 两种选择，所以每条链有两种“形态”，两种形态下的 1 的个数互为补（加起来等于链长）。</p>
+      <p><b>打个比方</b>：链像一串“骨牌”，第一张牌朝上还是朝下，决定了后面每张牌必须跟着翻转还是保持——但第一张牌到底怎么摆，你可以自由选。</p>
     </div>
     <div class="diagram">
       <svg viewBox="0 0 620 190" width="100%" role="img" aria-label="K 条链示意">
         <text x="310" y="24" text-anchor="middle" font-size="15" fill="#334155" font-weight="700">N=5, K=2：拆成 2 条链，每条链首元素自由选择</text>
-        <g font-size="13.5">
-          <circle cx="150" cy="80" r="20" fill="#ede9fe" stroke="#a78bfa"/><text x="150" y="85" text-anchor="middle">b₀</text>
-          <circle cx="310" cy="80" r="20" fill="#ede9fe" stroke="#a78bfa"/><text x="310" y="85" text-anchor="middle">b₂</text>
-          <circle cx="470" cy="80" r="20" fill="#ede9fe" stroke="#a78bfa"/><text x="470" y="85" text-anchor="middle">b₄</text>
-          <circle cx="150" cy="155" r="20" fill="#fef9c3" stroke="#fde047"/><text x="150" y="160" text-anchor="middle">b₁</text>
-          <circle cx="310" cy="155" r="20" fill="#fef9c3" stroke="#fde047"/><text x="310" y="160" text-anchor="middle">b₃</text>
-        </g>
+        <circle cx="150" cy="80" r="20" fill="#ede9fe" stroke="#a78bfa"/><text x="150" y="85" text-anchor="middle" font-size="13.5">b₀</text>
+        <circle cx="310" cy="80" r="20" fill="#ede9fe" stroke="#a78bfa"/><text x="310" y="85" text-anchor="middle" font-size="13.5">b₂</text>
+        <circle cx="470" cy="80" r="20" fill="#ede9fe" stroke="#a78bfa"/><text x="470" y="85" text-anchor="middle" font-size="13.5">b₄</text>
+        <circle cx="150" cy="155" r="20" fill="#fef9c3" stroke="#fde047"/><text x="150" y="160" text-anchor="middle" font-size="13.5">b₁</text>
+        <circle cx="310" cy="155" r="20" fill="#fef9c3" stroke="#fde047"/><text x="310" y="160" text-anchor="middle" font-size="13.5">b₃</text>
         <line x1="170" y1="80" x2="290" y2="80" stroke="#705cf6" stroke-width="2" marker-end="url(#m2)"/>
         <line x1="330" y1="80" x2="450" y2="80" stroke="#705cf6" stroke-width="2" marker-end="url(#m2)"/>
         <line x1="170" y1="155" x2="290" y2="155" stroke="#705cf6" stroke-width="2" marker-end="url(#m2)"/>
@@ -183,12 +223,12 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>四、约束 r₁ 与"翻转一条链"</h2><span class="en">The Only Coupling: r₁</span></div>
+    <div class="sec-head"><h2>五、约束 r₁ 与“翻转一条链”</h2><span class="en">The Only Coupling: r₁</span></div>
     <div class="card">
       <p>K 条链之间唯一的联系是第一个窗口：<span class="formula">r₁ = b₁ ⊕ b₂ ⊕ … ⊕ b_K</span>——它把 K 个<b>首元素</b>捆在一起。</p>
       <ul>
-        <li><b>求最少</b>：每条链先独立选 1 更少的那一形态，得到一组首元素，算出它们的异或 x。若 x 恰好等于 r₁，完成；若不等，就必须<b>翻转一条链</b>（改变一个首元素），选"翻转代价最小"的那条链翻转。翻转代价 = 两种形态 1 的个数之差 = <span class="formula">|链长 − 2·(形态0的1个数)|</span>。</li>
-        <li><b>求最多</b>：对称地，每条链先选 1 更多的那一形态，异或不等时同样翻转一条代价最小的链（这次是"减"掉代价）。</li>
+        <li><b>求最少</b>：每条链先独立选“1 更少”的那一形态，得到一组首元素，算出它们的异或 x。若 x 恰好等于 r₁，完成；若不等，就必须<b>翻转一条链</b>（改变一个首元素），选“翻转代价最小”的那条链翻转。翻转代价 = 两种形态 1 的个数之差 = <span class="formula">|链长 − 2·(形态0的1个数)|</span>。</li>
+        <li><b>求最多</b>：对称地，每条链先选“1 更多”的那一形态，异或不等时同样翻转一条代价最小的链（这次是“减”掉代价）。</li>
       </ul>
       <p>复杂度 O(N)：每条链扫一遍，每条链只记录长度、形态 0 的 1 个数、翻转代价，最后再扫一遍 K 条链即可。</p>
     </div>
@@ -201,9 +241,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;
   </section>
 
   <section class="section">
-    <div class="sec-head"><h2>五、满分参考程序</h2><span class="en">Full Score Solution</span></div>
+    <div class="sec-head"><h2>六、满分参考程序</h2><span class="en">Full Score Solution · Python / C++ / Java</span></div>
+
     <p><span class="lang">Python</span></p>
-<pre>import sys
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Python</span></div><pre><code class="lang-py">import sys
 
 def solve():
     input = sys.stdin.readline
@@ -214,14 +255,14 @@ def solve():
         r = input().strip()
         rv = [1 if ch == '1' else 0 for ch in r]   # r 转成 0/1 数组
 
-        b = [0] * n          # 链在"首元素为 0"形态下的值
+        b = [0] * n          # 链在“首元素为 0”形态下的值
         ones = [0] * k       # 每条链形态 0 的 1 的个数
         length = [0] * k     # 每条链的长度
         for j in range(k):
             b[j] = 0
             length[j] = 1
             pos = j
-            while pos + k &lt; n:                      # b[pos+k] = b[pos] ^ r[pos] ^ r[pos+1]
+            while pos + k &lt; n:                     # b[pos+k] = b[pos] ^ r[pos] ^ r[pos+1]
                 c = rv[pos] ^ rv[pos + 1]
                 b[pos + k] = b[pos] ^ c
                 pos += k
@@ -255,14 +296,25 @@ def solve():
         out.append(f"{total_min} {total_max}")
     print('\n'.join(out))
 
-solve()</pre>
+solve()</code></pre></div>
+
+    <div class="card">
+      <h3>Python 逐段解释</h3>
+      <ul>
+        <li><b>rv 数组</b>：把输入字符串 r 的每个字符转成 0/1，方便异或运算。</li>
+        <li><b>链递推</b>：<code class="inline">c = rv[pos] ^ rv[pos+1]</code> 就是相邻窗口相减得到的 bᵢ⊕bᵢ₊ₖ；<code class="inline">b[pos+k] = b[pos] ^ c</code> 推出下一个位置。循环条件 <code class="inline">pos + k &lt; n</code> 保证不越界（rv 只有 n−k+1 个元素，pos 最多到 n−k−1）。</li>
+        <li><b>ones[j]、length[j]</b>：统计每条链“首元素为 0”形态下的 1 的个数与链长。首元素为 1 时，1 的个数是 <code class="inline">length[j] − ones[j]</code>（整链取反）。</li>
+        <li><b>最少的分支</b>：每链取 <code class="inline">min(ones, len−ones)</code>，同时记录“选了哪一形态”对应的首元素异或 x。若 x 不等于 rv[0]，就翻转一条代价最小的链，把 min_cost 加进来。</li>
+        <li><b>翻转代价</b>：<code class="inline">abs(length[j] − 2*ones[j])</code> 是两种形态 1 的个数之差，也是“翻转一条链要付出的代价”。求最少时它是“增加”，求最多时它是“减少”。</li>
+      </ul>
+    </div>
+
     <p><span class="lang">C++</span></p>
-<pre>#include &lt;bits/stdc++.h&gt;
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>C++</span></div><pre><code class="lang-cpp">#include &lt;bits/stdc++.h&gt;
 using namespace std;
 
 int main() {
-    ios::sync_with_stdio(false);
-    cin.tie(nullptr);
+    ios::sync_with_stdio(false); cin.tie(nullptr);
     int T; cin &gt;&gt; T;
     while (T--) {
         int n, k; cin &gt;&gt; n &gt;&gt; k;
@@ -299,24 +351,84 @@ int main() {
         cout &lt;&lt; total_min &lt;&lt; ' ' &lt;&lt; total_max &lt;&lt; '\n';
     }
     return 0;
-}</pre>
-  </section>
+}</code></pre></div>
 
-  <section class="section">
-    <div class="sec-head"><h2>六、程序逐段解释</h2><span class="en">Line by Line</span></div>
     <div class="card">
+      <h3>C++ 逐段解释</h3>
       <ul>
-        <li><b>rv 数组</b>：把输入字符串 r 的每个字符转成 0/1，方便异或运算。</li>
-        <li><b>链递推</b>：<code class="inline">c = rv[pos] ^ rv[pos+1]</code> 就是相邻窗口相减得到的 bᵢ⊕bᵢ₊ₖ；<code class="inline">b[pos+k] = b[pos] ^ c</code> 推出下一个位置。循环条件 <code class="inline">pos + k &lt; n</code> 保证不越界（因为 rv 只有 n−k+1 个元素，pos 最多到 n−k−1）。</li>
-        <li><b>ones[j]、length[j]</b>：统计每条链"首元素为 0"形态下的 1 的个数与链长。首元素为 1 时，1 的个数是 <code class="inline">length[j] − ones[j]</code>（整链取反）。</li>
-        <li><b>最少的分支</b>：每链取 <code class="inline">min(ones, len−ones)</code>，同时记录"选了哪一形态"对应的首元素异或 x。若 x 不等于 rv[0]，就翻转一条代价最小的链，把 min_cost 加进来。</li>
-        <li><b>翻转代价</b>：<code class="inline">abs(length[j] − 2*ones[j])</code> 是两种形态 1 的个数之差，也是"翻转一条链要付出的代价"。求最少时它是"增加"，求最多时它是"减少"。</li>
+        <li><b>r[i] - '0'</b>：把字符 '0'/'1' 转成整数 0/1（ASCII 相减）。</li>
+        <li><b>x ^= (cond) ? 0 : 1</b>：异或 0 不变、异或 1 翻转，等价于“如果这一链选了形态 1，就把首元素的奇偶记进 x”。</li>
+        <li><b>LLONG_MAX</b>：<code class="inline">&lt;climits&gt;</code> 里的 long long 最大值，用作 min_cost 的初始值。</li>
+        <li><b>(long long)abs(...)</b>：<code class="inline">abs</code> 对 int 返回 int，先转 long long 再存，避免溢出语义。</li>
       </ul>
     </div>
-    <div class="callout warn"><b>⚠️ 易错点</b>
+
+    <p><span class="lang">Java</span></p>
+    <div class="code"><div class="bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span>Java</span></div><pre><code class="lang-java">import java.io.*;
+import java.util.*;
+
+public class Main {
+    public static void main(String[] args) throws Exception {
+        BufferedReader br = new BufferedReader(new InputStreamReader(System.in));
+        PrintWriter pw = new PrintWriter(System.out);
+        StringTokenizer st;
+        int T = Integer.parseInt(br.readLine());
+        while (T-- &gt; 0) {
+            st = new StringTokenizer(br.readLine());
+            int n = Integer.parseInt(st.nextToken());
+            int k = Integer.parseInt(st.nextToken());
+            String r = br.readLine();
+            int[] rv = new int[r.length()];
+            for (int i = 0; i &lt; r.length(); i++) rv[i] = r.charAt(i) - '0';
+
+            int[] b = new int[n];
+            int[] ones = new int[k];
+            int[] length = new int[k];
+            for (int j = 0; j &lt; k; j++) {
+                b[j] = 0;
+                length[j] = 1;
+                int pos = j;
+                while (pos + k &lt; n) {
+                    int c = rv[pos] ^ rv[pos + 1];
+                    b[pos + k] = b[pos] ^ c;
+                    pos += k;
+                    length[j]++;
+                    if (b[pos] == 1) ones[j]++;
+                }
+            }
+
+            long totalMin = 0, totalMax = 0;
+            int x = 0, x2 = 0;
+            long minCost = Long.MAX_VALUE;
+            for (int j = 0; j &lt; k; j++) {
+                totalMin += Math.min(ones[j], length[j] - ones[j]);
+                totalMax += Math.max(ones[j], length[j] - ones[j]);
+                x ^= (ones[j] &lt;= length[j] - ones[j]) ? 0 : 1;
+                x2 ^= (ones[j] &gt;= length[j] - ones[j]) ? 0 : 1;
+                minCost = Math.min(minCost, (long) Math.abs(length[j] - 2 * ones[j]));
+            }
+            if (x != rv[0]) totalMin += minCost;
+            if (x2 != rv[0]) totalMax -= minCost;
+            pw.println(totalMin + " " + totalMax);
+        }
+        pw.close();
+    }
+}</code></pre></div>
+    <div class="card">
+      <h3>Java 逐段解释</h3>
+      <ul>
+        <li><b>r.charAt(i) - '0'</b>：和 C++ 一样，字符转整数。</li>
+        <li><b>Math.min / Math.max</b>：对应 C++ 的 min/max。</li>
+        <li><b>Math.abs</b>：求翻转代价的绝对值。</li>
+        <li><b>Long.MAX_VALUE</b>：minCost 的初始值，Java 里 long 的最大值常量。</li>
+        <li><b>totalMin / totalMax 用 long</b>：N 可达 2·10⁵，虽然单组答案不超 int，但用 long 更保险。</li>
+      </ul>
+    </div>
+
+    <div class="callout warn"><b>⚠️ 易错点（三种语言通用）</b>
       <ul style="margin:6px 0 0 18px;">
         <li>K=1 时 r 就是 b 本身，要能正确处理（此时每条链长度都是 1，答案直接是 r 里 1 的个数）。</li>
-        <li>K=N 时 r 只有一个字符 r₁，它约束的是"整个串 1 的个数的奇偶性"，别漏掉这条约束。</li>
+        <li>K=N 时 r 只有一个字符 r₁，它约束的是“整个串 1 的个数的奇偶性”，别漏掉这条约束。</li>
         <li>求最多时若异或不等，是<b>减去</b>翻转代价，不是加。</li>
         <li>翻转代价一定取全局最小（所有链里代价最小的那条），而不是随便选一条。</li>
       </ul>
@@ -335,9 +447,9 @@ int main() {
     <div class="sec-head"><h2>八、AI 辅助要点</h2><span class="en">AI-Assisted</span></div>
     <div class="card">
       <ul>
-        <li><b>读题（提示词 8）</b>：抓住 "remainder when the number of ones … divided by two"——这是"模 2、奇偶性"的委婉说法，要翻译成"异或"来理解。</li>
-        <li><b>引导（提示词 1）</b>："相邻两个 r 相减能得到什么？定下一个位置能不能推出一整串？剩下的自由度在哪？"</li>
-        <li><b>动画（提示词 4）</b>：让 AI 生成"K 条骨牌链逐张翻牌 + 首元素决定全局"的动画，直观理解链条结构。</li>
+        <li><b>读题（提示词 8）</b>：抓住 "remainder when the number of ones … divided by two"——这是“模 2、奇偶性”的委婉说法，要翻译成“异或”来理解。</li>
+        <li><b>引导（提示词 1）</b>：“相邻两个 r 相减能得到什么？定下一个位置能不能推出一整串？剩下的自由度在哪？”</li>
+        <li><b>动画（提示词 4）</b>：让 AI 生成“K 条骨牌链逐张翻牌 + 首元素决定全局”的动画，直观理解链条结构。</li>
         <li><b>边界对拍（提示词 6）</b>：测 K=1、K=N、全 0、全 1、N=1，并用暴力枚举小 N 的 b 来对拍 min/max。</li>
       </ul>
     </div>
@@ -352,9 +464,54 @@ int main() {
 <footer>
   <div class="wrap">
     <span>USACO 备考营 · 2026–2027 赛季</span>
-    <span>题目出自 USACO 2026 First Contest（season26contest1）</span>
+    <span>题目出自 USACO 2026 First Contest（season26contest1）· Silver Problem 3</span>
   </div>
 </footer>
+
+<script>
+function escapeHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+var PY_KWS = ['def','return','if','elif','else','for','while','in','import','from','as','class','print','range','and','or','not','True','False','None','with','break','continue','lambda','try','except','finally','pass','global','yield','len','int','str','list','dict','set','input','sorted','map','min','max','sum','abs'];
+var C_KWS = ['public','class','static','void','main','int','long','double','float','boolean','char','byte','short','String','if','else','for','while','return','new','this','true','false','null','switch','case','break','continue','do','import','package','try','catch','finally','throw','throws','const','auto','using','namespace','struct','typedef','unsigned','signed','template','typename','virtual','private','protected','inline','constexpr','vector','map','set','queue','deque','stack','string','cout','cin','endl','sort','max','min','ll','ArrayList','HashMap','HashSet','ArrayDeque','Integer','Long','Arrays','Math','System','Scanner','BufferedReader','PrintWriter','include'];
+function highlight(codeEl){
+  var m = codeEl.className.match(/lang-(\w+)/);
+  if(!m) return;
+  var lang = m[1];
+  var text = codeEl.textContent;
+  var esc = escapeHtml(text);
+  var holders = [];
+  function protect(re, cls){
+    esc = esc.replace(re, function(x){ holders.push('<span class="'+cls+'">'+x+'</span>'); return '\u0000'+(holders.length-1)+'\u0000'; });
+  }
+  if(lang === 'py'){
+    protect(/('''[\s\S]*?'''|"""[\s\S]*?""")/g, 's');
+    protect(/("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')/g, 's');
+    protect(/(#[^\n]*)/g, 'cm');
+  } else {
+    protect(/(\/\*[\s\S]*?\*\/)/g, 'cm');
+    protect(/("(?:\\.|[^"\\])*")/g, 's');
+    protect(/('(?:\\.|[^'\\])*')/g, 's');
+    protect(/(\/\/[^\n]*)/g, 'cm');
+  }
+  var kws = (lang === 'py') ? PY_KWS : C_KWS;
+  esc = esc.replace(new RegExp('\\b('+kws.join('|')+')\\b','g'), '<span class="k">$1</span>');
+  esc = esc.replace(/\b(\d+(?:\.\d+)?[lLfFuU]*)\b/g, '<span class="n">$1</span>');
+  esc = esc.replace(/\u0000(\d+)\u0000/g, function(_, i){ return holders[+i]; });
+  codeEl.innerHTML = esc;
+}
+document.querySelectorAll('code[class*="lang-"]').forEach(highlight);
+document.querySelectorAll('.code').forEach(function(block){
+  var btn = document.createElement('button');
+  btn.className = 'copy'; btn.textContent = '复制';
+  btn.addEventListener('click', function(){
+    var code = block.querySelector('pre code');
+    navigator.clipboard.writeText(code.textContent).then(function(){
+      btn.textContent = '已复制 ✓';
+      setTimeout(function(){ btn.textContent = '复制'; }, 1500);
+    });
+  });
+  block.appendChild(btn);
+});
+</script>
 
 </body>
 </html>
