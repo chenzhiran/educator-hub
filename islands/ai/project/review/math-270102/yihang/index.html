@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>数学刷题系统</title>
+<style>
+:root{
+  --accent:#0f9d76; --accent-dark:#0b7d5e; --accent-soft:#e7f7f1;
+  --ink:#1f2733; --muted:#6b7480; --line:#e7ebf1; --bg:#f6f8fb; --card:#ffffff;
+  --ok:#16a34a; --bad:#e11d48; --warn:#d97706;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{margin:0;color:var(--ink);font:16px/1.7 "Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased;}
+button,input,select{font:inherit;color:inherit;}
+button{cursor:pointer;}
+.wrap{width:min(1000px,calc(100% - 28px));margin:0 auto;}
+a{color:inherit;text-decoration:none;}
+
+/* 顶栏 */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);}
+.topbar .wrap{display:flex;align-items:center;gap:14px;padding:12px 0;}
+.logo{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-dark));color:#fff;display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 6px 16px var(--accent-soft);}
+.brand-name{font-weight:900;font-size:17px;line-height:1.1;}
+.brand-name small{display:block;font-weight:600;font-size:12px;color:var(--muted);}
+.topnav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;}
+.topnav button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 13px;font-weight:700;font-size:14px;}
+.topnav button.on{background:var(--accent);color:#fff;border-color:var(--accent);}
+.topnav button:hover{border-color:var(--accent);color:var(--accent-dark);}
+
+/* hero */
+.hero{margin:20px 0 6px;padding:26px 28px;border-radius:20px;color:#fff;background:linear-gradient(120deg,var(--accent-dark),var(--accent));box-shadow:0 14px 34px var(--accent-soft);position:relative;overflow:hidden;}
+.hero::after{content:"";position:absolute;right:-40px;top:-60px;width:240px;height:240px;border-radius:50%;background:rgba(255,255,255,.14);}
+.hero h1{margin:0 0 6px;font-size:clamp(22px,3vw,28px);letter-spacing:1px;}
+.hero p{margin:0;opacity:.92;font-size:14px;}
+.hero .stats{display:flex;gap:26px;margin-top:16px;flex-wrap:wrap;}
+.hero .stats div{line-height:1.25;}
+.hero .stats b{font-size:22px;display:block;}
+.hero .stats span{font-size:12px;opacity:.85;}
+
+/* 通用块 */
+.sec{margin:22px 0;}
+.sec-head{display:flex;align-items:baseline;gap:12px;margin:10px 2px 14px;}
+.sec-head h2{font-size:20px;margin:0;font-weight:900;}
+.sec-head .sub{color:var(--muted);font-size:13px;}
+.sec-head .right{margin-left:auto;}
+.btn{border:none;border-radius:12px;padding:10px 18px;font-weight:800;font-size:15px;display:inline-flex;align-items:center;gap:8px;transition:.15s;}
+.btn.primary{background:var(--accent);color:#fff;box-shadow:0 8px 20px var(--accent-soft);}
+.btn.primary:hover{background:var(--accent-dark);transform:translateY(-1px);}
+.btn.ghost{border:1px solid var(--line);background:#fff;}
+.btn.ghost:hover{border-color:var(--accent);color:var(--accent-dark);}
+.btn.sm{padding:7px 13px;font-size:13.5px;border-radius:10px;}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+
+/* 试卷卡片 */
+.grid{display:grid;gap:14px;}
+.cols-3{grid-template-columns:repeat(3,1fr);}
+.cols-2{grid-template-columns:repeat(2,1fr);}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 8px 22px rgba(31,39,51,.05);}
+.card h3{margin:0 0 4px;font-size:16px;font-weight:900;}
+.card .intro{color:var(--muted);font-size:13px;margin:0;}
+/* 重点难点题型讲解 */
+.points-sec{margin:18px 0 8px;}
+.points-head{display:flex;align-items:baseline;gap:10px;margin:0 2px 12px;}
+.points-head h3{margin:0;font-size:16px;color:var(--accent-dark);font-weight:900;}
+.points-head span{font-size:12.5px;color:var(--muted);}
+.point-card{border-left:4px solid var(--accent);background:linear-gradient(135deg,#fff,var(--accent-soft));}
+.point-card h3{font-size:15px;margin:0 0 6px;}
+.paper-card{border-left:4px solid var(--accent);cursor:pointer;}
+.paper-card:hover{transform:translateY(-2px);box-shadow:0 12px 28px var(--accent-soft);}
+.paper-card.mock{border-left-color:var(--warn);}
+.tagc{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;margin-right:6px;}
+.tagc.real{background:var(--accent-soft);color:var(--accent-dark);}
+.tagc.mock{background:#fef3e2;color:#b45309;}
+
+/* 题目卡片 */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 10px 26px rgba(31,39,51,.06);margin-top:14px;}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;}
+.badge{font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark);}
+.badge.type{background:#eef4ff;color:#3352c9;}
+.badge.diff-mid{background:#fef3e2;color:#b45309;}
+.badge.diff-hard{background:#fdeaea;color:#b91c1c;}
+.stem{font-size:17.5px;line-height:1.9;margin:4px 0 14px;}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 3px;font-size:.8em;line-height:1.12;text-align:center;}
+.fr .n{display:block;padding:0 3px;border-bottom:1px solid currentColor;}
+.fr .d{display:block;padding:0 3px;}
+.fig{margin:12px 0;text-align:center;background:#fbfcfe;border:1px dashed var(--line);border-radius:12px;padding:10px;}
+.fig svg{max-width:100%;height:auto;}
+.opts{display:grid;gap:10px;margin:6px 0 16px;}
+.opt{text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:12px 16px;font-size:16px;font-weight:600;transition:.12s;}
+.opt:hover{border-color:var(--accent);}
+.opt.right{border-color:var(--ok);background:#f0fdf4;color:#14532d;}
+.opt.wrong{border-color:var(--bad);background:#fef2f2;color:#991b1b;}
+.opt.correct{box-shadow:0 0 0 2px var(--ok);}
+.judge{margin:10px 0;font-weight:900;font-size:16px;}
+.judge.ok{color:var(--ok);} .judge.no{color:var(--bad);}
+
+/* 填空输入 */
+.fillrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0;}
+.fillrow input{flex:1 1 260px;min-width:200px;border:1.5px solid var(--line);border-radius:11px;padding:11px 14px;font-size:16px;background:#fff;}
+.fillrow input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+.fillrow input.ok{border-color:var(--ok);background:#f0fdf4;}
+.fillrow input.no{border-color:var(--bad);background:#fef2f2;}
+.hint{font-size:12.5px;color:var(--muted);}
+
+.answerbox{margin:12px 0;padding:14px 16px;border-radius:12px;background:#f6f8fb;border:1px dashed var(--line);}
+.answerbox b{color:var(--accent-dark);}
+.analysis{margin:12px 0 0;border-top:1px solid var(--line);padding-top:12px;}
+.analysis h4{margin:0 0 10px;font-size:15px;color:var(--accent-dark);}
+.step{display:flex;gap:10px;padding:8px 12px;border-radius:10px;margin-bottom:6px;background:#fafbfd;font-size:15px;line-height:1.75;}
+.step .no{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent-soft);color:var(--accent-dark);display:grid;place-items:center;font-size:13px;font-weight:900;}
+.actionrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;}
+
+/* 试卷分区 */
+.paper-sec{margin:18px 0;}
+.paper-sec-title{display:flex;align-items:center;gap:10px;margin:0 0 8px;}
+.paper-sec-title b{font-size:17px;}
+.paper-sec-title span{font-size:13px;color:var(--muted);}
+.ptag{font-size:12px;font-weight:800;color:#fff;background:var(--accent);border-radius:8px;padding:2px 9px;}
+.paper-meta{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px;}
+.paper-meta span{font-size:12.5px;font-weight:700;color:var(--muted);background:#fff;border:1px solid var(--line);padding:4px 11px;border-radius:999px;}
+
+/* 错题本 / 统计 */
+.item{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;}
+.item .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px;}
+.item .q{font-size:16px;line-height:1.8;}
+.item .ans{color:var(--accent-dark);font-size:14.5px;margin-top:6px;}
+.empty{color:var(--muted);text-align:center;padding:50px 20px;}
+.stat-table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;}
+.stat-table th,.stat-table td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:14.5px;}
+.stat-table th{background:var(--accent-soft);color:var(--accent-dark);font-weight:800;}
+.bar{height:8px;border-radius:99px;background:#eef1f5;overflow:hidden;min-width:120px;}
+.bar i{display:block;height:100%;background:var(--accent);}
+
+.scorebar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:14px;padding:12px 16px;border-radius:12px;background:var(--card);border:1px solid var(--line);}
+.scorebar .stat{font-size:14px;}
+.scorebar .stat b{font-size:18px;margin-right:3px;}
+.scorebar .pct{color:var(--accent-dark);font-weight:900;}
+
+footer{margin:40px 0 30px;text-align:center;color:var(--muted);font-size:13px;}
+@media(max-width:760px){.cols-2,.cols-3{grid-template-columns:1fr;}.stem{font-size:16px;}.opt{font-size:15px;}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <div class="logo" id="tLogo">6</div>
+  <div class="brand-name"><span id="tName">数学刷题系统</span><small id="tBook">六年级</small></div>
+  <nav class="topnav" id="topnav">
+    <button data-v="home" class="on">试卷</button>
+    <button data-v="tips">小技巧</button>
+    <button data-v="wrong">错题本</button>
+    <button data-v="stats">统计</button>
+  </nav>
+</div></div>
+<div class="wrap" id="app"></div>
+<footer>六年级数学 · 真题 + 模拟卷冲刺 · 支持填空在线作答</footer>
+
+<script src="data.js"></script>
+<script>
+(function(){
+var BANK=window.BANK, M=BANK.meta;
+var r=document.documentElement.style;
+r.setProperty('--accent',M.accent); r.setProperty('--accent-dark',M.accentDark);
+r.setProperty('--accent-soft',M.accentSoft); r.setProperty('--bg',M.grad2);
+document.title=M.name; document.getElementById('tName').textContent=M.name;
+document.getElementById('tBook').textContent=M.book+' · '+M.region;
+document.getElementById('tLogo').textContent=(M.student||'6').charAt(0);
+
+var P='mq6_'+M.student+'_';
+function loadLS(k,d){try{var v=JSON.parse(localStorage.getItem(P+k));return v==null?d:v;}catch(e){return d;}}
+function saveLS(k,v){try{localStorage.setItem(P+k,JSON.stringify(v));}catch(e){}}
+var wrongMap=loadLS('wrong',{});   // uid -> question snapshot
+var statMap=loadLS('stat',{});     // uid -> {r,w}
+
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function fmt(s){
+  var t=esc(s);
+  // 分数自动渲染：3/4、(100-x)/3、x/2、5x/6、1/(1+2)、8/(9×4) 等 → 堆叠分数（不匹配中文单位 千米/时、米/秒）
+  t=t.replace(/(\([^()]*\)\/\([^()]*\)|\([^()]*\)\/[0-9]+|[0-9]+\/[0-9]+|[0-9]*[a-zA-Z]\/[0-9]+|[0-9]+\/\([^()]*\))/g,function(m){
+    var i=m.indexOf('/');
+    return '<span class="fr"><span class="n">'+m.slice(0,i)+'</span><span class="d">'+m.slice(i+1)+'</span></span>';
+  });
+  return t;
+}
+
+// 归一化：去空格、全角转半角、统一分隔符
+function norm(s){
+  return String(s==null?'':s)
+    .replace(/\s+/g,'')
+    .replace(/[，,;；、]/g,'；')
+    .replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+    .replace(/[Ａ-Ｚａ-ｚ]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);})
+    .toLowerCase();
+}
+function checkAns(input,expected){
+  var u=norm(input); if(!u)return false;
+  return String(expected).split('||').some(function(a){return norm(a)===u;});
+}
+
+// 视图状态
+var view='home', paperIndex=-1, unitIndex=-1;
+var paperAnswers={};   // uid -> 'right'|'wrong'
+var fillInputs={};     // uid -> 用户填写的文本
+
+var $app=document.getElementById('app');
+
+function nav(v){view=v;if(v==='home'){paperIndex=-1;unitIndex=-1;}render();}
+document.getElementById('topnav').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b)return;
+  document.querySelectorAll('#topnav button').forEach(function(x){x.classList.toggle('on',x===b);});
+  nav(b.dataset.v);
+});
+
+function diffBadge(d){return d==='中档'?'diff-mid':(d==='较难'||d==='压轴'?'diff-hard':'diff-mid');}
+
+function analysisHTML(q){
+  if(!q.analysis||!q.analysis.length)return '';
+  var h='<div class="analysis"><h4>📖 详细解析</h4>';
+  q.analysis.forEach(function(s,i){h+='<div class="step"><span class="no">'+(i+1)+'</span><div>'+fmt(s)+'</div></div>';});
+  return h+'</div>';
+}
+function figHTML(q){
+  if(!q.fig)return '';
+  return '<div class="fig">'+q.fig+'</div>';
+}
+
+function record(uid,right,paperTitle){
+  if(!paperTitle){var pp=uid.split(':');if(pp[0]==='u'){var uu=BANK.units[+pp[1]];if(uu)paperTitle=uu.title;}else{var pt=BANK.papers[+pp[1]];if(pt)paperTitle=pt.title;}}
+  var s=statMap[uid]||{r:0,w:0};
+  if(right)s.r++;else s.w++;
+  statMap[uid]=s; saveLS('stat',statMap);
+  if(right){delete wrongMap[uid];}
+  else{var snap=Object.assign({},window.__curSnap||{}, {uid:uid,paperTitle:paperTitle,__ts:Date.now()}); wrongMap[uid]=snap;}
+  saveLS('wrong',wrongMap);
+}
+
+// ===== 首页：试卷列表 =====
+function renderHome(){
+  var real=BANK.papers.filter(function(p){return p.source==='真题';});
+  var mock=BANK.papers.filter(function(p){return p.source!=='真题';});
+  var totalQ=0; BANK.papers.forEach(function(p){p.sections.forEach(function(s){totalQ+=s.questions.length;});});
+  var zhuQ=0; (BANK.units||[]).forEach(function(u){zhuQ+=u.questions.length;});
+  var h='<section class="hero"><h1>'+esc(M.name)+'</h1><p>'+esc(M.book)+' · 压轴题专项 + 近十年'+esc(M.region)+'各区真题 + 冲刺模拟卷</p>'+
+  '<div class="stats"><div><b>'+(BANK.units||[]).length+'</b><span>压轴专项单元</span></div><div><b>'+zhuQ+'</b><span>道压轴题</span></div><div><b>'+BANK.papers.length+'</b><span>套试卷</span></div><div><b>'+totalQ+'</b><span>道真题/模拟题</span></div></div></section>';
+
+  h+='<section class="sec"><div class="sec-head"><h2>压轴题专项练习</h2><span class="sub">按教材目录 · 只练压轴难度 · 每题含详细解析与过程</span></div><div class="grid cols-3">';
+  (BANK.units||[]).forEach(function(u,ui){
+    h+='<div class="card paper-card" style="border-left-color:#b91c1c" onclick="openUnit('+ui+')"><span class="tagc mock">压轴</span><h3 style="margin-top:8px">'+esc(u.title)+'</h3><p class="intro">'+u.questions.length+' 道压轴题 · 含详细过程</p></div>';
+  });
+  h+='</div></section>';
+
+  h+='<section class="sec"><div class="sec-head"><h2>近十年'+esc(M.region)+'各区真题</h2><span class="sub">按年份 · 重点区县优先 · 精选真题</span></div><div class="grid cols-3">';
+  real.forEach(function(p,i){
+    var cnt=0; p.sections.forEach(function(s){cnt+=s.questions.length;});
+    var idx=BANK.papers.indexOf(p);
+    h+='<div class="card paper-card" onclick="openPaper('+idx+')"><span class="tagc real">'+esc(p.year||'')+'</span><span class="tagc real">'+esc(p.district||'')+'</span><h3 style="margin-top:8px">'+esc(p.title)+'</h3><p class="intro">'+cnt+' 道题 · '+esc(p.range||'')+'</p></div>';
+  });
+  h+='</div></section>';
+
+  h+='<section class="sec"><div class="sec-head"><h2>冲刺模拟卷</h2><span class="sub">难度高于真题 · 综合压轴</span></div><div class="grid cols-3">';
+  mock.forEach(function(p,i){
+    var cnt=0; p.sections.forEach(function(s){cnt+=s.questions.length;});
+    var idx=BANK.papers.indexOf(p);
+    h+='<div class="card paper-card mock" onclick="openPaper('+idx+')"><span class="tagc mock">模拟</span><h3 style="margin-top:8px">'+esc(p.title)+'</h3><p class="intro">'+cnt+' 道题 · '+esc(p.range||'')+'</p></div>';
+  });
+  h+='</div></section>';
+
+  var tips=(BANK.tips||[]).slice(0,4);
+  h+='<section class="sec"><div class="sec-head"><h2>做题小技巧</h2><span class="sub">做题 · 拿分 · 备考</span><span class="right"><button class="btn ghost sm" onclick="nav(\'tips\')">查看全部小技巧 ›</button></span></div><div class="grid cols-2">';
+  tips.forEach(function(t){
+    h+='<div class="card"><h3>'+fmt(t.title)+'</h3><p class="intro" style="line-height:1.8;font-size:14px;color:var(--ink)">'+fmt(t.body)+'</p></div>';
+  });
+  h+='</div></section>';
+  $app.innerHTML=h;
+}
+
+function openPaper(i){paperIndex=i;paperAnswers={};chosenMap={};for(var k in fillInputs)delete fillInputs[k];view='paper';render();window.scrollTo(0,0);}
+
+function openUnit(i){unitIndex=i;paperAnswers={};chosenMap={};for(var k in fillInputs)delete fillInputs[k];view='unit';render();window.scrollTo(0,0);}
+
+// ===== 压轴题专项视图 =====
+function renderUnit(){
+  if(unitIndex<0){renderHome();return;}
+  var u=BANK.units[unitIndex];
+  var h='<section class="sec"><div class="sec-head"><h2>'+esc(u.title)+' · 压轴题专项</h2><span class="right"><button class="btn ghost" onclick="nav(\'home\')">‹ 返回目录</button></span></div>';
+  h+='<p style="color:var(--muted);font-size:13.5px;margin:0 2px 12px">共 '+u.questions.length+' 道压轴题 · 每道均含详细解析与做题过程</p>';
+  var pts=u.points||[];
+  if(pts.length){
+    h+='<div class="points-sec"><div class="points-head"><h3>本单元重点 · 难点题型精讲</h3><span>先看懂题型，再挑战下面的压轴题</span></div><div class="grid cols-2">';
+    pts.forEach(function(p){
+      h+='<div class="card point-card"><h3>'+fmt(p.title)+'</h3><p class="intro" style="line-height:1.8;font-size:14px;color:var(--ink)">'+fmt(p.body)+'</p></div>';
+    });
+    h+='</div></div>';
+  }
+  var total=0,done=0,right=0;
+  u.questions.forEach(function(q){
+    total++;
+    var uid='u:'+unitIndex+':'+q.no;
+    var st=paperAnswers[uid];
+    if(st){done++;if(st==='right')right++;}
+    h+=renderQCard(q,uid);
+  });
+  var pct=done?Math.round(right/done*100):0;
+  h+='<div class="scorebar"><div class="stat"><b>'+done+'</b>/'+total+' 已作答</div><div class="stat"><b>'+right+'</b>做对</div><div class="stat"><span class="pct">正确率 '+pct+'%</span></div><span style="flex:1"></span><button class="btn ghost sm" onclick="resetPaper()">重做本单元</button></div>';
+  $app.innerHTML=h;
+  u.questions.forEach(function(q){var uid='u:'+unitIndex+':'+q.no;var el=document.getElementById('fill_'+uid);if(el)el.value=fillInputs[uid]||'';});
+}
+
+// ===== 试卷视图 =====
+function renderPaper(){
+  if(paperIndex<0){renderHome();return;}
+  var p=BANK.papers[paperIndex];
+  var h='<section class="sec"><div class="sec-head"><h2>'+esc(p.title)+'</h2><span class="right"><button class="btn ghost" onclick="nav(\'home\')">‹ 返回试卷列表</button></span></div>';
+  h+='<div class="paper-meta">';
+  if(p.year)h+='<span>'+esc(p.year)+'</span>';
+  if(p.district)h+='<span>'+esc(p.district)+'</span>';
+  if(p.source)h+='<span>'+(p.source==='真题'?'真题':'模拟卷')+'</span>';
+  if(p.range)h+='<span>'+esc(p.range)+'</span>';
+  h+='</div>';
+
+  var total=0,done=0,right=0;
+  p.sections.forEach(function(s,si){
+    h+='<div class="paper-sec"><div class="paper-sec-title"><span class="ptag">'+esc(s.name)+'</span><span>'+esc(s.score)+'</span></div>';
+    s.questions.forEach(function(q,qi){
+      total++;
+      var uid='p:'+paperIndex+':'+si+':'+q.no;
+      var st=paperAnswers[uid];
+      if(st){done++; if(st==='right')right++;}
+      h+=renderQCard(q,uid);
+    });
+    h+='</div>';
+  });
+  var pct=done?Math.round(right/done*100):0;
+  h+='<div class="scorebar"><div class="stat"><b>'+done+'</b>/'+total+' 已作答</div><div class="stat"><b>'+right+'</b>做对</div><div class="stat"><span class="pct">正确率 '+pct+'%</span></div><span style="flex:1"></span><button class="btn ghost sm" onclick="resetPaper()">重做本卷</button></div>';
+  $app.innerHTML=h;
+  // 恢复填空输入
+  p.sections.forEach(function(s,si){s.questions.forEach(function(q){var uid='p:'+paperIndex+':'+si+':'+q.no;var el=document.getElementById('fill_'+uid);if(el)el.value=fillInputs[uid]||'';});});
+}
+
+function renderQCard(q,uid){
+  var isChoice=q.type==='选择题'&&q.options&&q.options.length;
+  var isFill=!isChoice;
+  var st=paperAnswers[uid];
+  var h='<div class="qcard">';
+  h+='<div class="badges"><span class="badge type">'+q.no+'. '+esc(q.type)+'</span>';
+  if(q.difficulty)h+='<span class="badge '+diffBadge(q.difficulty)+'">'+esc(q.difficulty)+'</span>';
+  h+='</div>';
+  h+='<div class="stem">'+fmt(q.q)+'</div>'+figHTML(q);
+
+  if(isChoice){
+    h+='<div class="opts">';
+    q.options.forEach(function(o){
+      var letter=o.charAt(0);
+      var cls='opt';
+      if(st!==undefined){
+        if(letter===q.answer)cls+=' right correct';
+        else if(letter===chosenOf(uid))cls+=' wrong';
+      }
+      h+='<button class="'+cls+'" onclick="pickChoice(\''+uid+'\',\''+letter+'\')"'+(st!==undefined?' disabled':'')+'>'+fmt(o)+'</button>';
+    });
+    h+='</div>';
+    if(st!==undefined){
+      h+='<div class="judge '+(st==='right'?'ok':'no')+'">'+(st==='right'?'✓ 回答正确！':'✗ 回答错误，正确答案是 '+fmt(q.answer))+'</div>';
+      h+='<div class="answerbox"><b>答案：</b>'+fmt(q.answer)+'</div>'+analysisHTML(q);
+    }
+  }else if(isFill){
+    // 填空题 / 解答题 / 计算题（解答题=填最终答案+看详细过程）
+    var ph=(q.type==='解答题')?'填写最终结果':'请输入答案（多个空用；分隔）';
+    h+='<div class="fillrow"><input id="fill_'+uid+'" type="text" placeholder="'+ph+'" '+(st!==undefined?'class="'+(st==='right'?'ok':'no')+'" disabled':'oninput="fillInputs[\''+uid+'\']=this.value"')+' autocomplete="off">';
+    if(st===undefined){
+      h+='<button class="btn primary sm" onclick="checkFill(\''+uid+'\')">检查答案</button>';
+    }
+    h+='</div>';
+    if(st!==undefined){
+      h+='<div class="judge '+(st==='right'?'ok':'no')+'">'+(st==='right'?'✓ 回答正确！':'✗ 答案不正确，正确结果见下方')+'</div>';
+      h+='<div class="answerbox"><b>参考答案：</b>'+fmt(q.answer)+'</div>'+analysisHTML(q);
+    }
+  }else{
+    // 其他题型（如计算/操作）保留自评
+    h+='<div class="actionrow">';
+    if(st===undefined){
+      h+='<button class="btn primary sm" onclick="revealOther(\''+uid+'\')">显示答案与解析</button>';
+    }else{
+      h+='<div class="answerbox" style="flex:1 1 100%"><b>参考答案：</b>'+esc(q.answer)+'</div>'+analysisHTML(q);
+      h+='<div style="flex:1 1 100%"><span style="font-size:13px;color:var(--muted)">自评：</span><button class="btn ghost sm" onclick="markOther(\''+uid+'\',true)">✓ 做对了</button><button class="btn ghost sm" onclick="markOther(\''+uid+'\',false)">✗ 做错了</button></div>';
+    }
+    h+='</div>';
+  }
+  return h+'</div>';
+}
+
+var chosenMap={};
+function chosenOf(uid){return chosenMap[uid];}
+function pickChoice(uid,letter){
+  var q=byUid(uid);
+  var ok=letter===q.answer;
+  chosenMap[uid]=letter;
+  paperAnswers[uid]=ok?'right':'wrong';
+  window.__curSnap=q;
+  record(uid,ok,q.paperTitle);
+  render();
+}
+function checkFill(uid){
+  var q=byUid(uid);
+  var val=fillInputs[uid]||'';
+  var ok=checkAns(val, q.check||q.answer);
+  paperAnswers[uid]=ok?'right':'wrong';
+  window.__curSnap=q;
+  record(uid,ok,q.paperTitle);
+  render();
+}
+function revealOther(uid){
+  var q=byUid(uid);
+  paperAnswers[uid]='right'; // 仅用于展开显示，不计分
+  render();
+}
+function markOther(uid,ok){
+  var q=byUid(uid);
+  paperAnswers[uid]=ok?'right':'wrong';
+  window.__curSnap=q;
+  record(uid,ok,q.paperTitle);
+  render();
+}
+function resetPaper(){paperAnswers={};chosenMap={};for(var k in fillInputs)delete fillInputs[k];render();}
+
+function byUid(uid){
+  var parts=uid.split(':'); // u:ui:no | p:pi:si:no
+  if(parts[0]==='u'){
+    var u=BANK.units[+parts[1]];
+    for(var j=0;j<u.questions.length;j++){if(u.questions[j].no===parts[2])return u.questions[j];}
+    return null;
+  }
+  var p=BANK.papers[+parts[1]];
+  var s=p.sections[+parts[2]];
+  for(var i=0;i<s.questions.length;i++){if(s.questions[i].no===parts[3])return s.questions[i];}
+  return null;
+}
+
+// ===== 错题本 =====
+function renderWrong(){
+  var list=Object.keys(wrongMap).map(function(k){return wrongMap[k];}).sort(function(a,b){return (b.__ts||0)-(a.__ts||0);});
+  var h='<section class="sec"><div class="sec-head"><h2>错题本</h2><span class="sub">做错的题都在这里 · 复习后可移除</span><span class="right">'+(list.length?'<button class="btn ghost sm" onclick="clearWrong()">清空错题本</button>':'')+'</span></div>';
+  if(!list.length){h+='<div class="empty">🎉 太棒了，还没有错题！</div>';}
+  list.forEach(function(q){
+    var isChoice=q.options&&q.options.length;
+    h+='<div class="item"><div class="top"><span class="badge type">'+esc(q.type)+'</span>'+(q.paperTitle?'<span class="badge">'+esc(q.paperTitle)+'</span>':'')+'</div><div class="q">'+fmt(q.q)+'</div>';
+    if(q.fig)h+='<div class="fig">'+q.fig+'</div>';
+    if(isChoice)h+='<div class="opts" style="grid-template-columns:1fr 1fr;gap:6px">'+q.options.map(function(o){return '<div class="opt" style="padding:6px 12px;font-size:14px">'+fmt(o)+'</div>';}).join('')+'</div>';
+    h+='<div class="ans">✅ 答案：'+fmt(q.answer)+'</div>'+analysisHTML(q);
+    h+='<div class="actionrow"><button class="btn ghost sm" onclick="removeWrong(\''+q.uid+'\')">✓ 已掌握，移除</button></div></div>';
+  });
+  $app.innerHTML=h;
+}
+function clearWrong(){if(confirm('清空错题本？')){wrongMap={};saveLS('wrong',wrongMap);render();}}
+function removeWrong(uid){delete wrongMap[uid];saveLS('wrong',wrongMap);render();}
+
+// ===== 小技巧 =====
+function renderTips(){
+  var tips=BANK.tips||[];
+  var cats=[], byCat={};
+  tips.forEach(function(t){if(!byCat[t.cat]){byCat[t.cat]=[];cats.push(t.cat);}byCat[t.cat].push(t);});
+  var h='<section class="sec"><div class="sec-head"><h2>做题小技巧</h2><span class="sub">做题 · 拿分 · 备考，背熟这些少丢分</span></div>';
+  if(!tips.length)h+='<div class="empty">暂无技巧内容。</div>';
+  cats.forEach(function(c){
+    h+='<h3 style="margin:18px 2px 10px;color:var(--accent-dark)">'+esc(c)+'</h3><div class="grid cols-2">';
+    byCat[c].forEach(function(t){
+      h+='<div class="card"><h3>'+fmt(t.title)+'</h3><p class="intro" style="line-height:1.85;font-size:14px;color:var(--ink)">'+fmt(t.body)+'</p></div>';
+    });
+    h+='</div>';
+  });
+  h+='</section>';
+  $app.innerHTML=h;
+}
+
+// ===== 统计 =====
+function renderStats(){
+  var h='<section class="sec"><div class="sec-head"><h2>学习统计</h2><span class="sub">按题型 · 正确率</span></div>';
+  var byType={};
+  Object.keys(statMap).forEach(function(k){
+    var s=statMap[k]; var uid=k; var q=null;
+    // 尝试定位题目以获得题型
+    BANK.papers.forEach(function(p,pi){p.sections.forEach(function(sec,si){sec.questions.forEach(function(x){if(('p:'+pi+':'+si+':'+x.no)===k)q=x;});});});
+    (BANK.units||[]).forEach(function(uu,ui){uu.questions.forEach(function(x){if(('u:'+ui+':'+x.no)===k)q=x;});});
+    var t=q?q.type:'其他';
+    var c=byType[t]||{r:0,w:0};c.r+=s.r;c.w+=s.w;byType[t]=c;
+  });
+  var rows=Object.keys(byType);
+  if(!rows.length)h+='<div class="empty">暂无数据，先去做几套试卷吧</div>';
+  else{
+    h+='<table class="stat-table"><tr><th>题型</th><th>答题数</th><th>答对</th><th>正确率</th><th></th></tr>';
+    rows.forEach(function(t){var s=byType[t];var tot=s.r+s.w,pct=tot?Math.round(s.r/tot*100):0;
+      h+='<tr><td>'+esc(t)+'</td><td>'+tot+'</td><td>'+s.r+'</td><td>'+pct+'%</td><td><div class="bar"><i style="width:'+pct+'%"></i></div></td></tr>';});
+    h+='</table>';
+  }
+  h+='</section>';
+  $app.innerHTML=h;
+}
+
+function render(){
+  if(view==='home')renderHome();
+  else if(view==='unit')renderUnit();
+  else if(view==='paper')renderPaper();
+  else if(view==='tips')renderTips();
+  else if(view==='wrong')renderWrong();
+  else if(view==='stats')renderStats();
+}
+
+window.openPaper=openPaper; window.openUnit=openUnit; window.nav=nav;
+window.pickChoice=pickChoice; window.checkFill=checkFill;
+window.revealOther=revealOther; window.markOther=markOther; window.resetPaper=resetPaper;
+window.clearWrong=clearWrong; window.removeWrong=removeWrong;
+window.fillInputs=fillInputs;
+
+render();
+})();
+</script>
+</body>
+</html>
